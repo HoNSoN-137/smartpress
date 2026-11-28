@@ -1,0 +1,246 @@
+{
+  "purpose": "ModelArts pilot image-classification dataset",
+  "note": "Split by source clip, not by frame. The corpus is already used for v4 development and is not final unseen-test evidence.",
+  "labels": [
+    "nature_detail",
+    "city_motion",
+    "portrait",
+    "high_motion",
+    "low_light",
+    "crowd_motion",
+    "text_screen"
+  ],
+  "clips": [
+    {
+      "name": "nature_detail_coffee_beans_4982",
+      "input": "data/benchmark/real/nature_detail_coffee_beans_4982.mp4",
+      "category": "nature/detail",
+      "label": "nature_detail",
+      "split": "train",
+      "frameCount": 8,
+      "source": "https://mixkit.co/free-stock-video/coffee-beans-falling-on-a-layer-of-more-beans-4982/",
+      "license": "Mixkit Stock Video Free License (https://mixkit.co/license/#videoFree)",
+      "attribution": "Attribution not required; courtesy of Mixkit contributor @rubenvelasco. Source: Coffee beans falling on a layer of more beans"
+    },
+    {
+      "name": "nature_detail_flowers_1186",
+      "input": "data/benchmark/real/nature_detail_flowers_1186.mp4",
+      "category": "nature/detail",
+      "label": "nature_detail",
+      "split": "train",
+      "frameCount": 8,
+      "source": "https://mixkit.co/free-stock-video/small-pink-flowers-1186/",
+      "license": "Mixkit Stock Video Free License (https://mixkit.co/license/#videoFree)",
+      "attribution": "Attribution not required; courtesy of Mixkit contributor @rubenvelasco. Source: Small pink flowers"
+    },
+    {
+      "name": "nature_detail_waterfall_2213",
+      "input": "data/benchmark/real/nature_detail_waterfall_2213.mp4",
+      "category": "nature/detail",
+      "label": "nature_detail",
+      "split": "validation",
+      "frameCount": 8,
+      "source": "https://mixkit.co/free-stock-video/waterfall-in-forest-2213/",
+      "license": "Mixkit Stock Video Free License (https://mixkit.co/license/#videoFree)",
+      "attribution": "Attribution not required; courtesy of Mixkit contributor @marcolopez. Source: Waterfall in forest"
+    },
+    {
+      "name": "city_traffic_las_vegas_4251",
+      "input": "data/benchmark/real/city_traffic_las_vegas_4251.mp4",
+      "category": "city/traffic",
+      "label": "city_motion",
+      "split": "train",
+      "frameCount": 8,
+      "source": "https://mixkit.co/free-stock-video/busy-avenue-in-las-vegas-4251/",
+      "license": "Mixkit Stock Video Free License (https://mixkit.co/license/#videoFree)",
+      "attribution": "Attribution not required; courtesy of Mixkit contributor @dubassy. Source: Busy Avenue in Las Vegas"
+    },
+    {
+      "name": "city_traffic_sunset_cars_1599",
+      "input": "data/benchmark/real/city_traffic_sunset_cars_1599.mp4",
+      "category": "city/traffic",
+      "label": "city_motion",
+      "split": "train",
+      "frameCount": 8,
+      "source": "https://mixkit.co/free-stock-video/cars-on-the-street-1599/",
+      "license": "Mixkit Stock Video Free License (https://mixkit.co/license/#videoFree)",
+      "attribution": "Attribution not required; courtesy of Mixkit contributor @edgarfernandez. Source: Cars on the street"
+    },
+    {
+      "name": "city_traffic_times_square_day_4442",
+      "input": "data/benchmark/real/city_traffic_times_square_day_4442.mp4",
+      "category": "city/traffic",
+      "label": "city_motion",
+      "split": "validation",
+      "frameCount": 8,
+      "source": "https://mixkit.co/free-stock-video/times-square-during-a-sunny-day-4442/",
+      "license": "Mixkit Stock Video Free License (https://mixkit.co/license/#videoFree)",
+      "attribution": "Attribution not required; courtesy of Mixkit contributor @dubassy. Source: Times Square during a sunny day"
+    },
+    {
+      "name": "people_interviewer_listening_52190",
+      "input": "data/benchmark/real/people_interviewer_listening_52190.mp4",
+      "category": "people/talking-head",
+      "label": "portrait",
+      "split": "train",
+      "frameCount": 8,
+      "source": "https://mixkit.co/free-stock-video/in-a-softly-lit-studio-setting-two-mature-women-having-52190/",
+      "license": "Mixkit Stock Video Free License (https://mixkit.co/license/#videoFree)",
+      "attribution": "Attribution not required; courtesy of Mixkit contributor @mixkit. Source: In a softly lit studio setting two mature women having a conversation in front of professional podcast microphones"
+    },
+    {
+      "name": "people_podcast_listener_52195",
+      "input": "data/benchmark/real/people_podcast_listener_52195.mp4",
+      "category": "people/talking-head",
+      "label": "portrait",
+      "split": "train",
+      "frameCount": 8,
+      "source": "https://mixkit.co/free-stock-video/a-mature-woman-wearing-a-blazer-is-in-front-of-52195/",
+      "license": "Mixkit Stock Video Free License (https://mixkit.co/license/#videoFree)",
+      "attribution": "Attribution not required; courtesy of Mixkit contributor @mixkit. Source: A mature woman wearing a blazer is in front of the podcast microphone set up listening carefully to the conversation"
+    },
+    {
+      "name": "people_podcast_woman_52184",
+      "input": "data/benchmark/real/people_podcast_woman_52184.mp4",
+      "category": "people/talking-head",
+      "label": "portrait",
+      "split": "validation",
+      "frameCount": 8,
+      "source": "https://mixkit.co/free-stock-video/a-mature-beautiful-woman-talking-lively-to-the-microphone-in-52184/",
+      "license": "Mixkit Stock Video Free License (https://mixkit.co/license/#videoFree)",
+      "attribution": "Attribution not required; courtesy of Mixkit contributor @mixkit. Source: A mature beautiful woman talking lively to the microphone in a podcast setting"
+    },
+    {
+      "name": "sports_basketball_training_44448",
+      "input": "data/benchmark/real/sports_basketball_training_44448.mp4",
+      "category": "sports/high-motion",
+      "label": "high_motion",
+      "split": "train",
+      "frameCount": 8,
+      "source": "https://mixkit.co/free-stock-video/skilled-basketball-player-shooting-baskets-training-alone-44448/",
+      "license": "Mixkit Stock Video Free License (https://mixkit.co/license/#videoFree)",
+      "attribution": "Attribution not required; courtesy of Mixkit contributor @rubenvelasco. Source: Skilled basketball player shooting baskets, training alone"
+    },
+    {
+      "name": "sports_runner_track_609",
+      "input": "data/benchmark/real/sports_runner_track_609.mp4",
+      "category": "sports/high-motion",
+      "label": "high_motion",
+      "split": "train",
+      "frameCount": 8,
+      "source": "https://mixkit.co/free-stock-video/runner-on-a-track-in-slow-motion-609/",
+      "license": "Mixkit Stock Video Free License (https://mixkit.co/license/#videoFree)",
+      "attribution": "Attribution not required; courtesy of Mixkit contributor @cristianrojas. Source: Runner on a track in slow motion"
+    },
+    {
+      "name": "sports_soccer_one_on_one_43483",
+      "input": "data/benchmark/real/sports_soccer_one_on_one_43483.mp4",
+      "category": "sports/high-motion",
+      "label": "high_motion",
+      "split": "validation",
+      "frameCount": 8,
+      "source": "https://mixkit.co/free-stock-video/one-on-one-in-a-soccer-game-43483/",
+      "license": "Mixkit Stock Video Free License (https://mixkit.co/license/#videoFree)",
+      "attribution": "Attribution not required; courtesy of Mixkit contributor @mixkit. Source: One on one in a soccer game"
+    },
+    {
+      "name": "night_full_moon_haze_4433",
+      "input": "data/benchmark/real/night_full_moon_haze_4433.mp4",
+      "category": "night/low-light",
+      "label": "low_light",
+      "split": "train",
+      "frameCount": 8,
+      "source": "https://mixkit.co/free-stock-video/full-moon-with-a-soft-haze-4433/",
+      "license": "Mixkit Stock Video Free License (https://mixkit.co/license/#videoFree)",
+      "attribution": "Attribution not required; courtesy of Mixkit contributor @dubassy. Source: Full moon with a soft haze"
+    },
+    {
+      "name": "night_times_square_rain_4332",
+      "input": "data/benchmark/real/night_times_square_rain_4332.mp4",
+      "category": "night/low-light",
+      "label": "low_light",
+      "split": "train",
+      "frameCount": 8,
+      "source": "https://mixkit.co/free-stock-video/times-square-during-a-rainy-night-4332/",
+      "license": "Mixkit Stock Video Free License (https://mixkit.co/license/#videoFree)",
+      "attribution": "Attribution not required; courtesy of Mixkit contributor @dubassy. Source: Times Square during a rainy night"
+    },
+    {
+      "name": "night_tokyo_street_4451",
+      "input": "data/benchmark/real/night_tokyo_street_4451.mp4",
+      "category": "night/low-light",
+      "label": "low_light",
+      "split": "validation",
+      "frameCount": 8,
+      "source": "https://mixkit.co/free-stock-video/quiet-tokyo-street-at-night-4451/",
+      "license": "Mixkit Stock Video Free License (https://mixkit.co/license/#videoFree)",
+      "attribution": "Attribution not required; courtesy of Mixkit contributor @dubassy. Source: Quiet Tokyo street at night"
+    },
+    {
+      "name": "water_crowds_concert_4185",
+      "input": "data/benchmark/real/water_crowds_concert_4185.mp4",
+      "category": "water/crowds",
+      "label": "crowd_motion",
+      "split": "train",
+      "frameCount": 8,
+      "source": "https://mixkit.co/free-stock-video/audience-of-a-music-festival-4185/",
+      "license": "Mixkit Stock Video Free License (https://mixkit.co/license/#videoFree)",
+      "attribution": "Attribution not required; courtesy of Mixkit contributor @dubassy. Source: Audience of a music festival"
+    },
+    {
+      "name": "water_crowds_rocky_coast_51502",
+      "input": "data/benchmark/real/water_crowds_rocky_coast_51502.mp4",
+      "category": "water/crowds",
+      "label": "crowd_motion",
+      "split": "train",
+      "frameCount": 8,
+      "source": "https://mixkit.co/free-stock-video/overhead-view-of-a-rocky-coast-and-waves-crashing-51502/",
+      "license": "Mixkit Stock Video Free License (https://mixkit.co/license/#videoFree)",
+      "attribution": "Attribution not required; courtesy of Mixkit contributor @mixkit. Source: Overhead view of a rocky coast and waves crashing"
+    },
+    {
+      "name": "water_crowds_street_junction_4401",
+      "input": "data/benchmark/real/water_crowds_street_junction_4401.mp4",
+      "category": "water/crowds",
+      "label": "crowd_motion",
+      "split": "validation",
+      "frameCount": 8,
+      "source": "https://mixkit.co/free-stock-video/crowds-of-people-cross-a-street-junction-4401/",
+      "license": "Mixkit Stock Video Free License (https://mixkit.co/license/#videoFree)",
+      "attribution": "Attribution not required; courtesy of Mixkit contributor @dubassy. Source: Crowds of people cross a street junction"
+    },
+    {
+      "name": "text_screens_laptop_spreadsheet_308",
+      "input": "data/benchmark/real/text_screens_laptop_spreadsheet_308.mp4",
+      "category": "text/screens",
+      "label": "text_screen",
+      "split": "train",
+      "frameCount": 8,
+      "source": "https://mixkit.co/free-stock-video/man-working-on-his-laptop-308/",
+      "license": "Mixkit Stock Video Free License (https://mixkit.co/license/#videoFree)",
+      "attribution": "Attribution not required; courtesy of Mixkit contributor @marcolopez. Source: Man working on his laptop"
+    },
+    {
+      "name": "text_screens_signing_contract_241",
+      "input": "data/benchmark/real/text_screens_signing_contract_241.mp4",
+      "category": "text/screens",
+      "label": "text_screen",
+      "split": "train",
+      "frameCount": 8,
+      "source": "https://mixkit.co/free-stock-video/signing-a-contract-241/",
+      "license": "Mixkit Stock Video Free License (https://mixkit.co/license/#videoFree)",
+      "attribution": "Attribution not required; courtesy of Mixkit contributor @marcolopez. Source: Signing a contract"
+    },
+    {
+      "name": "text_screens_smartphone_4915",
+      "input": "data/benchmark/real/text_screens_smartphone_4915.mp4",
+      "category": "text/screens",
+      "label": "text_screen",
+      "split": "validation",
+      "frameCount": 8,
+      "source": "https://mixkit.co/free-stock-video/hands-of-a-person-typing-on-a-cell-phone-4915/",
+      "license": "Mixkit Stock Video Free License (https://mixkit.co/license/#videoFree)",
+      "attribution": "Attribution not required; courtesy of Mixkit contributor @arvizum. Source: Hands of a person typing on a cell phone"
+    }
+  ]
+}

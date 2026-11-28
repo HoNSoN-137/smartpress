@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="SmartPress AI 自适应媒体压缩工作台">
+  <meta name="theme-color" content="#f7f8fb">
+  <title>SmartPress — AI 自适应压缩</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="SmartPress 首页" data-i18n-aria-label="brand.home">
+      <span class="brand-mark" aria-hidden="true"><span></span></span>
+      <span>SmartPress</span>
+      <span class="brand-tag">AI MEDIA OPTIMIZER</span>
+    </a>
+
+    <div class="header-actions">
+      <div class="engine-status"><span class="status-dot"></span><span data-i18n="header.engineReady">CPU 压缩引擎就绪</span></div>
+      <div class="language-switch" role="group" aria-label="界面语言" data-i18n-aria-label="header.language">
+        <button type="button" data-language="zh-CN" aria-pressed="true">简体中文</button>
+        <button type="button" data-language="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <nav class="view-tabs" role="tablist" aria-label="功能页面" data-i18n-aria-label="tabs.label">
+      <button type="button" role="tab" id="compress-tab" aria-controls="compress-view" aria-selected="true" data-view-tab="compress">
+        <span class="tab-icon" aria-hidden="true">↘</span>
+        <span data-i18n="tabs.compress">压缩工作台</span>
+      </button>
+      <button type="button" role="tab" id="codec-tab" aria-controls="codec-view" aria-selected="false" data-view-tab="codec">
+        <span class="tab-icon" aria-hidden="true">▷</span>
+        <span data-i18n="tabs.codec">编码试播</span>
+      </button>
+    </nav>
+
+    <section id="compress-view" class="view-panel" role="tabpanel" aria-labelledby="compress-tab">
+      <div id="page-intro" class="page-intro">
+        <div class="intro-copy">
+          <p class="eyebrow">CONTENT-AWARE COMPRESSION</p>
+          <h1 data-i18n-html="hero.title">让参数有依据，<br><span>让画质有验证。</span></h1>
+          <p class="hero-copy" data-i18n="hero.copy">上传图片或视频，SmartPress 会分析内容、推荐可解释参数，并通过 FFmpeg 压缩及 SSIM／VMAF 验证实际结果。</p>
+        </div>
+        <div class="hero-flow" aria-label="处理流程" data-i18n-aria-label="hero.flowLabel">
+          <div><span>01</span><strong data-i18n="hero.analyze">内容分析</strong><small>Content fingerprint</small></div>
+          <i aria-hidden="true"></i>
+          <div><span>02</span><strong data-i18n="hero.recommend">参数推荐</strong><small>Goal-aware AI</small></div>
+          <i aria-hidden="true"></i>
+          <div><span>03</span><strong data-i18n="hero.verify">压缩验证</strong><small>SSIM · VMAF</small></div>
+        </div>
+      </div>
+
+      <div id="workspace" class="workspace">
+        <form id="upload-form" class="panel composer">
+          <div class="panel-heading">
+            <div><p class="step-label">STEP 01</p><h2 data-i18n="composer.title">选择素材与目标</h2></div>
+            <span class="local-badge" data-i18n="composer.localDemo">交互演示</span>
+          </div>
+
+          <div id="form-error" class="error-box" hidden></div>
+
+          <label id="dropzone" class="dropzone" for="file-input">
+            <input id="file-input" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/x-matroska,video/webm" hidden>
+            <span class="upload-symbol" aria-hidden="true">＋</span>
+            <strong id="dropzone-title" data-i18n="upload.title">拖放文件，或点击选择</strong>
+            <small id="file-meta" data-i18n="upload.meta">JPG / PNG / WebP / MP4 / MOV / MKV / WebM · 最大 250 MB</small>
+          </label>
+
+          <fieldset class="goal-fieldset">
+            <legend data-i18n="goal.legend">希望如何压缩？</legend>
+            <div class="goal-grid">
+              <label class="goal-card"><input type="radio" name="goal" value="smallest"><span><strong data-i18n="goal.smallest">文件最小</strong><small data-i18n="goal.smallestHint">适合分享，节省流量</small></span></label>
+              <label class="goal-card"><input type="radio" name="goal" value="balanced" checked><span><strong data-i18n="goal.balanced">平衡</strong><small data-i18n="goal.balancedHint">兼顾体积与画质</small></span></label>
+              <label class="goal-card"><input type="radio" name="goal" value="quality"><span><strong data-i18n="goal.quality">画质优先</strong><small data-i18n="goal.qualityHint">保留更多原始细节</small></span></label>
+              <label class="goal-card"><input type="radio" name="goal" value="target"><span><strong data-i18n="goal.target">指定大小</strong><small data-i18n="goal.targetHint">设定上限，自动闭环调整</small></span></label>
+            </div>
+          </fieldset>
+
+          <div id="target-size-field" class="select-label target-size-field" hidden>
+            <label for="target-size" data-i18n="target.label">最大文件大小</label>
+            <div class="target-size-control">
+              <input id="target-size" name="targetSizeMb" type="number" min="1" max="250" step="0.5" value="50" inputmode="decimal">
+              <span>MB</span>
+            </div>
+            <small id="target-size-note">仅适用于视频；内部预留 5% 安全空间。</small>
+          </div>
+
+          <label id="codec-profile-field" class="select-label codec-profile-field" for="codec-profile">
+            <span data-i18n="codecProfile.label">编码取向</span>
+            <select id="codec-profile" name="codecProfile">
+              <option value="compatibility" data-i18n="codecProfile.compatibility">兼容性优先（推荐）</option>
+              <option value="storage" data-i18n="codecProfile.storage">存储优先（自动 H.265／AV1）</option>
+            </select>
+            <small id="codec-profile-note">普通用户保持“兼容性优先”即可；默认自动使用 H.264。</small>
+          </label>
+
+          <details id="advanced-settings" class="advanced-settings">
+            <summary>
+              <span data-i18n="advanced.title">高级设置</span>
+              <small data-i18n="advanced.subtitle">普通用户可略过</small>
+            </summary>
+            <div class="advanced-content">
+              <p class="advanced-help" data-i18n="advanced.help">如需指定编码、降低分辨率或切换 AI 分析方式，可在此展开；其余设置保持默认即可。</p>
+
+              <label class="select-label codec-choice-field" for="codec-choice">
+                <span data-i18n="codecChoice.label">视频编码（默认自动）</span>
+                <select id="codec-choice" name="codec">
+                  <option value="auto" data-i18n="codecChoice.auto">自动选择</option>
+                  <option value="h264">H.264 / AVC</option>
+                  <option value="h265">H.265 / HEVC</option>
+                  <option value="av1">AV1</option>
+                </select>
+                <small id="codec-choice-note">普通用户保持“自动选择”即可。</small>
+              </label>
+
+              <label class="select-label" for="resolution">
+                <span data-i18n="resolution.label">输出分辨率（默认原始）</span>
+                <select id="resolution" name="resolution">
+                  <option value="original" data-i18n="resolution.original">保持原始分辨率</option>
+                  <option value="1080" data-i18n="resolution.1080">最高 1080p</option>
+                  <option value="720" data-i18n="resolution.720">最高 720p</option>
+                  <option value="480" data-i18n="resolution.480">最高 480p</option>
+                </select>
+              </label>
+
+              <label class="select-label" for="quality-mode">
+                <span data-i18n="qualityMode.label">画质验证速度</span>
+                <select id="quality-mode" name="qualityMode">
+                  <option value="fast" data-i18n="qualityMode.fast">快速（推荐）</option>
+                  <option value="full" data-i18n="qualityMode.full">完整（比赛证据）</option>
+                </select>
+                <small data-i18n="qualityMode.hint">快速模式采用较短均匀片段，VMAF 每 2 帧计算；完整模式保留 6 × 30 秒精细验证。</small>
+              </label>
+
+              <label class="select-label strategy-field" for="strategy">
+                <span data-i18n="strategy.label">AI 分析方式（默认内容特征）</span>
+                <select id="strategy" name="strategy">
+                  <option value="features" data-i18n="strategy.features">v4 内容特征策略</option>
+                  <option value="edu-only" data-i18n="strategy.eduOnly">Edu VLM 语义策略（按需）</option>
+                  <option value="v4-modelarts" data-i18n="strategy.v4Modelarts">v4＋ModelArts 混合策略</option>
+                  <option value="modelarts-only" data-i18n="strategy.modelartsOnly">ModelArts-only 语义策略</option>
+                  <option value="modelarts-edu" data-i18n="strategy.modelartsEdu">ModelArts＋Edu VLM 深度分析</option>
+                </select>
+                <small id="strategy-status">正在检查 ModelArts 服务状态…</small>
+              </label>
+
+              <label class="select-label deep-analysis-field" for="deep-analysis">
+                <span><input id="deep-analysis" type="checkbox"> <span data-i18n="deep.label">强制 AI 深度分析</span></span>
+                <small data-i18n="deep.hint">仅适用于 Edu VLM 策略；低置信度时会自动触发，勾选后每次都会调用。</small>
+              </label>
+            </div>
+          </details>
+
+          <button id="submit-button" class="primary-button" type="submit" disabled data-i18n="composer.submit">开始智能压缩</button>
+          <p class="form-note" data-i18n="composer.note">上传后直接开始即可。原始文件不会被覆盖。</p>
+        </form>
+
+        <section id="job-panel" class="panel job-panel" hidden aria-live="polite">
+          <div class="job-heading">
+            <div class="job-title-wrap">
+              <p class="step-label">STEP 02</p>
+              <h2 id="job-title">处理任务</h2>
+            </div>
+            <div class="job-heading-actions">
+              <span id="job-status" class="status-pill queued">排队中</span>
+              <button id="new-task-button" class="secondary-button compact" type="button" data-i18n="job.newTask">新建任务</button>
+            </div>
+          </div>
+
+          <div class="selection-summary" aria-label="本次任务参数" data-i18n-aria-label="job.selectionLabel">
+            <div><small data-i18n="summary.file">素材</small><strong id="summary-file">—</strong></div>
+            <div><small data-i18n="summary.goal">目标</small><strong id="summary-goal">—</strong></div>
+            <div><small data-i18n="summary.codec">编码</small><strong id="summary-codec">—</strong></div>
+            <div><small data-i18n="summary.resolution">分辨率</small><strong id="summary-resolution">—</strong></div>
+            <div><small data-i18n="summary.strategy">分析方式</small><strong id="summary-strategy">—</strong></div>
+            <div><small data-i18n="summary.quality">验证</small><strong id="summary-quality">—</strong></div>
+          </div>
+
+          <div id="progress-card" class="progress-card">
+            <div class="mascot-wrap" aria-hidden="true">
+              <div id="progress-mascot" class="mascot">
+                <span class="mascot-antenna"></span>
+                <div class="mascot-head"><i></i><i></i><span></span></div>
+                <div class="mascot-body"><span></span><span></span></div>
+                <div class="mascot-shadow"></div>
+              </div>
+            </div>
+            <div class="progress-copy">
+              <div class="progress-kicker"><span data-i18n="job.progress">任务进度</span><strong id="progress-percent">0%</strong></div>
+              <p id="progress-message">正在准备任务…</p>
+              <div class="progress-track" role="progressbar" aria-label="任务进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-i18n-aria-label="job.progress">
+                <div id="progress-bar" class="progress-fill"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="stage-list" class="stage-list">
+            <div data-stage="analyzing"><span>1</span><em data-i18n="stage.analyzing">媒体分析</em></div>
+            <div data-stage="inferencing"><span>2</span><em data-i18n="stage.inferencing">AI 语义推理</em></div>
+            <div data-stage="recommending"><span>3</span><em data-i18n="stage.recommending">参数推荐</em></div>
+            <div data-stage="encoding"><span>4</span><em data-i18n="stage.encoding">CPU 压缩</em></div>
+            <div data-stage="verifying"><span>5</span><em data-i18n="stage.verifying">画质验证</em></div>
+            <div data-stage="refining"><span>6</span><em data-i18n="stage.refining">闭环重编</em></div>
+          </div>
+
+          <div id="job-error" class="error-box" hidden></div>
+
+          <section id="result-hero" class="result-hero" hidden>
+            <div class="result-hero-main">
+              <p data-i18n="result.kicker">压缩完成</p>
+              <strong id="reduction-value">−0.0%</strong>
+              <span data-i18n="result.reductionLabel">文件体积减少</span>
+            </div>
+            <div class="size-change" aria-label="文件大小变化" data-i18n-aria-label="result.sizeChangeLabel">
+              <div><small data-i18n="result.before">原始大小</small><strong id="size-before">—</strong></div>
+              <span class="size-arrow" aria-hidden="true">→</span>
+              <div><small data-i18n="result.after">压缩后大小</small><strong id="size-after">—</strong></div>
+              <div class="saved"><small data-i18n="result.saved">节省空间</small><strong id="size-saved">—</strong></div>
+            </div>
+            <a id="download-button" class="primary-button result-download" href="#" download data-i18n="result.download">下载压缩文件</a>
+          </section>
+
+          <div id="metric-grid" class="metric-grid result-metrics" hidden></div>
+
+          <details id="analysis-section" class="result-section disclosure" hidden>
+            <summary><span><strong data-i18n="analysis.title">内容指纹</strong><small id="analysis-subtitle"></small></span><i aria-hidden="true"></i></summary>
+            <div class="disclosure-content">
+              <div class="section-title"><h3 data-i18n="analysis.title">内容指纹</h3><span id="sample-count"></span></div>
+              <div id="analysis-grid" class="analysis-grid"></div>
+            </div>
+          </details>
+
+          <details id="modelarts-section" class="result-section disclosure" hidden>
+            <summary><span><strong data-i18n="semantic.title">语义识别</strong><small id="semantic-provider-label">Huawei Cloud · 全片抽样</small></span><i aria-hidden="true"></i></summary>
+            <div class="disclosure-content">
+              <div id="modelarts-grid" class="analysis-grid"></div>
+              <div id="semantic-attributes" class="semantic-attributes"></div>
+              <p id="semantic-provenance" class="form-note semantic-provenance"></p>
+              <div id="modelarts-samples" class="inference-samples"></div>
+            </div>
+          </details>
+
+          <details id="edu-vlm-section" class="result-section disclosure" hidden>
+            <summary><span><strong data-i18n="edu.title">AI 深度分析</strong><small id="edu-vlm-status">Edu VLM</small></span><i aria-hidden="true"></i></summary>
+            <div class="disclosure-content">
+              <p id="edu-vlm-summary" class="explanation-summary"></p>
+              <div id="edu-vlm-attributes" class="semantic-attributes"></div>
+              <p id="edu-vlm-provenance" class="form-note semantic-provenance"></p>
+            </div>
+          </details>
+
+          <details id="recommendation-section" class="result-section disclosure" hidden>
+            <summary><span><strong data-i18n="recommendation.title">参数详情</strong><small id="scenario-label"></small></span><i aria-hidden="true"></i></summary>
+            <div class="disclosure-content">
+              <div id="parameter-grid" class="parameter-grid"></div>
+              <ul id="reason-list" class="reason-list"></ul>
+            </div>
+          </details>
+
+          <details id="explanation-section" class="result-section disclosure featured" hidden>
+            <summary><span><strong data-i18n="explanation.title">AI 解释与验证依据</strong><small data-i18n="explanation.subtitle">规则式解释 · 非 LLM 自由生成</small></span><i aria-hidden="true"></i></summary>
+            <div class="disclosure-content">
+              <p id="explanation-summary" class="explanation-summary"></p>
+              <div class="evidence-grid">
+                <div><h4 data-i18n="evidence.parameter">参数证据</h4><ul id="parameter-evidence" class="evidence-list"></ul></div>
+                <div><h4 data-i18n="evidence.semantic">语义风险</h4><ul id="semantic-evidence" class="evidence-list"></ul></div>
+                <div><h4 data-i18n="evidence.features">实测特征</h4><ul id="feature-evidence" class="evidence-list"></ul></div>
+                <div><h4 data-i18n="evidence.verification">画质验证</h4><ul id="verification-evidence" class="evidence-list"></ul></div>
+              </div>
+              <p id="explanation-limitations" class="form-note semantic-provenance"></p>
+            </div>
+          </details>
+
+          <details id="quality-loop-section" class="result-section disclosure" hidden>
+            <summary><span><strong id="quality-loop-title">闭环画质调整</strong><small id="quality-loop-summary"></small></span><i aria-hidden="true"></i></summary>
+            <div class="disclosure-content">
+              <div id="quality-loop-grid" class="metric-grid"></div>
+              <p id="quality-loop-note" class="form-note"></p>
+            </div>
+          </details>
+
+          <details id="comparison-section" class="result-section disclosure" hidden>
+            <summary><span><strong data-i18n="comparison.title">原始与压缩结果对照</strong><small data-i18n="comparison.subtitle">可直接预览</small></span><i aria-hidden="true"></i></summary>
+            <div class="disclosure-content">
+              <div id="comparison" class="comparison"></div>
+            </div>
+          </details>
+
+          <div class="job-footer">
+            <button id="cancel-button" class="text-button danger" type="button" hidden data-i18n="job.cancel">取消任务</button>
+            <button id="new-task-bottom" class="secondary-button" type="button" hidden data-i18n="job.newTask">新建任务</button>
+          </div>
+        </section>
+      </div>
+
+      <section class="principle-strip" id="principle-strip">
+        <div><span>01</span><p><strong data-i18n="principle.content">内容感知</strong><span data-i18n="principle.contentHint">不同片段，采用不同压缩策略。</span></p></div>
+        <div><span>02</span><p><strong data-i18n="principle.reason">理由透明</strong><span data-i18n="principle.reasonHint">每个参数都能说明依据。</span></p></div>
+        <div><span>03</span><p><strong data-i18n="principle.verify">结果可验证</strong><span data-i18n="principle.verifyHint">用 SSIM／VMAF 检查，未达标自动重编。</span></p></div>
+      </section>
+    </section>
+
+    <section id="codec-view" class="view-panel" role="tabpanel" aria-labelledby="codec-tab" hidden>
+      <div class="section-intro">
+        <p class="eyebrow">BROWSER CODEC CHECK</p>
+        <h1 data-i18n="codec.title">先试播，再确认设备支持。</h1>
+        <p data-i18n="codec.intro">SmartPress 会读取浏览器的编码支持情况，再让你亲手试播。浏览器回报仅供参考，实际能否解码和播放才是最终依据。</p>
+      </div>
+
+      <section class="codec-checker" aria-labelledby="codec-check-title">
+        <div class="codec-check-heading">
+          <div><p class="eyebrow">PLAYBACK LAB</p><h2 id="codec-check-title" data-i18n="codec.labTitle">浏览器编码试播实验室</h2></div>
+          <span class="local-badge" data-i18n="codec.samples">3 段实测样本</span>
+        </div>
+
+        <div class="codec-check-grid">
+          <article class="codec-check-card" data-codec-card="h264">
+            <div class="codec-card-heading"><strong>H.264</strong><span class="support-pill checking" data-codec-support="h264">检查中</span></div>
+            <video src="/samples/h264-compat.mp4" controls playsinline preload="metadata" aria-label="H.264 兼容性测试片段" data-i18n-aria-label="codec.h264Video"></video>
+            <p data-i18n="codec.h264Hint">最常用、兼容性最高，适合一般分享。</p>
+            <div class="codec-card-actions">
+              <button class="secondary-button" type="button" data-codec-test="h264" data-i18n="codec.test">试播 1 秒</button>
+              <small data-playback-status="h264" data-i18n="codec.notTested">未试播</small>
+            </div>
+          </article>
+
+          <article class="codec-check-card" data-codec-card="h265">
+            <div class="codec-card-heading"><strong>H.265</strong><span class="support-pill checking" data-codec-support="h265">检查中</span></div>
+            <video src="/samples/h265-compat.mp4" controls playsinline preload="metadata" aria-label="H.265 兼容性测试片段" data-i18n-aria-label="codec.h265Video"></video>
+            <p data-i18n="codec.h265Hint">通常更节省空间，但旧电脑或播放器未必支持。</p>
+            <div class="codec-card-actions">
+              <button class="secondary-button" type="button" data-codec-test="h265" data-i18n="codec.test">试播 1 秒</button>
+              <small data-playback-status="h265" data-i18n="codec.notTested">未试播</small>
+            </div>
+          </article>
+
+          <article class="codec-check-card" data-codec-card="av1">
+            <div class="codec-card-heading"><strong>AV1</strong><span class="support-pill checking" data-codec-support="av1">检查中</span></div>
+            <video src="/samples/av1-compat.mp4" controls playsinline preload="metadata" aria-label="AV1 兼容性测试片段" data-i18n-aria-label="codec.av1Video"></video>
+            <p data-i18n="codec.av1Hint">新一代压缩，支持情况取决于浏览器、系统和硬件。</p>
+            <div class="codec-card-actions">
+              <button class="secondary-button" type="button" data-codec-test="av1" data-i18n="codec.test">试播 1 秒</button>
+              <small data-playback-status="av1" data-i18n="codec.notTested">未试播</small>
+            </div>
+          </article>
+        </div>
+        <p class="codec-check-note" data-i18n="codec.note">结果仅反映当前浏览器、操作系统和设备，不代表所有播放器的表现。</p>
+      </section>
+
+      <section class="codec-guide">
+        <div><span>01</span><h3 data-i18n="codecGuide.browser">浏览器支持</h3><p data-i18n="codecGuide.browserHint">先看系统给出的支持标记。</p></div>
+        <div><span>02</span><h3 data-i18n="codecGuide.play">实际试播</h3><p data-i18n="codecGuide.playHint">点击按钮，验证样本能否解码播放。</p></div>
+        <div><span>03</span><h3 data-i18n="codecGuide.choose">选择编码</h3><p data-i18n="codecGuide.chooseHint">回到压缩工作台设置编码取向。</p></div>
+      </section>
+    </section>
+  </main>
+
+  <footer>SmartPress · Huawei ICT Innovation Competition Prototype</footer>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

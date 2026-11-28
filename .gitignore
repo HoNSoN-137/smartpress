@@ -1,0 +1,48 @@
+# Local credentials and private keys
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.ssh/
+
+# Dependencies and local caches
+node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.DS_Store
+
+# Runtime uploads, jobs, and generated media
+data/uploads/
+data/outputs/
+data/jobs/
+data/demo-results/
+
+# Raw benchmark media and training datasets
+data/benchmark/*/
+data/benchmark/*.mp4
+data/benchmark/*.mov
+data/benchmark/*.mkv
+data/benchmark/*.webm
+data/modelarts/dataset/
+data/modelarts/dataset-v5/
+data/modelarts/development-v5/
+data/modelarts/*.html
+
+# Model weights and dataset archives
+modelarts/*.pth
+modelarts/*.pt
+modelarts/*.zip
+modelarts/__pycache__/
+
+# Local console/debug snapshots
+.modelarts-*.txt
+.obs-*.txt
+modelarts-*.txt
+
+# Logs
+*.log

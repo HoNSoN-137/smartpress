@@ -1,0 +1,68 @@
+{
+  "job_id": "1c2ca4dc-2841-434b-bb26-88818bbd34ff",
+  "job_name": "smartpress-image-classification-v3",
+  "provider": "Huawei ModelArts",
+  "region": "ap-southeast-1",
+  "resource": "modelarts.vm.cpu.2u",
+  "node_count": 1,
+  "auto_stop_hours": 1,
+  "status": "Completed",
+  "duration_ms": 181000,
+  "dataset": "SmartPress pilot image-classification corpus",
+  "split": "source-clip-level; development corpus, not final unseen-test evidence",
+  "train_images": 112,
+  "validation_images": 56,
+  "labels": [
+    "city_motion",
+    "crowd_motion",
+    "high_motion",
+    "low_light",
+    "nature_detail",
+    "portrait",
+    "text_screen"
+  ],
+  "training": {
+    "architecture": "ResNet18 ImageNet pretrained",
+    "epochs": 8,
+    "batch_size": 16,
+    "learning_rate": 0.0001,
+    "optimizer": "AdamW",
+    "weight_decay": 0.0001,
+    "freeze_backbone": false
+  },
+  "history": [
+    {"epoch": 1, "train_loss": 1.0344891548156738, "validation_accuracy": 0.42857142857142855, "validation_macro_f1": 0.3440100677952341},
+    {"epoch": 2, "train_loss": 0.1030675939151219, "validation_accuracy": 0.5535714285714286, "validation_macro_f1": 0.46031746031746035},
+    {"epoch": 3, "train_loss": 0.033883090796215196, "validation_accuracy": 0.5714285714285714, "validation_macro_f1": 0.48866819455054744},
+    {"epoch": 4, "train_loss": 0.018049703910946846, "validation_accuracy": 0.5714285714285714, "validation_macro_f1": 0.48866819455054744},
+    {"epoch": 5, "train_loss": 0.010496069477604968, "validation_accuracy": 0.5714285714285714, "validation_macro_f1": 0.48866819455054744},
+    {"epoch": 6, "train_loss": 0.010338661061333758, "validation_accuracy": 0.5714285714285714, "validation_macro_f1": 0.48866819455054744},
+    {"epoch": 7, "train_loss": 0.008928712124803237, "validation_accuracy": 0.5714285714285714, "validation_macro_f1": 0.48866819455054744},
+    {"epoch": 8, "train_loss": 0.01194730048467006, "validation_accuracy": 0.5535714285714286, "validation_macro_f1": 0.46345811051693403}
+  ],
+  "best": {
+    "best_epoch": 3,
+    "accuracy": 0.5714285714285714,
+    "macro_f1": 0.48866819455054744,
+    "samples": 56,
+    "confusion_matrix": [
+      [8, 0, 0, 0, 0, 0, 0],
+      [0, 1, 7, 0, 0, 0, 0],
+      [0, 0, 7, 0, 1, 0, 0],
+      [0, 0, 0, 0, 0, 8, 0],
+      [0, 8, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 8, 0],
+      [0, 0, 0, 0, 0, 0, 8]
+    ],
+    "per_class": {
+      "city_motion": {"precision": 1.0, "recall": 1.0, "f1": 1.0, "support": 8},
+      "crowd_motion": {"precision": 0.1111111111111111, "recall": 0.125, "f1": 0.11764705882352941, "support": 8},
+      "high_motion": {"precision": 0.5, "recall": 0.875, "f1": 0.6363636363636364, "support": 8},
+      "low_light": {"precision": 0.0, "recall": 0.0, "f1": 0.0, "support": 8},
+      "nature_detail": {"precision": 0.0, "recall": 0.0, "f1": 0.0, "support": 8},
+      "portrait": {"precision": 0.5, "recall": 1.0, "f1": 0.6666666666666666, "support": 8},
+      "text_screen": {"precision": 1.0, "recall": 1.0, "f1": 1.0, "support": 8}
+    }
+  },
+  "artifact_prefix": "obs://smartpress-modelarts-20261126/output/"
+}

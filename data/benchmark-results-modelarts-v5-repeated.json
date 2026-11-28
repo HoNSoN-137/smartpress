@@ -1,0 +1,2838 @@
+{
+  "generatedAt": "2026-11-27T16:04:54.993Z",
+  "experiment": {
+    "name": "SmartPress v5 repeated ModelArts controlled benchmark",
+    "independentProcessRuns": 3,
+    "repetitionsPerRun": 1,
+    "sourceReports": [
+      {
+        "run": 1,
+        "path": "data/benchmark-results-modelarts-v5-run1.json",
+        "bytes": 660696,
+        "sha256": "9e749a8975ce4dbac718ca414312c0cd52794d17763b4b84368885c3f7f41d32"
+      },
+      {
+        "run": 2,
+        "path": "data/benchmark-results-modelarts-v5-run2.json",
+        "bytes": 660699,
+        "sha256": "4b5323fa338b01ae3f5992941ee9ae64b4ca98bb0328fa856ce07de0cc9ffbc5"
+      },
+      {
+        "run": 3,
+        "path": "data/benchmark-results-modelarts-v5-run3.json",
+        "bytes": 660725,
+        "sha256": "766915b54405b94871ed2aade737094a4ceb1b03a6f1913a147792722a82bde2"
+      }
+    ],
+    "environment": {
+      "node": "v26.9.0",
+      "ffmpeg": "ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers",
+      "platform": "darwin arm64",
+      "declaredExecutionEnvironment": "local-unverified",
+      "cpuModel": "Apple M1",
+      "logicalCores": 8,
+      "totalMemoryBytes": 8589934592,
+      "cloudEvidence": null
+    },
+    "corpus": {
+      "selection": "development",
+      "split": "development",
+      "manifest": "data/benchmark/real-manifest.json",
+      "unseenRelativeToDevelopment": false,
+      "sourceClipLevelSeparation": false,
+      "separationVerification": null,
+      "note": "Development corpus; includes synthetic stress tests and user-provided media. Not unseen-test evidence."
+    },
+    "methodology": {
+      "goal": "balanced",
+      "resolution": "original",
+      "repetitions": 1,
+      "timingStatistic": "median",
+      "smartpressTiming": "median encoding time per pass; pass medians are summed when a refinement occurs",
+      "strategies": {
+        "preset": "libx264 CRF 23, preset medium; AAC 128 kbps; yuv420p; faststart",
+        "fixedBitrate": "libx264 700 kbps ABR, maxrate 700 kbps, bufsize 1400 kbps, preset medium; AAC 128 kbps; yuv420p; faststart",
+        "smartpress": "uniform full-duration sampling + content-feature profiles + scene segmentation + feature-policy tuning (smartpress-content-policy-v4); one automatic CRF refinement when SSIM/VMAF targets are missed",
+        "hybrid": "v4 measured content features select base parameters; the same ModelArts inference used by ModelArts-only applies a confidence- and agreement-weighted conservative refinement; conflicting or low-confidence semantics cannot override v4; one automatic CRF refinement when SSIM/VMAF targets are missed",
+        "modelArtsOnly": "Huawei ModelArts semantic classification of resized JPEG frames + semantic schema v2 label priors + rule-based parameter mapping; no v4 visual features; explicit failure without fallback; one automatic CRF refinement when SSIM/VMAF targets are missed"
+      },
+      "sampleComposition": {
+        "total": 26,
+        "provided": 1,
+        "publicDomain": 1,
+        "licensedReal": 22,
+        "synthetic": 3,
+        "realManifest": 21,
+        "manifestPath": "data/benchmark/real-manifest.json",
+        "note": "The interview is user-provided; the flower clip is CC0; licensed real-world clips are sourced from the manifest; synthetic stress tests are explicitly labeled."
+      },
+      "architecture": {
+        "ai": {
+          "implementation": "smartpress-content-policy-v4",
+          "responsibilities": [
+            "uniformly sample visual features across the full duration",
+            "segment contrasting content profiles",
+            "select compression parameters from measured features",
+            "generate human-readable reasons",
+            "request one quality-driven refinement"
+          ],
+          "modelArtsOnly": {
+            "implementation": "Huawei ModelArts image classification + smartpress-modelarts-only-v2",
+            "modelId": "56dbae9786f19cff71844bd994e5c502",
+            "serviceId": "91c2edc2-919c-41fa-a028-e9cdeb2ecdfe",
+            "sampleFramesPerVideo": 3,
+            "semanticSchemaVersion": "2.0",
+            "responsibilities": [
+              "classify uniformly sampled JPEG frames",
+              "aggregate semantic scores and frame agreement",
+              "attach multi-label risk attributes with explicit provenance",
+              "select compression parameters without v4 features"
+            ]
+          },
+          "hybrid": {
+            "implementation": "Huawei ModelArts image classification + smartpress-content-policy-v4 + smartpress-v4-modelarts-v2",
+            "modelId": "56dbae9786f19cff71844bd994e5c502",
+            "serviceId": "91c2edc2-919c-41fa-a028-e9cdeb2ecdfe",
+            "sampleFramesPerVideo": 3,
+            "sharedInferenceWithModelArtsOnly": true,
+            "responsibilities": [
+              "retain v4 feature profiles and scene segmentation",
+              "reuse the ModelArts-only inference result",
+              "apply only conservative semantic CRF or image-quality refinement"
+            ]
+          }
+        },
+        "cpu": {
+          "implementation": "FFmpeg libx264/AAC",
+          "responsibilities": [
+            "encode video and audio",
+            "apply resolution and pixel-format settings",
+            "write faststart MP4",
+            "execute the optional refinement pass",
+            "calculate post-compression SSIM/VMAF"
+          ]
+        }
+      },
+      "qualityMetrics": [
+        "SSIM",
+        "VMAF"
+      ],
+      "timingScope": "analysis plus recommendation and encoding; quality verification excluded"
+    },
+    "modelArts": {
+      "execution": "Huawei ModelArts real-time inference",
+      "modelId": "56dbae9786f19cff71844bd994e5c502",
+      "serviceId": "91c2edc2-919c-41fa-a028-e9cdeb2ecdfe",
+      "validation": {
+        "allReportsParsed": true,
+        "allRunsHave26Clips": true,
+        "allRunsUseOneRepetition": true,
+        "allRunsUseRealModelArts": true,
+        "sameModelIdAcrossRuns": true,
+        "sameServiceIdAcrossRuns": true,
+        "sameCorpusAcrossRuns": true,
+        "sameClipSetAndInputAcrossRuns": true,
+        "allPrimaryArmsPresent": true,
+        "sameSemanticPredictionsAcrossRuns": true,
+        "semanticEvaluationHas21LabeledClipsPerRun": true,
+        "passed": true
+      }
+    }
+  },
+  "perRun": [
+    {
+      "run": 1,
+      "generatedAt": "2026-11-27T15:57:32.618Z",
+      "corpus": {
+        "selection": "development",
+        "split": "development",
+        "manifest": "data/benchmark/real-manifest.json",
+        "unseenRelativeToDevelopment": false,
+        "sourceClipLevelSeparation": false,
+        "separationVerification": null,
+        "note": "Development corpus; includes synthetic stress tests and user-provided media. Not unseen-test evidence."
+      },
+      "repetitions": 1,
+      "clipCount": 26,
+      "arms": {
+        "baseline": {
+          "sampleCount": 26,
+          "medianCompressedBytes": 333884.5,
+          "medianSizeReductionPercent": 50.847166,
+          "medianSsim": 0.988027,
+          "medianVmaf": 95.175887,
+          "qualityPassRate": 0.923077,
+          "refinementRate": 0,
+          "medianAnalysisMs": null,
+          "medianEncodingMs": 284
+        },
+        "fixedBitrate": {
+          "sampleCount": 26,
+          "medianCompressedBytes": 415989.5,
+          "medianSizeReductionPercent": 23.412405,
+          "medianSsim": 0.992262,
+          "medianVmaf": 96.088382,
+          "qualityPassRate": 0.692308,
+          "refinementRate": 0,
+          "medianAnalysisMs": null,
+          "medianEncodingMs": 331.4
+        },
+        "smartpress": {
+          "sampleCount": 26,
+          "medianCompressedBytes": 380829.5,
+          "medianSizeReductionPercent": 41.30936,
+          "medianSsim": 0.989961,
+          "medianVmaf": 95.934874,
+          "qualityPassRate": 1,
+          "refinementRate": 0.076923,
+          "medianAnalysisMs": 98.2,
+          "medianEncodingMs": 283.4
+        },
+        "hybrid": {
+          "sampleCount": 26,
+          "medianCompressedBytes": 404475.5,
+          "medianSizeReductionPercent": 39.147908,
+          "medianSsim": 0.990156,
+          "medianVmaf": 96.098345,
+          "qualityPassRate": 1,
+          "refinementRate": 0.038462,
+          "medianAnalysisMs": 613.6,
+          "medianEncodingMs": 317.5
+        },
+        "modelArtsOnly": {
+          "sampleCount": 26,
+          "medianCompressedBytes": 452894,
+          "medianSizeReductionPercent": 33.148502,
+          "medianSsim": 0.989261,
+          "medianVmaf": 96.161449,
+          "qualityPassRate": 1,
+          "refinementRate": 0.038462,
+          "medianAnalysisMs": 508.7,
+          "medianEncodingMs": 329
+        }
+      },
+      "comparisons": {
+        "hybridVsSmartpress": {
+          "sampleCount": 26,
+          "medianCompressedBytes": 0,
+          "medianSsimDelta": 0,
+          "medianVmafDelta": 0,
+          "smallerCount": 4,
+          "equalSizeCount": 14,
+          "largerCount": 8,
+          "signTestN": 12,
+          "signTestPValue": 0.387695,
+          "higherSsimCount": 8,
+          "equalSsimCount": 14,
+          "lowerSsimCount": 4,
+          "higherVmafCount": 8,
+          "equalVmafCount": 14,
+          "lowerVmafCount": 4
+        },
+        "modelArtsOnlyVsSmartpress": {
+          "sampleCount": 26,
+          "medianCompressedBytes": 10248,
+          "medianSsimDelta": 0.000218,
+          "medianVmafDelta": 0.099809,
+          "smallerCount": 10,
+          "equalSizeCount": 1,
+          "largerCount": 15,
+          "signTestN": 25,
+          "signTestPValue": 0.424356,
+          "higherSsimCount": 13,
+          "equalSsimCount": 1,
+          "lowerSsimCount": 12,
+          "higherVmafCount": 14,
+          "equalVmafCount": 1,
+          "lowerVmafCount": 11
+        },
+        "hybridVsModelArtsOnly": {
+          "sampleCount": 26,
+          "medianCompressedBytes": -2407,
+          "medianSsimDelta": 0,
+          "medianVmafDelta": 0,
+          "smallerCount": 14,
+          "equalSizeCount": 4,
+          "largerCount": 8,
+          "signTestN": 22,
+          "signTestPValue": 0.286279,
+          "higherSsimCount": 11,
+          "equalSsimCount": 4,
+          "lowerSsimCount": 11,
+          "higherVmafCount": 10,
+          "equalVmafCount": 4,
+          "lowerVmafCount": 12
+        }
+      },
+      "semanticClassification": {
+        "sampleCount": 21,
+        "accuracy": 0.857143,
+        "macroF1": 0.844898,
+        "perLabel": {
+          "nature_detail": {
+            "precision": 0.75,
+            "recall": 1,
+            "f1": 0.857143,
+            "support": 3
+          },
+          "city_motion": {
+            "precision": 0.75,
+            "recall": 1,
+            "f1": 0.857143,
+            "support": 3
+          },
+          "portrait": {
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "support": 3
+          },
+          "high_motion": {
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "support": 3
+          },
+          "low_light": {
+            "precision": 1,
+            "recall": 0.666667,
+            "f1": 0.8,
+            "support": 3
+          },
+          "crowd_motion": {
+            "precision": 0.5,
+            "recall": 0.333333,
+            "f1": 0.4,
+            "support": 3
+          },
+          "text_screen": {
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "support": 3
+          }
+        }
+      }
+    },
+    {
+      "run": 2,
+      "generatedAt": "2026-11-27T16:00:35.685Z",
+      "corpus": {
+        "selection": "development",
+        "split": "development",
+        "manifest": "data/benchmark/real-manifest.json",
+        "unseenRelativeToDevelopment": false,
+        "sourceClipLevelSeparation": false,
+        "separationVerification": null,
+        "note": "Development corpus; includes synthetic stress tests and user-provided media. Not unseen-test evidence."
+      },
+      "repetitions": 1,
+      "clipCount": 26,
+      "arms": {
+        "baseline": {
+          "sampleCount": 26,
+          "medianCompressedBytes": 333884.5,
+          "medianSizeReductionPercent": 50.847166,
+          "medianSsim": 0.988027,
+          "medianVmaf": 95.175887,
+          "qualityPassRate": 0.923077,
+          "refinementRate": 0,
+          "medianAnalysisMs": null,
+          "medianEncodingMs": 314.8
+        },
+        "fixedBitrate": {
+          "sampleCount": 26,
+          "medianCompressedBytes": 415397,
+          "medianSizeReductionPercent": 23.758553,
+          "medianSsim": 0.992233,
+          "medianVmaf": 96.144049,
+          "qualityPassRate": 0.692308,
+          "refinementRate": 0,
+          "medianAnalysisMs": null,
+          "medianEncodingMs": 347.5
+        },
+        "smartpress": {
+          "sampleCount": 26,
+          "medianCompressedBytes": 380829.5,
+          "medianSizeReductionPercent": 41.30936,
+          "medianSsim": 0.989961,
+          "medianVmaf": 95.934874,
+          "qualityPassRate": 1,
+          "refinementRate": 0.076923,
+          "medianAnalysisMs": 95.9,
+          "medianEncodingMs": 330.3
+        },
+        "hybrid": {
+          "sampleCount": 26,
+          "medianCompressedBytes": 404475.5,
+          "medianSizeReductionPercent": 39.147908,
+          "medianSsim": 0.990156,
+          "medianVmaf": 96.098345,
+          "qualityPassRate": 1,
+          "refinementRate": 0.038462,
+          "medianAnalysisMs": 602.8,
+          "medianEncodingMs": 310.4
+        },
+        "modelArtsOnly": {
+          "sampleCount": 26,
+          "medianCompressedBytes": 452894,
+          "medianSizeReductionPercent": 33.148502,
+          "medianSsim": 0.989261,
+          "medianVmaf": 96.161449,
+          "qualityPassRate": 1,
+          "refinementRate": 0.038462,
+          "medianAnalysisMs": 500.3,
+          "medianEncodingMs": 321.3
+        }
+      },
+      "comparisons": {
+        "hybridVsSmartpress": {
+          "sampleCount": 26,
+          "medianCompressedBytes": 0,
+          "medianSsimDelta": 0,
+          "medianVmafDelta": 0,
+          "smallerCount": 4,
+          "equalSizeCount": 14,
+          "largerCount": 8,
+          "signTestN": 12,
+          "signTestPValue": 0.387695,
+          "higherSsimCount": 8,
+          "equalSsimCount": 14,
+          "lowerSsimCount": 4,
+          "higherVmafCount": 8,
+          "equalVmafCount": 14,
+          "lowerVmafCount": 4
+        },
+        "modelArtsOnlyVsSmartpress": {
+          "sampleCount": 26,
+          "medianCompressedBytes": 10248,
+          "medianSsimDelta": 0.000218,
+          "medianVmafDelta": 0.099809,
+          "smallerCount": 10,
+          "equalSizeCount": 1,
+          "largerCount": 15,
+          "signTestN": 25,
+          "signTestPValue": 0.424356,
+          "higherSsimCount": 13,
+          "equalSsimCount": 1,
+          "lowerSsimCount": 12,
+          "higherVmafCount": 14,
+          "equalVmafCount": 1,
+          "lowerVmafCount": 11
+        },
+        "hybridVsModelArtsOnly": {
+          "sampleCount": 26,
+          "medianCompressedBytes": -2407,
+          "medianSsimDelta": 0,
+          "medianVmafDelta": 0,
+          "smallerCount": 14,
+          "equalSizeCount": 4,
+          "largerCount": 8,
+          "signTestN": 22,
+          "signTestPValue": 0.286279,
+          "higherSsimCount": 11,
+          "equalSsimCount": 4,
+          "lowerSsimCount": 11,
+          "higherVmafCount": 10,
+          "equalVmafCount": 4,
+          "lowerVmafCount": 12
+        }
+      },
+      "semanticClassification": {
+        "sampleCount": 21,
+        "accuracy": 0.857143,
+        "macroF1": 0.844898,
+        "perLabel": {
+          "nature_detail": {
+            "precision": 0.75,
+            "recall": 1,
+            "f1": 0.857143,
+            "support": 3
+          },
+          "city_motion": {
+            "precision": 0.75,
+            "recall": 1,
+            "f1": 0.857143,
+            "support": 3
+          },
+          "portrait": {
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "support": 3
+          },
+          "high_motion": {
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "support": 3
+          },
+          "low_light": {
+            "precision": 1,
+            "recall": 0.666667,
+            "f1": 0.8,
+            "support": 3
+          },
+          "crowd_motion": {
+            "precision": 0.5,
+            "recall": 0.333333,
+            "f1": 0.4,
+            "support": 3
+          },
+          "text_screen": {
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "support": 3
+          }
+        }
+      }
+    },
+    {
+      "run": 3,
+      "generatedAt": "2026-11-27T16:03:45.501Z",
+      "corpus": {
+        "selection": "development",
+        "split": "development",
+        "manifest": "data/benchmark/real-manifest.json",
+        "unseenRelativeToDevelopment": false,
+        "sourceClipLevelSeparation": false,
+        "separationVerification": null,
+        "note": "Development corpus; includes synthetic stress tests and user-provided media. Not unseen-test evidence."
+      },
+      "repetitions": 1,
+      "clipCount": 26,
+      "arms": {
+        "baseline": {
+          "sampleCount": 26,
+          "medianCompressedBytes": 333884.5,
+          "medianSizeReductionPercent": 50.847166,
+          "medianSsim": 0.988027,
+          "medianVmaf": 95.175887,
+          "qualityPassRate": 0.923077,
+          "refinementRate": 0,
+          "medianAnalysisMs": null,
+          "medianEncodingMs": 328.7
+        },
+        "fixedBitrate": {
+          "sampleCount": 26,
+          "medianCompressedBytes": 416504.5,
+          "medianSizeReductionPercent": 23.490114,
+          "medianSsim": 0.99226,
+          "medianVmaf": 96.095875,
+          "qualityPassRate": 0.692308,
+          "refinementRate": 0,
+          "medianAnalysisMs": null,
+          "medianEncodingMs": 364.2
+        },
+        "smartpress": {
+          "sampleCount": 26,
+          "medianCompressedBytes": 380829.5,
+          "medianSizeReductionPercent": 41.30936,
+          "medianSsim": 0.989961,
+          "medianVmaf": 95.934874,
+          "qualityPassRate": 1,
+          "refinementRate": 0.076923,
+          "medianAnalysisMs": 97.8,
+          "medianEncodingMs": 313.9
+        },
+        "hybrid": {
+          "sampleCount": 26,
+          "medianCompressedBytes": 404475.5,
+          "medianSizeReductionPercent": 39.147908,
+          "medianSsim": 0.990156,
+          "medianVmaf": 96.098345,
+          "qualityPassRate": 1,
+          "refinementRate": 0.038462,
+          "medianAnalysisMs": 623.7,
+          "medianEncodingMs": 317
+        },
+        "modelArtsOnly": {
+          "sampleCount": 26,
+          "medianCompressedBytes": 452894,
+          "medianSizeReductionPercent": 33.148502,
+          "medianSsim": 0.989261,
+          "medianVmaf": 96.161449,
+          "qualityPassRate": 1,
+          "refinementRate": 0.038462,
+          "medianAnalysisMs": 532.2,
+          "medianEncodingMs": 328.5
+        }
+      },
+      "comparisons": {
+        "hybridVsSmartpress": {
+          "sampleCount": 26,
+          "medianCompressedBytes": 0,
+          "medianSsimDelta": 0,
+          "medianVmafDelta": 0,
+          "smallerCount": 4,
+          "equalSizeCount": 14,
+          "largerCount": 8,
+          "signTestN": 12,
+          "signTestPValue": 0.387695,
+          "higherSsimCount": 8,
+          "equalSsimCount": 14,
+          "lowerSsimCount": 4,
+          "higherVmafCount": 8,
+          "equalVmafCount": 14,
+          "lowerVmafCount": 4
+        },
+        "modelArtsOnlyVsSmartpress": {
+          "sampleCount": 26,
+          "medianCompressedBytes": 10248,
+          "medianSsimDelta": 0.000218,
+          "medianVmafDelta": 0.099809,
+          "smallerCount": 10,
+          "equalSizeCount": 1,
+          "largerCount": 15,
+          "signTestN": 25,
+          "signTestPValue": 0.424356,
+          "higherSsimCount": 13,
+          "equalSsimCount": 1,
+          "lowerSsimCount": 12,
+          "higherVmafCount": 14,
+          "equalVmafCount": 1,
+          "lowerVmafCount": 11
+        },
+        "hybridVsModelArtsOnly": {
+          "sampleCount": 26,
+          "medianCompressedBytes": -2407,
+          "medianSsimDelta": 0,
+          "medianVmafDelta": 0,
+          "smallerCount": 14,
+          "equalSizeCount": 4,
+          "largerCount": 8,
+          "signTestN": 22,
+          "signTestPValue": 0.286279,
+          "higherSsimCount": 11,
+          "equalSsimCount": 4,
+          "lowerSsimCount": 11,
+          "higherVmafCount": 10,
+          "equalVmafCount": 4,
+          "lowerVmafCount": 12
+        }
+      },
+      "semanticClassification": {
+        "sampleCount": 21,
+        "accuracy": 0.857143,
+        "macroF1": 0.844898,
+        "perLabel": {
+          "nature_detail": {
+            "precision": 0.75,
+            "recall": 1,
+            "f1": 0.857143,
+            "support": 3
+          },
+          "city_motion": {
+            "precision": 0.75,
+            "recall": 1,
+            "f1": 0.857143,
+            "support": 3
+          },
+          "portrait": {
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "support": 3
+          },
+          "high_motion": {
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "support": 3
+          },
+          "low_light": {
+            "precision": 1,
+            "recall": 0.666667,
+            "f1": 0.8,
+            "support": 3
+          },
+          "crowd_motion": {
+            "precision": 0.5,
+            "recall": 0.333333,
+            "f1": 0.4,
+            "support": 3
+          },
+          "text_screen": {
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "support": 3
+          }
+        }
+      }
+    }
+  ],
+  "acrossRuns": {
+    "arms": {
+      "baseline": {
+        "sampleCountPerRun": {
+          "count": 3,
+          "values": [
+            26,
+            26,
+            26
+          ],
+          "median": 26,
+          "mean": 26,
+          "min": 26,
+          "max": 26,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "medianCompressedBytes": {
+          "count": 3,
+          "values": [
+            333884.5,
+            333884.5,
+            333884.5
+          ],
+          "median": 333884.5,
+          "mean": 333884.5,
+          "min": 333884.5,
+          "max": 333884.5,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "medianSizeReductionPercent": {
+          "count": 3,
+          "values": [
+            50.847166,
+            50.847166,
+            50.847166
+          ],
+          "median": 50.8472,
+          "mean": 50.8472,
+          "min": 50.8472,
+          "max": 50.8472,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "medianSsim": {
+          "count": 3,
+          "values": [
+            0.988027,
+            0.988027,
+            0.988027
+          ],
+          "median": 0.988027,
+          "mean": 0.988027,
+          "min": 0.988027,
+          "max": 0.988027,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "medianVmaf": {
+          "count": 3,
+          "values": [
+            95.175887,
+            95.175887,
+            95.175887
+          ],
+          "median": 95.175887,
+          "mean": 95.175887,
+          "min": 95.175887,
+          "max": 95.175887,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "qualityPassRate": {
+          "count": 3,
+          "values": [
+            0.923077,
+            0.923077,
+            0.923077
+          ],
+          "median": 0.923077,
+          "mean": 0.923077,
+          "min": 0.923077,
+          "max": 0.923077,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "refinementRate": {
+          "count": 3,
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "median": 0,
+          "mean": 0,
+          "min": 0,
+          "max": 0,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "medianAnalysisMs": {
+          "count": 0,
+          "values": [
+            null,
+            null,
+            null
+          ],
+          "median": null,
+          "mean": null,
+          "min": null,
+          "max": null,
+          "range": null,
+          "sampleStdDev": null
+        },
+        "medianEncodingMs": {
+          "count": 3,
+          "values": [
+            284,
+            314.8,
+            328.7
+          ],
+          "median": 314.8,
+          "mean": 309.2,
+          "min": 284,
+          "max": 328.7,
+          "range": 44.7,
+          "sampleStdDev": 22.9
+        }
+      },
+      "fixedBitrate": {
+        "sampleCountPerRun": {
+          "count": 3,
+          "values": [
+            26,
+            26,
+            26
+          ],
+          "median": 26,
+          "mean": 26,
+          "min": 26,
+          "max": 26,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "medianCompressedBytes": {
+          "count": 3,
+          "values": [
+            415989.5,
+            415397,
+            416504.5
+          ],
+          "median": 415989.5,
+          "mean": 415963.7,
+          "min": 415397,
+          "max": 416504.5,
+          "range": 1107.5,
+          "sampleStdDev": 554.2
+        },
+        "medianSizeReductionPercent": {
+          "count": 3,
+          "values": [
+            23.412405,
+            23.758553,
+            23.490114
+          ],
+          "median": 23.4901,
+          "mean": 23.5537,
+          "min": 23.4124,
+          "max": 23.7586,
+          "range": 0.3461,
+          "sampleStdDev": 0.1816
+        },
+        "medianSsim": {
+          "count": 3,
+          "values": [
+            0.992262,
+            0.992233,
+            0.99226
+          ],
+          "median": 0.99226,
+          "mean": 0.99225167,
+          "min": 0.992233,
+          "max": 0.992262,
+          "range": 0.000029,
+          "sampleStdDev": 0.0000162
+        },
+        "medianVmaf": {
+          "count": 3,
+          "values": [
+            96.088382,
+            96.144049,
+            96.095875
+          ],
+          "median": 96.095875,
+          "mean": 96.109435,
+          "min": 96.088382,
+          "max": 96.144049,
+          "range": 0.055667,
+          "sampleStdDev": 0.03021
+        },
+        "qualityPassRate": {
+          "count": 3,
+          "values": [
+            0.692308,
+            0.692308,
+            0.692308
+          ],
+          "median": 0.692308,
+          "mean": 0.692308,
+          "min": 0.692308,
+          "max": 0.692308,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "refinementRate": {
+          "count": 3,
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "median": 0,
+          "mean": 0,
+          "min": 0,
+          "max": 0,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "medianAnalysisMs": {
+          "count": 0,
+          "values": [
+            null,
+            null,
+            null
+          ],
+          "median": null,
+          "mean": null,
+          "min": null,
+          "max": null,
+          "range": null,
+          "sampleStdDev": null
+        },
+        "medianEncodingMs": {
+          "count": 3,
+          "values": [
+            331.4,
+            347.5,
+            364.2
+          ],
+          "median": 347.5,
+          "mean": 347.7,
+          "min": 331.4,
+          "max": 364.2,
+          "range": 32.8,
+          "sampleStdDev": 16.4
+        }
+      },
+      "smartpress": {
+        "sampleCountPerRun": {
+          "count": 3,
+          "values": [
+            26,
+            26,
+            26
+          ],
+          "median": 26,
+          "mean": 26,
+          "min": 26,
+          "max": 26,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "medianCompressedBytes": {
+          "count": 3,
+          "values": [
+            380829.5,
+            380829.5,
+            380829.5
+          ],
+          "median": 380829.5,
+          "mean": 380829.5,
+          "min": 380829.5,
+          "max": 380829.5,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "medianSizeReductionPercent": {
+          "count": 3,
+          "values": [
+            41.30936,
+            41.30936,
+            41.30936
+          ],
+          "median": 41.3094,
+          "mean": 41.3094,
+          "min": 41.3094,
+          "max": 41.3094,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "medianSsim": {
+          "count": 3,
+          "values": [
+            0.989961,
+            0.989961,
+            0.989961
+          ],
+          "median": 0.989961,
+          "mean": 0.989961,
+          "min": 0.989961,
+          "max": 0.989961,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "medianVmaf": {
+          "count": 3,
+          "values": [
+            95.934874,
+            95.934874,
+            95.934874
+          ],
+          "median": 95.934874,
+          "mean": 95.934874,
+          "min": 95.934874,
+          "max": 95.934874,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "qualityPassRate": {
+          "count": 3,
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "median": 1,
+          "mean": 1,
+          "min": 1,
+          "max": 1,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "refinementRate": {
+          "count": 3,
+          "values": [
+            0.076923,
+            0.076923,
+            0.076923
+          ],
+          "median": 0.076923,
+          "mean": 0.076923,
+          "min": 0.076923,
+          "max": 0.076923,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "medianAnalysisMs": {
+          "count": 3,
+          "values": [
+            98.2,
+            95.9,
+            97.8
+          ],
+          "median": 97.8,
+          "mean": 97.3,
+          "min": 95.9,
+          "max": 98.2,
+          "range": 2.3,
+          "sampleStdDev": 1.2
+        },
+        "medianEncodingMs": {
+          "count": 3,
+          "values": [
+            283.4,
+            330.3,
+            313.9
+          ],
+          "median": 313.9,
+          "mean": 309.2,
+          "min": 283.4,
+          "max": 330.3,
+          "range": 46.9,
+          "sampleStdDev": 23.8
+        }
+      },
+      "hybrid": {
+        "sampleCountPerRun": {
+          "count": 3,
+          "values": [
+            26,
+            26,
+            26
+          ],
+          "median": 26,
+          "mean": 26,
+          "min": 26,
+          "max": 26,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "medianCompressedBytes": {
+          "count": 3,
+          "values": [
+            404475.5,
+            404475.5,
+            404475.5
+          ],
+          "median": 404475.5,
+          "mean": 404475.5,
+          "min": 404475.5,
+          "max": 404475.5,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "medianSizeReductionPercent": {
+          "count": 3,
+          "values": [
+            39.147908,
+            39.147908,
+            39.147908
+          ],
+          "median": 39.1479,
+          "mean": 39.1479,
+          "min": 39.1479,
+          "max": 39.1479,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "medianSsim": {
+          "count": 3,
+          "values": [
+            0.990156,
+            0.990156,
+            0.990156
+          ],
+          "median": 0.990156,
+          "mean": 0.990156,
+          "min": 0.990156,
+          "max": 0.990156,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "medianVmaf": {
+          "count": 3,
+          "values": [
+            96.098345,
+            96.098345,
+            96.098345
+          ],
+          "median": 96.098345,
+          "mean": 96.098345,
+          "min": 96.098345,
+          "max": 96.098345,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "qualityPassRate": {
+          "count": 3,
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "median": 1,
+          "mean": 1,
+          "min": 1,
+          "max": 1,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "refinementRate": {
+          "count": 3,
+          "values": [
+            0.038462,
+            0.038462,
+            0.038462
+          ],
+          "median": 0.038462,
+          "mean": 0.038462,
+          "min": 0.038462,
+          "max": 0.038462,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "medianAnalysisMs": {
+          "count": 3,
+          "values": [
+            613.6,
+            602.8,
+            623.7
+          ],
+          "median": 613.6,
+          "mean": 613.4,
+          "min": 602.8,
+          "max": 623.7,
+          "range": 20.9,
+          "sampleStdDev": 10.5
+        },
+        "medianEncodingMs": {
+          "count": 3,
+          "values": [
+            317.5,
+            310.4,
+            317
+          ],
+          "median": 317,
+          "mean": 315,
+          "min": 310.4,
+          "max": 317.5,
+          "range": 7.1,
+          "sampleStdDev": 4
+        }
+      },
+      "modelArtsOnly": {
+        "sampleCountPerRun": {
+          "count": 3,
+          "values": [
+            26,
+            26,
+            26
+          ],
+          "median": 26,
+          "mean": 26,
+          "min": 26,
+          "max": 26,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "medianCompressedBytes": {
+          "count": 3,
+          "values": [
+            452894,
+            452894,
+            452894
+          ],
+          "median": 452894,
+          "mean": 452894,
+          "min": 452894,
+          "max": 452894,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "medianSizeReductionPercent": {
+          "count": 3,
+          "values": [
+            33.148502,
+            33.148502,
+            33.148502
+          ],
+          "median": 33.1485,
+          "mean": 33.1485,
+          "min": 33.1485,
+          "max": 33.1485,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "medianSsim": {
+          "count": 3,
+          "values": [
+            0.989261,
+            0.989261,
+            0.989261
+          ],
+          "median": 0.989261,
+          "mean": 0.989261,
+          "min": 0.989261,
+          "max": 0.989261,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "medianVmaf": {
+          "count": 3,
+          "values": [
+            96.161449,
+            96.161449,
+            96.161449
+          ],
+          "median": 96.161449,
+          "mean": 96.161449,
+          "min": 96.161449,
+          "max": 96.161449,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "qualityPassRate": {
+          "count": 3,
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "median": 1,
+          "mean": 1,
+          "min": 1,
+          "max": 1,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "refinementRate": {
+          "count": 3,
+          "values": [
+            0.038462,
+            0.038462,
+            0.038462
+          ],
+          "median": 0.038462,
+          "mean": 0.038462,
+          "min": 0.038462,
+          "max": 0.038462,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "medianAnalysisMs": {
+          "count": 3,
+          "values": [
+            508.7,
+            500.3,
+            532.2
+          ],
+          "median": 508.7,
+          "mean": 513.7,
+          "min": 500.3,
+          "max": 532.2,
+          "range": 31.9,
+          "sampleStdDev": 16.5
+        },
+        "medianEncodingMs": {
+          "count": 3,
+          "values": [
+            329,
+            321.3,
+            328.5
+          ],
+          "median": 328.5,
+          "mean": 326.3,
+          "min": 321.3,
+          "max": 329,
+          "range": 7.7,
+          "sampleStdDev": 4.3
+        }
+      }
+    },
+    "comparisons": {
+      "hybridVsSmartpress": {
+        "sampleCountPerRun": {
+          "count": 3,
+          "values": [
+            26,
+            26,
+            26
+          ],
+          "median": 26,
+          "mean": 26,
+          "min": 26,
+          "max": 26,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "medianCompressedBytes": {
+          "count": 3,
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "median": 0,
+          "mean": 0,
+          "min": 0,
+          "max": 0,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "medianSsimDelta": {
+          "count": 3,
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "median": 0,
+          "mean": 0,
+          "min": 0,
+          "max": 0,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "medianVmafDelta": {
+          "count": 3,
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "median": 0,
+          "mean": 0,
+          "min": 0,
+          "max": 0,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "smallerCount": {
+          "count": 3,
+          "values": [
+            4,
+            4,
+            4
+          ],
+          "median": 4,
+          "mean": 4,
+          "min": 4,
+          "max": 4,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "equalSizeCount": {
+          "count": 3,
+          "values": [
+            14,
+            14,
+            14
+          ],
+          "median": 14,
+          "mean": 14,
+          "min": 14,
+          "max": 14,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "largerCount": {
+          "count": 3,
+          "values": [
+            8,
+            8,
+            8
+          ],
+          "median": 8,
+          "mean": 8,
+          "min": 8,
+          "max": 8,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "signTestPValue": {
+          "count": 3,
+          "values": [
+            0.387695,
+            0.387695,
+            0.387695
+          ],
+          "median": 0.387695,
+          "mean": 0.387695,
+          "min": 0.387695,
+          "max": 0.387695,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "higherSsimCount": {
+          "count": 3,
+          "values": [
+            8,
+            8,
+            8
+          ],
+          "median": 8,
+          "mean": 8,
+          "min": 8,
+          "max": 8,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "equalSsimCount": {
+          "count": 3,
+          "values": [
+            14,
+            14,
+            14
+          ],
+          "median": 14,
+          "mean": 14,
+          "min": 14,
+          "max": 14,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "higherVmafCount": {
+          "count": 3,
+          "values": [
+            8,
+            8,
+            8
+          ],
+          "median": 8,
+          "mean": 8,
+          "min": 8,
+          "max": 8,
+          "range": 0,
+          "sampleStdDev": 0
+        }
+      },
+      "modelArtsOnlyVsSmartpress": {
+        "sampleCountPerRun": {
+          "count": 3,
+          "values": [
+            26,
+            26,
+            26
+          ],
+          "median": 26,
+          "mean": 26,
+          "min": 26,
+          "max": 26,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "medianCompressedBytes": {
+          "count": 3,
+          "values": [
+            10248,
+            10248,
+            10248
+          ],
+          "median": 10248,
+          "mean": 10248,
+          "min": 10248,
+          "max": 10248,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "medianSsimDelta": {
+          "count": 3,
+          "values": [
+            0.000218,
+            0.000218,
+            0.000218
+          ],
+          "median": 0.000218,
+          "mean": 0.000218,
+          "min": 0.000218,
+          "max": 0.000218,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "medianVmafDelta": {
+          "count": 3,
+          "values": [
+            0.099809,
+            0.099809,
+            0.099809
+          ],
+          "median": 0.099809,
+          "mean": 0.099809,
+          "min": 0.099809,
+          "max": 0.099809,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "smallerCount": {
+          "count": 3,
+          "values": [
+            10,
+            10,
+            10
+          ],
+          "median": 10,
+          "mean": 10,
+          "min": 10,
+          "max": 10,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "equalSizeCount": {
+          "count": 3,
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "median": 1,
+          "mean": 1,
+          "min": 1,
+          "max": 1,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "largerCount": {
+          "count": 3,
+          "values": [
+            15,
+            15,
+            15
+          ],
+          "median": 15,
+          "mean": 15,
+          "min": 15,
+          "max": 15,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "signTestPValue": {
+          "count": 3,
+          "values": [
+            0.424356,
+            0.424356,
+            0.424356
+          ],
+          "median": 0.424356,
+          "mean": 0.424356,
+          "min": 0.424356,
+          "max": 0.424356,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "higherSsimCount": {
+          "count": 3,
+          "values": [
+            13,
+            13,
+            13
+          ],
+          "median": 13,
+          "mean": 13,
+          "min": 13,
+          "max": 13,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "equalSsimCount": {
+          "count": 3,
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "median": 1,
+          "mean": 1,
+          "min": 1,
+          "max": 1,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "higherVmafCount": {
+          "count": 3,
+          "values": [
+            14,
+            14,
+            14
+          ],
+          "median": 14,
+          "mean": 14,
+          "min": 14,
+          "max": 14,
+          "range": 0,
+          "sampleStdDev": 0
+        }
+      },
+      "hybridVsModelArtsOnly": {
+        "sampleCountPerRun": {
+          "count": 3,
+          "values": [
+            26,
+            26,
+            26
+          ],
+          "median": 26,
+          "mean": 26,
+          "min": 26,
+          "max": 26,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "medianCompressedBytes": {
+          "count": 3,
+          "values": [
+            -2407,
+            -2407,
+            -2407
+          ],
+          "median": -2407,
+          "mean": -2407,
+          "min": -2407,
+          "max": -2407,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "medianSsimDelta": {
+          "count": 3,
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "median": 0,
+          "mean": 0,
+          "min": 0,
+          "max": 0,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "medianVmafDelta": {
+          "count": 3,
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "median": 0,
+          "mean": 0,
+          "min": 0,
+          "max": 0,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "smallerCount": {
+          "count": 3,
+          "values": [
+            14,
+            14,
+            14
+          ],
+          "median": 14,
+          "mean": 14,
+          "min": 14,
+          "max": 14,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "equalSizeCount": {
+          "count": 3,
+          "values": [
+            4,
+            4,
+            4
+          ],
+          "median": 4,
+          "mean": 4,
+          "min": 4,
+          "max": 4,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "largerCount": {
+          "count": 3,
+          "values": [
+            8,
+            8,
+            8
+          ],
+          "median": 8,
+          "mean": 8,
+          "min": 8,
+          "max": 8,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "signTestPValue": {
+          "count": 3,
+          "values": [
+            0.286279,
+            0.286279,
+            0.286279
+          ],
+          "median": 0.286279,
+          "mean": 0.286279,
+          "min": 0.286279,
+          "max": 0.286279,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "higherSsimCount": {
+          "count": 3,
+          "values": [
+            11,
+            11,
+            11
+          ],
+          "median": 11,
+          "mean": 11,
+          "min": 11,
+          "max": 11,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "equalSsimCount": {
+          "count": 3,
+          "values": [
+            4,
+            4,
+            4
+          ],
+          "median": 4,
+          "mean": 4,
+          "min": 4,
+          "max": 4,
+          "range": 0,
+          "sampleStdDev": 0
+        },
+        "higherVmafCount": {
+          "count": 3,
+          "values": [
+            10,
+            10,
+            10
+          ],
+          "median": 10,
+          "mean": 10,
+          "min": 10,
+          "max": 10,
+          "range": 0,
+          "sampleStdDev": 0
+        }
+      }
+    },
+    "semanticClassification": {
+      "sampleCount": {
+        "count": 3,
+        "values": [
+          21,
+          21,
+          21
+        ],
+        "median": 21,
+        "mean": 21,
+        "min": 21,
+        "max": 21,
+        "range": 0,
+        "sampleStdDev": 0
+      },
+      "accuracy": {
+        "count": 3,
+        "values": [
+          0.857143,
+          0.857143,
+          0.857143
+        ],
+        "median": 0.857143,
+        "mean": 0.857143,
+        "min": 0.857143,
+        "max": 0.857143,
+        "range": 0,
+        "sampleStdDev": 0
+      },
+      "macroF1": {
+        "count": 3,
+        "values": [
+          0.844898,
+          0.844898,
+          0.844898
+        ],
+        "median": 0.844898,
+        "mean": 0.844898,
+        "min": 0.844898,
+        "max": 0.844898,
+        "range": 0,
+        "sampleStdDev": 0
+      },
+      "perLabel": {
+        "nature_detail": {
+          "precision": {
+            "count": 3,
+            "values": [
+              0.75,
+              0.75,
+              0.75
+            ],
+            "median": 0.75,
+            "mean": 0.75,
+            "min": 0.75,
+            "max": 0.75,
+            "range": 0,
+            "sampleStdDev": 0
+          },
+          "recall": {
+            "count": 3,
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "median": 1,
+            "mean": 1,
+            "min": 1,
+            "max": 1,
+            "range": 0,
+            "sampleStdDev": 0
+          },
+          "f1": {
+            "count": 3,
+            "values": [
+              0.857143,
+              0.857143,
+              0.857143
+            ],
+            "median": 0.857143,
+            "mean": 0.857143,
+            "min": 0.857143,
+            "max": 0.857143,
+            "range": 0,
+            "sampleStdDev": 0
+          },
+          "support": {
+            "count": 3,
+            "values": [
+              3,
+              3,
+              3
+            ],
+            "median": 3,
+            "mean": 3,
+            "min": 3,
+            "max": 3,
+            "range": 0,
+            "sampleStdDev": 0
+          }
+        },
+        "city_motion": {
+          "precision": {
+            "count": 3,
+            "values": [
+              0.75,
+              0.75,
+              0.75
+            ],
+            "median": 0.75,
+            "mean": 0.75,
+            "min": 0.75,
+            "max": 0.75,
+            "range": 0,
+            "sampleStdDev": 0
+          },
+          "recall": {
+            "count": 3,
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "median": 1,
+            "mean": 1,
+            "min": 1,
+            "max": 1,
+            "range": 0,
+            "sampleStdDev": 0
+          },
+          "f1": {
+            "count": 3,
+            "values": [
+              0.857143,
+              0.857143,
+              0.857143
+            ],
+            "median": 0.857143,
+            "mean": 0.857143,
+            "min": 0.857143,
+            "max": 0.857143,
+            "range": 0,
+            "sampleStdDev": 0
+          },
+          "support": {
+            "count": 3,
+            "values": [
+              3,
+              3,
+              3
+            ],
+            "median": 3,
+            "mean": 3,
+            "min": 3,
+            "max": 3,
+            "range": 0,
+            "sampleStdDev": 0
+          }
+        },
+        "portrait": {
+          "precision": {
+            "count": 3,
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "median": 1,
+            "mean": 1,
+            "min": 1,
+            "max": 1,
+            "range": 0,
+            "sampleStdDev": 0
+          },
+          "recall": {
+            "count": 3,
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "median": 1,
+            "mean": 1,
+            "min": 1,
+            "max": 1,
+            "range": 0,
+            "sampleStdDev": 0
+          },
+          "f1": {
+            "count": 3,
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "median": 1,
+            "mean": 1,
+            "min": 1,
+            "max": 1,
+            "range": 0,
+            "sampleStdDev": 0
+          },
+          "support": {
+            "count": 3,
+            "values": [
+              3,
+              3,
+              3
+            ],
+            "median": 3,
+            "mean": 3,
+            "min": 3,
+            "max": 3,
+            "range": 0,
+            "sampleStdDev": 0
+          }
+        },
+        "high_motion": {
+          "precision": {
+            "count": 3,
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "median": 1,
+            "mean": 1,
+            "min": 1,
+            "max": 1,
+            "range": 0,
+            "sampleStdDev": 0
+          },
+          "recall": {
+            "count": 3,
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "median": 1,
+            "mean": 1,
+            "min": 1,
+            "max": 1,
+            "range": 0,
+            "sampleStdDev": 0
+          },
+          "f1": {
+            "count": 3,
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "median": 1,
+            "mean": 1,
+            "min": 1,
+            "max": 1,
+            "range": 0,
+            "sampleStdDev": 0
+          },
+          "support": {
+            "count": 3,
+            "values": [
+              3,
+              3,
+              3
+            ],
+            "median": 3,
+            "mean": 3,
+            "min": 3,
+            "max": 3,
+            "range": 0,
+            "sampleStdDev": 0
+          }
+        },
+        "low_light": {
+          "precision": {
+            "count": 3,
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "median": 1,
+            "mean": 1,
+            "min": 1,
+            "max": 1,
+            "range": 0,
+            "sampleStdDev": 0
+          },
+          "recall": {
+            "count": 3,
+            "values": [
+              0.666667,
+              0.666667,
+              0.666667
+            ],
+            "median": 0.666667,
+            "mean": 0.666667,
+            "min": 0.666667,
+            "max": 0.666667,
+            "range": 0,
+            "sampleStdDev": 0
+          },
+          "f1": {
+            "count": 3,
+            "values": [
+              0.8,
+              0.8,
+              0.8
+            ],
+            "median": 0.8,
+            "mean": 0.8,
+            "min": 0.8,
+            "max": 0.8,
+            "range": 0,
+            "sampleStdDev": 0
+          },
+          "support": {
+            "count": 3,
+            "values": [
+              3,
+              3,
+              3
+            ],
+            "median": 3,
+            "mean": 3,
+            "min": 3,
+            "max": 3,
+            "range": 0,
+            "sampleStdDev": 0
+          }
+        },
+        "crowd_motion": {
+          "precision": {
+            "count": 3,
+            "values": [
+              0.5,
+              0.5,
+              0.5
+            ],
+            "median": 0.5,
+            "mean": 0.5,
+            "min": 0.5,
+            "max": 0.5,
+            "range": 0,
+            "sampleStdDev": 0
+          },
+          "recall": {
+            "count": 3,
+            "values": [
+              0.333333,
+              0.333333,
+              0.333333
+            ],
+            "median": 0.333333,
+            "mean": 0.333333,
+            "min": 0.333333,
+            "max": 0.333333,
+            "range": 0,
+            "sampleStdDev": 0
+          },
+          "f1": {
+            "count": 3,
+            "values": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "median": 0.4,
+            "mean": 0.4,
+            "min": 0.4,
+            "max": 0.4,
+            "range": 0,
+            "sampleStdDev": 0
+          },
+          "support": {
+            "count": 3,
+            "values": [
+              3,
+              3,
+              3
+            ],
+            "median": 3,
+            "mean": 3,
+            "min": 3,
+            "max": 3,
+            "range": 0,
+            "sampleStdDev": 0
+          }
+        },
+        "text_screen": {
+          "precision": {
+            "count": 3,
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "median": 1,
+            "mean": 1,
+            "min": 1,
+            "max": 1,
+            "range": 0,
+            "sampleStdDev": 0
+          },
+          "recall": {
+            "count": 3,
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "median": 1,
+            "mean": 1,
+            "min": 1,
+            "max": 1,
+            "range": 0,
+            "sampleStdDev": 0
+          },
+          "f1": {
+            "count": 3,
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "median": 1,
+            "mean": 1,
+            "min": 1,
+            "max": 1,
+            "range": 0,
+            "sampleStdDev": 0
+          },
+          "support": {
+            "count": 3,
+            "values": [
+              3,
+              3,
+              3
+            ],
+            "median": 3,
+            "mean": 3,
+            "min": 3,
+            "max": 3,
+            "range": 0,
+            "sampleStdDev": 0
+          }
+        }
+      }
+    }
+  },
+  "clipLevelStability": {
+    "arms": {
+      "baseline": {
+        "clipCount": 26,
+        "identicalOutputAcrossRunsCount": 26,
+        "identicalCompressedBytesAcrossRunsCount": 26,
+        "identicalParametersAcrossRunsCount": 26,
+        "identicalSsimAcrossRunsCount": 26,
+        "identicalVmafAcrossRunsCount": 26,
+        "maxCompressedBytesRange": 0,
+        "maxEncodingMsRange": 119.9,
+        "medianEncodingMsRange": 26.2,
+        "clipsWithOutputChanges": []
+      },
+      "fixedBitrate": {
+        "clipCount": 26,
+        "identicalOutputAcrossRunsCount": 2,
+        "identicalCompressedBytesAcrossRunsCount": 2,
+        "identicalParametersAcrossRunsCount": 26,
+        "identicalSsimAcrossRunsCount": 2,
+        "identicalVmafAcrossRunsCount": 2,
+        "maxCompressedBytesRange": 12093,
+        "maxEncodingMsRange": 127.9,
+        "medianEncodingMsRange": 30.6,
+        "clipsWithOutputChanges": [
+          {
+            "name": "人物訪談／課程",
+            "identicalOutput": false,
+            "identicalCompressedBytes": false,
+            "identicalParameters": true,
+            "identicalSsim": false,
+            "identicalVmaf": false,
+            "compressedBytesRange": 2236,
+            "encodingMsRange": 55.60000000000002
+          },
+          {
+            "name": "暗光夜景顆粒",
+            "identicalOutput": false,
+            "identicalCompressedBytes": false,
+            "identicalParameters": true,
+            "identicalSsim": false,
+            "identicalVmaf": false,
+            "compressedBytesRange": 12093,
+            "encodingMsRange": 76.10000000000002
+          },
+          {
+            "name": "高細節自然風景",
+            "identicalOutput": false,
+            "identicalCompressedBytes": false,
+            "identicalParameters": true,
+            "identicalSsim": false,
+            "identicalVmaf": false,
+            "compressedBytesRange": 1749,
+            "encodingMsRange": 43.700000000000045
+          },
+          {
+            "name": "nature_detail_waterfall_2213",
+            "identicalOutput": false,
+            "identicalCompressedBytes": false,
+            "identicalParameters": true,
+            "identicalSsim": false,
+            "identicalVmaf": false,
+            "compressedBytesRange": 1238,
+            "encodingMsRange": 28.200000000000045
+          },
+          {
+            "name": "nature_detail_flowers_1186",
+            "identicalOutput": false,
+            "identicalCompressedBytes": false,
+            "identicalParameters": true,
+            "identicalSsim": false,
+            "identicalVmaf": false,
+            "compressedBytesRange": 1616,
+            "encodingMsRange": 4.5
+          },
+          {
+            "name": "nature_detail_coffee_beans_4982",
+            "identicalOutput": false,
+            "identicalCompressedBytes": false,
+            "identicalParameters": true,
+            "identicalSsim": false,
+            "identicalVmaf": false,
+            "compressedBytesRange": 4550,
+            "encodingMsRange": 33.5
+          },
+          {
+            "name": "city_traffic_las_vegas_4251",
+            "identicalOutput": false,
+            "identicalCompressedBytes": false,
+            "identicalParameters": true,
+            "identicalSsim": false,
+            "identicalVmaf": false,
+            "compressedBytesRange": 2240,
+            "encodingMsRange": 21.19999999999999
+          },
+          {
+            "name": "city_traffic_sunset_cars_1599",
+            "identicalOutput": false,
+            "identicalCompressedBytes": false,
+            "identicalParameters": true,
+            "identicalSsim": false,
+            "identicalVmaf": false,
+            "compressedBytesRange": 1692,
+            "encodingMsRange": 24.5
+          },
+          {
+            "name": "city_traffic_times_square_day_4442",
+            "identicalOutput": false,
+            "identicalCompressedBytes": false,
+            "identicalParameters": true,
+            "identicalSsim": false,
+            "identicalVmaf": false,
+            "compressedBytesRange": 2107,
+            "encodingMsRange": 22.600000000000023
+          },
+          {
+            "name": "people_podcast_listener_52195",
+            "identicalOutput": false,
+            "identicalCompressedBytes": false,
+            "identicalParameters": true,
+            "identicalSsim": false,
+            "identicalVmaf": false,
+            "compressedBytesRange": 2178,
+            "encodingMsRange": 55.60000000000002
+          },
+          {
+            "name": "people_podcast_woman_52184",
+            "identicalOutput": false,
+            "identicalCompressedBytes": false,
+            "identicalParameters": true,
+            "identicalSsim": false,
+            "identicalVmaf": false,
+            "compressedBytesRange": 1066,
+            "encodingMsRange": 26.30000000000001
+          },
+          {
+            "name": "people_interviewer_listening_52190",
+            "identicalOutput": false,
+            "identicalCompressedBytes": false,
+            "identicalParameters": true,
+            "identicalSsim": false,
+            "identicalVmaf": false,
+            "compressedBytesRange": 1157,
+            "encodingMsRange": 36.30000000000001
+          },
+          {
+            "name": "sports_soccer_one_on_one_43483",
+            "identicalOutput": false,
+            "identicalCompressedBytes": false,
+            "identicalParameters": true,
+            "identicalSsim": false,
+            "identicalVmaf": false,
+            "compressedBytesRange": 2492,
+            "encodingMsRange": 62.5
+          },
+          {
+            "name": "sports_basketball_training_44448",
+            "identicalOutput": false,
+            "identicalCompressedBytes": false,
+            "identicalParameters": true,
+            "identicalSsim": false,
+            "identicalVmaf": false,
+            "compressedBytesRange": 2022,
+            "encodingMsRange": 22.5
+          },
+          {
+            "name": "sports_runner_track_609",
+            "identicalOutput": false,
+            "identicalCompressedBytes": false,
+            "identicalParameters": true,
+            "identicalSsim": false,
+            "identicalVmaf": false,
+            "compressedBytesRange": 894,
+            "encodingMsRange": 32
+          },
+          {
+            "name": "night_full_moon_haze_4433",
+            "identicalOutput": false,
+            "identicalCompressedBytes": false,
+            "identicalParameters": true,
+            "identicalSsim": false,
+            "identicalVmaf": false,
+            "compressedBytesRange": 2297,
+            "encodingMsRange": 104.19999999999999
+          },
+          {
+            "name": "night_tokyo_street_4451",
+            "identicalOutput": false,
+            "identicalCompressedBytes": false,
+            "identicalParameters": true,
+            "identicalSsim": false,
+            "identicalVmaf": false,
+            "compressedBytesRange": 1563,
+            "encodingMsRange": 28.099999999999966
+          },
+          {
+            "name": "night_times_square_rain_4332",
+            "identicalOutput": false,
+            "identicalCompressedBytes": false,
+            "identicalParameters": true,
+            "identicalSsim": false,
+            "identicalVmaf": false,
+            "compressedBytesRange": 652,
+            "encodingMsRange": 119
+          },
+          {
+            "name": "water_crowds_rocky_coast_51502",
+            "identicalOutput": false,
+            "identicalCompressedBytes": false,
+            "identicalParameters": true,
+            "identicalSsim": false,
+            "identicalVmaf": false,
+            "compressedBytesRange": 1068,
+            "encodingMsRange": 18.900000000000006
+          },
+          {
+            "name": "water_crowds_street_junction_4401",
+            "identicalOutput": false,
+            "identicalCompressedBytes": false,
+            "identicalParameters": true,
+            "identicalSsim": false,
+            "identicalVmaf": false,
+            "compressedBytesRange": 5124,
+            "encodingMsRange": 92.19999999999999
+          },
+          {
+            "name": "water_crowds_concert_4185",
+            "identicalOutput": false,
+            "identicalCompressedBytes": false,
+            "identicalParameters": true,
+            "identicalSsim": false,
+            "identicalVmaf": false,
+            "compressedBytesRange": 1827,
+            "encodingMsRange": 28.69999999999999
+          },
+          {
+            "name": "text_screens_signing_contract_241",
+            "identicalOutput": false,
+            "identicalCompressedBytes": false,
+            "identicalParameters": true,
+            "identicalSsim": false,
+            "identicalVmaf": false,
+            "compressedBytesRange": 1330,
+            "encodingMsRange": 29.299999999999955
+          },
+          {
+            "name": "text_screens_laptop_spreadsheet_308",
+            "identicalOutput": false,
+            "identicalCompressedBytes": false,
+            "identicalParameters": true,
+            "identicalSsim": false,
+            "identicalVmaf": false,
+            "compressedBytesRange": 2703,
+            "encodingMsRange": 61.400000000000034
+          },
+          {
+            "name": "text_screens_smartphone_4915",
+            "identicalOutput": false,
+            "identicalCompressedBytes": false,
+            "identicalParameters": true,
+            "identicalSsim": false,
+            "identicalVmaf": false,
+            "compressedBytesRange": 1484,
+            "encodingMsRange": 127.89999999999998
+          }
+        ]
+      },
+      "smartpress": {
+        "clipCount": 26,
+        "identicalOutputAcrossRunsCount": 26,
+        "identicalCompressedBytesAcrossRunsCount": 26,
+        "identicalParametersAcrossRunsCount": 26,
+        "identicalSsimAcrossRunsCount": 26,
+        "identicalVmafAcrossRunsCount": 26,
+        "maxCompressedBytesRange": 0,
+        "maxEncodingMsRange": 373,
+        "medianEncodingMsRange": 37.6,
+        "clipsWithOutputChanges": []
+      },
+      "hybrid": {
+        "clipCount": 26,
+        "identicalOutputAcrossRunsCount": 26,
+        "identicalCompressedBytesAcrossRunsCount": 26,
+        "identicalParametersAcrossRunsCount": 26,
+        "identicalSsimAcrossRunsCount": 26,
+        "identicalVmafAcrossRunsCount": 26,
+        "maxCompressedBytesRange": 0,
+        "maxEncodingMsRange": 1197.6,
+        "medianEncodingMsRange": 34.1,
+        "clipsWithOutputChanges": []
+      },
+      "modelArtsOnly": {
+        "clipCount": 26,
+        "identicalOutputAcrossRunsCount": 26,
+        "identicalCompressedBytesAcrossRunsCount": 26,
+        "identicalParametersAcrossRunsCount": 26,
+        "identicalSsimAcrossRunsCount": 26,
+        "identicalVmafAcrossRunsCount": 26,
+        "maxCompressedBytesRange": 0,
+        "maxEncodingMsRange": 805.2,
+        "medianEncodingMsRange": 24,
+        "clipsWithOutputChanges": []
+      }
+    },
+    "semantic": {
+      "clipCount": 26,
+      "identicalLabelAcrossRunsCount": 26,
+      "maxConfidenceRange": 0,
+      "maxFrameAgreementRange": 0,
+      "labelChanges": []
+    }
+  },
+  "pooledDescriptive": {
+    "clipRunObservations": 78,
+    "arms": {
+      "baseline": {
+        "sampleCount": 78,
+        "medianCompressedBytes": 333884.5,
+        "medianSizeReductionPercent": 50.847166,
+        "medianSsim": 0.988027,
+        "medianVmaf": 95.175887,
+        "qualityPassRate": 0.923077,
+        "refinementRate": 0,
+        "medianAnalysisMs": null,
+        "medianEncodingMs": 302.5
+      },
+      "fixedBitrate": {
+        "sampleCount": 78,
+        "medianCompressedBytes": 415989.5,
+        "medianSizeReductionPercent": 23.462092,
+        "medianSsim": 0.99226,
+        "medianVmaf": 96.117579,
+        "qualityPassRate": 0.692308,
+        "refinementRate": 0,
+        "medianAnalysisMs": null,
+        "medianEncodingMs": 354.7
+      },
+      "smartpress": {
+        "sampleCount": 78,
+        "medianCompressedBytes": 380829.5,
+        "medianSizeReductionPercent": 41.30936,
+        "medianSsim": 0.989961,
+        "medianVmaf": 95.934874,
+        "qualityPassRate": 1,
+        "refinementRate": 0.076923,
+        "medianAnalysisMs": 96.1,
+        "medianEncodingMs": 306.6
+      },
+      "hybrid": {
+        "sampleCount": 78,
+        "medianCompressedBytes": 404475.5,
+        "medianSizeReductionPercent": 39.147908,
+        "medianSsim": 0.990156,
+        "medianVmaf": 96.098345,
+        "qualityPassRate": 1,
+        "refinementRate": 0.038462,
+        "medianAnalysisMs": 613.7,
+        "medianEncodingMs": 317.5
+      },
+      "modelArtsOnly": {
+        "sampleCount": 78,
+        "medianCompressedBytes": 452894,
+        "medianSizeReductionPercent": 33.148502,
+        "medianSsim": 0.989261,
+        "medianVmaf": 96.161449,
+        "qualityPassRate": 1,
+        "refinementRate": 0.038462,
+        "medianAnalysisMs": 511.2,
+        "medianEncodingMs": 327.2
+      }
+    },
+    "comparisons": {
+      "hybridVsSmartpress": {
+        "sampleCount": 78,
+        "medianCompressedBytes": 0,
+        "medianSsimDelta": 0,
+        "medianVmafDelta": 0,
+        "smallerCount": 12,
+        "equalSizeCount": 42,
+        "largerCount": 24,
+        "higherSsimCount": 24,
+        "equalSsimCount": 42,
+        "lowerSsimCount": 12,
+        "higherVmafCount": 24,
+        "equalVmafCount": 42,
+        "lowerVmafCount": 12
+      },
+      "modelArtsOnlyVsSmartpress": {
+        "sampleCount": 78,
+        "medianCompressedBytes": 10248,
+        "medianSsimDelta": 0.000218,
+        "medianVmafDelta": 0.099809,
+        "smallerCount": 30,
+        "equalSizeCount": 3,
+        "largerCount": 45,
+        "higherSsimCount": 39,
+        "equalSsimCount": 3,
+        "lowerSsimCount": 36,
+        "higherVmafCount": 42,
+        "equalVmafCount": 3,
+        "lowerVmafCount": 33
+      },
+      "hybridVsModelArtsOnly": {
+        "sampleCount": 78,
+        "medianCompressedBytes": -2407,
+        "medianSsimDelta": 0,
+        "medianVmafDelta": 0,
+        "smallerCount": 42,
+        "equalSizeCount": 12,
+        "largerCount": 24,
+        "higherSsimCount": 33,
+        "equalSsimCount": 12,
+        "lowerSsimCount": 33,
+        "higherVmafCount": 30,
+        "equalVmafCount": 12,
+        "lowerVmafCount": 36
+      }
+    },
+    "semanticClassification": {
+      "sampleCount": 63,
+      "accuracy": 0,
+      "macroF1": 0,
+      "perLabel": {
+        "city_motion": {
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "support": 0
+        },
+        "crowd_motion": {
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "support": 0
+        },
+        "high_motion": {
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "support": 0
+        },
+        "low_light": {
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "support": 0
+        },
+        "nature_detail": {
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "support": 0
+        },
+        "portrait": {
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "support": 0
+        },
+        "text_screen": {
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "support": 0
+        }
+      },
+      "note": "Pooled clip-run observations are descriptive only; the same source clips repeat across runs and are not independent."
+    },
+    "note": "Pooled values combine repeated observations of the same clips. They are descriptive and must not be interpreted as independent-sample inference."
+  },
+  "historicalV4ModelArtsReference": {
+    "sourceReport": "data/benchmark-results-modelarts.json",
+    "bytes": 569959,
+    "sha256": "dd399e19ea158031ef83d9ba3bad4db5c70d8e27b8937f1b99beaec8e1259a55",
+    "generatedAt": "2026-11-26T13:42:34.281Z",
+    "modelId": "56dbae9786f19cff71844bd994e5c502",
+    "serviceId": "5f787046-b597-41b1-89ca-37378c62e96a",
+    "arms": {
+      "smartpress": {
+        "sampleCount": 26,
+        "medianCompressedBytes": 380829.5,
+        "qualityPassRate": 1,
+        "refinementRate": 0.076923,
+        "medianAnalysisMs": 96.8,
+        "medianEncodingMs": 291.5
+      },
+      "hybrid": {
+        "sampleCount": 26,
+        "medianCompressedBytes": 404475.5,
+        "qualityPassRate": 1,
+        "refinementRate": 0.038462,
+        "medianAnalysisMs": 657.5,
+        "medianEncodingMs": 281.6
+      },
+      "modelArtsOnly": {
+        "sampleCount": 26,
+        "medianCompressedBytes": 452894,
+        "qualityPassRate": 1,
+        "refinementRate": 0,
+        "medianAnalysisMs": 547.8,
+        "medianEncodingMs": 313.4
+      }
+    },
+    "semanticClassification": {
+      "sampleCount": 21,
+      "accuracy": 0.952381,
+      "macroF1": 0.95102,
+      "perLabel": {
+        "nature_detail": {
+          "precision": 1,
+          "recall": 0.666667,
+          "f1": 0.8,
+          "support": 3
+        },
+        "city_motion": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 3
+        },
+        "portrait": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 3
+        },
+        "high_motion": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 3
+        },
+        "low_light": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 3
+        },
+        "crowd_motion": {
+          "precision": 0.75,
+          "recall": 1,
+          "f1": 0.857143,
+          "support": 3
+        },
+        "text_screen": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 3
+        }
+      }
+    },
+    "note": "Earlier v4 ModelArts benchmark report. It used a different online service execution and is contextual only; it is not a paired v5 rerun.",
+    "predictionComparison": {
+      "sampleCount": 21,
+      "historicalCorrectCount": 20,
+      "v5CorrectCount": 18,
+      "improvedCount": 1,
+      "regressedCount": 3,
+      "changedLabelCount": 4,
+      "changes": [
+        {
+          "name": "nature_detail_waterfall_2213",
+          "expected": "nature_detail",
+          "historicalLabel": "crowd_motion",
+          "v5Label": "nature_detail",
+          "historicalCorrect": false,
+          "v5Correct": true
+        },
+        {
+          "name": "night_tokyo_street_4451",
+          "expected": "low_light",
+          "historicalLabel": "low_light",
+          "v5Label": "crowd_motion",
+          "historicalCorrect": true,
+          "v5Correct": false
+        },
+        {
+          "name": "water_crowds_rocky_coast_51502",
+          "expected": "crowd_motion",
+          "historicalLabel": "crowd_motion",
+          "v5Label": "nature_detail",
+          "historicalCorrect": true,
+          "v5Correct": false
+        },
+        {
+          "name": "water_crowds_street_junction_4401",
+          "expected": "crowd_motion",
+          "historicalLabel": "crowd_motion",
+          "v5Label": "city_motion",
+          "historicalCorrect": true,
+          "v5Correct": false
+        }
+      ],
+      "note": "Descriptive comparison of stored predictions from two different service executions; not a paired statistical test."
+    }
+  },
+  "limitations": [
+    "Development corpus only; not final unseen-holdout evidence.",
+    "The 26 clips include synthetic stress cases, one user-provided clip, one CC0 clip, and 21 licensed real-world clips.",
+    "Only the 21 real-manifest clips have benchmark category labels for semantic accuracy and macro-F1.",
+    "The same development sources informed model and policy development; source-clip-level independence is not established for this benchmark report.",
+    "Three independent processes reduce process-level confounding but do not create 78 independent source clips.",
+    "Encoding and analysis timings are local-machine measurements and are expected to vary with system load.",
+    "Historical v4 ModelArts results are contextual and were not rerun in parallel with v5."
+  ]
+}

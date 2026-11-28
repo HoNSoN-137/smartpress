@@ -1,0 +1,65 @@
+{
+  "schemaVersion": "1.0",
+  "modelId": "smartpress-sensitivity-v1-qualityFloor-learned-semantic",
+  "objective": "qualityFloor",
+  "variant": "learned-semantic",
+  "generatedAt": "2026-11-28T10:17:06.048Z",
+  "heads": {
+    "qualityFloor": {
+      "featureNames": [
+        "semanticScore:city_motion",
+        "semanticScore:crowd_motion",
+        "semanticScore:high_motion",
+        "semanticScore:low_light",
+        "semanticScore:nature_detail",
+        "semanticScore:portrait",
+        "semanticScore:text_screen",
+        "semanticConfidence",
+        "semanticFrameAgreement"
+      ],
+      "means": [
+        0.1428571451619219,
+        0.14285714859900747,
+        0.1428570872051665,
+        0.14285714168059804,
+        0.14285717299472422,
+        0.1428571554385764,
+        0.1428571489200054,
+        0.4857267072132558,
+        1
+      ],
+      "scales": [
+        0.08875515583125207,
+        0.15534328741965542,
+        0.14892531644117257,
+        0.23947749733704157,
+        0.1545088270690748,
+        0.18017782132868074,
+        0.19018929044433372,
+        0.1678177961225597,
+        1
+      ],
+      "coefficients": [
+        0.06575660328275323,
+        0.013652448485349678,
+        -0.07400566700797019,
+        0.048778052053926074,
+        -0.2155046094287106,
+        -0.053311853087911004,
+        0.18027300926092027,
+        0.15948050494861124,
+        0
+      ],
+      "intercept": 26.571428571428573,
+      "alpha": 100,
+      "targetKey": "qualityFloorCrf",
+      "targetMean": 26.571428571428573,
+      "trainingRows": 70,
+      "offset": 0
+    }
+  },
+  "semanticModelId": "smartpress-semantic-calibration-v1",
+  "semanticFeatureMode": "feature-only-softmax",
+  "trainingRows": 70,
+  "evidenceScope": "Actual FFmpeg encoding targets from 70 unique development clips; proxy category labels and local measurement limitations apply."
+}

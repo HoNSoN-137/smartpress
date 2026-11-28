@@ -1,0 +1,14 @@
+{
+  "model_algorithm": "image_classification",
+  "model_type": "PyTorch",
+  "runtime": "pytorch_2.1.0-cuda12.1-py_3.10-ubuntu_22.04-x86_64",
+  "labels": [
+    "city_motion",
+    "crowd_motion",
+    "high_motion",
+    "low_light",
+    "nature_detail",
+    "portrait",
+    "text_screen"
+  ]
+}

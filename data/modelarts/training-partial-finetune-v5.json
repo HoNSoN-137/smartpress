@@ -1,0 +1,30 @@
+{
+  "provider": "Huawei Cloud ModelArts",
+  "job_id": "e93b2030-9224-4ce3-8344-9cf51199e27e",
+  "job_name": "smartpress-image-classification-partial-finetune-v5",
+  "region": "ap-southeast-1",
+  "project_id": "01a14a86e4fd713ca6692df9b5cd9505",
+  "status": "Failed",
+  "duration_ms": 14000,
+  "failure": "ClipGroupedDataset treated torchvision ImageFolder's string sample path as a tuple and read its first character; fixed to accept both string and tuple/list samples.",
+  "log_preview_endpoint": "/modelarts/rest/v2/01a14a86e4fd713ca6692df9b5cd9505/training-jobs/e93b2030-9224-4ce3-8344-9cf51199e27e/tasks/worker-0/logs/preview",
+  "created_at": "2026-11-27T01:47:54.820Z",
+  "description": "ResNet18 partial fine-tuning (layer4) with frozen BatchNorm; 672 train / 168 validation frames from 56 / 14 source clips; clip-level checkpoint selection; CPU",
+  "resource": {
+    "flavor_id": "modelarts.vm.cpu.2u",
+    "flavor_type": "CPU",
+    "cpu_cores": 2,
+    "memory_gib": 8,
+    "node_count": 1,
+    "auto_stop": {
+      "duration": 1,
+      "time_unit": "HOURS"
+    }
+  },
+  "code_obs": "obs://smartpress-modelarts-20261126/smartpress-code-v5/",
+  "dataset_obs": "obs://smartpress-modelarts-20261126/smartpress-code-v5/smartpress-dataset-v5.zip",
+  "dataset_sha256": "c7c1bacbdb233f6dfc0911041aeb7005e13c1c51fbd6444b862d3deddef7d55d",
+  "command": "python ${MA_JOB_DIR}/smartpress-code-v5/train.py --data-zip ${MA_JOB_DIR}/smartpress-code-v5/smartpress-dataset-v5.zip --output-dir /home/ma-user/smartpress-output --partial-finetune --unfreeze-from layer4 --freeze-batchnorm --epochs 20 --batch-size 16 --backbone-lr 0.00001 --classifier-lr 0.001 --label-smoothing 0.05 --patience 5 --min-delta 0.0005",
+  "output_obs": "obs://smartpress-modelarts-20261126/output/partial-finetune-v5/",
+  "log_obs": "obs://smartpress-modelarts-20261126/logs/"
+}

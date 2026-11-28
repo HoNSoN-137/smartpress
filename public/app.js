@@ -1,0 +1,1746 @@
+const I18N = {
+  'zh-CN': {
+    'brand.home': 'SmartPress 首页',
+    'header.engineReady': 'CPU 压缩引擎就绪',
+    'header.language': '界面语言',
+    'tabs.label': '功能页面',
+    'tabs.compress': '压缩工作台',
+    'tabs.codec': '编码试播',
+    'hero.title': '让参数有依据，<br><span>让画质有验证。</span>',
+    'hero.copy': '上传图片或视频，SmartPress 会分析内容、推荐可解释参数，并通过 FFmpeg 压缩及 SSIM／VMAF 验证实际结果。',
+    'hero.flowLabel': '处理流程',
+    'hero.analyze': '内容分析',
+    'hero.recommend': '参数推荐',
+    'hero.verify': '压缩验证',
+    'composer.title': '选择素材与目标',
+    'composer.localDemo': '交互演示',
+    'composer.submit': '开始智能压缩',
+    'composer.note': '上传后直接开始即可。原始文件不会被覆盖。',
+    'composer.uploading': '正在上传…',
+    'upload.title': '拖放文件，或点击选择',
+    'upload.meta': 'JPG / PNG / WebP / MP4 / MOV / MKV / WebM · 最大 250 MB',
+    'file.ready': '{size} · 已准备好',
+    'file.tooLarge': '文件超过 250 MB',
+    'file.tooLargeHint': '请选择较小的素材后重试。',
+    'goal.legend': '希望如何压缩？',
+    'goal.smallest': '文件最小',
+    'goal.smallestHint': '适合分享，节省流量',
+    'goal.balanced': '平衡',
+    'goal.balancedHint': '兼顾体积与画质',
+    'goal.quality': '画质优先',
+    'goal.qualityHint': '保留更多原始细节',
+    'goal.target': '指定大小',
+    'goal.targetHint': '设定上限，自动闭环调整',
+    'target.label': '最大文件大小',
+    'target.defaultNote': '仅适用于视频；内部预留 5% 安全空间。',
+    'target.imageOnly': '指定大小模式仅支持视频；图片请改用其他压缩目标。',
+    'target.range': '目标大小必须介于 1 至 250 MB。',
+    'target.mustSmaller': '目标大小必须小于原片；原片已经符合指定上限。',
+    'codecProfile.label': '编码取向',
+    'codecProfile.compatibility': '兼容性优先（推荐）',
+    'codecProfile.storage': '存储优先（自动 H.265／AV1）',
+    'codecProfile.compatNote': '普通用户保持“兼容性优先”即可；默认自动使用 H.264。',
+    'codecProfile.storageNote': '希望进一步节省空间时可选；SmartPress 会自动选择 H.265 或 AV1。',
+    'codecProfile.imageNote': '图片不使用视频编码取向，将按 WebP／JPEG 规则处理。',
+    'advanced.title': '高级设置',
+    'advanced.subtitle': '普通用户可略过',
+    'advanced.help': '如需指定编码、降低分辨率或切换 AI 分析方式，可在此展开；其余设置保持默认即可。',
+    'codecChoice.label': '视频编码（默认自动）',
+    'codecChoice.auto': '自动选择',
+    'codecChoice.autoCompat': '当前取向会自动选择 H.264。',
+    'codecChoice.autoStorage': 'SmartPress 会根据片长、分辨率、运动及编码器自动选择 H.265／AV1。',
+    'codecChoice.videoOnly': '高级视频编码仅适用于视频。',
+    'codecChoice.av1': 'AV1 压缩潜力较高，但 CPU 编码较慢；旧播放器未必支持。',
+    'codecChoice.h265': 'H.265 兼顾压缩效率、编码速度与播放兼容性。',
+    'codecChoice.h264': 'H.264 兼容性最好，适合广泛分享。',
+    'codecChoice.unavailable': '当前 FFmpeg 未提供 {codec} 编码器。',
+    'codecChoice.checking': '正在检查可用编码器…',
+    'resolution.label': '输出分辨率（默认原始）',
+    'resolution.original': '保持原始分辨率',
+    'resolution.1080': '最高 1080p',
+    'resolution.720': '最高 720p',
+    'resolution.480': '最高 480p',
+    'qualityMode.label': '画质验证速度',
+    'qualityMode.fast': '快速（推荐）',
+    'qualityMode.full': '完整（比赛证据）',
+    'qualityMode.hint': '快速模式采用较短均匀片段，VMAF 每 2 帧计算；完整模式保留 6 × 30 秒精细验证。',
+    'strategy.label': 'AI 分析方式（默认内容特征）',
+    'strategy.features': 'v4 内容特征策略',
+    'strategy.eduOnly': 'Edu VLM 语义策略（按需）',
+    'strategy.v4Modelarts': 'v4＋ModelArts 混合策略',
+    'strategy.modelartsOnly': 'ModelArts-only 语义策略',
+    'strategy.modelartsEdu': 'ModelArts＋Edu VLM 深度分析',
+    'strategy.checking': '正在检查 ModelArts 服务状态…',
+    'strategy.both': '已配置 · {model}＋Edu VLM 按需分析',
+    'strategy.modelarts': '已配置 · {model}；Edu VLM 未配置',
+    'strategy.edu': 'Edu VLM 已配置；ModelArts 未配置，可使用 Edu VLM 或 v4 策略。',
+    'strategy.neither': '未配置 ModelArts／Edu VLM；请先使用 v4 策略。',
+    'strategy.unavailable': '无法确认 ModelArts／Edu VLM 状态；请先使用 v4 策略。',
+    'deep.label': '强制 AI 深度分析',
+    'deep.hint': '仅适用于 Edu VLM 策略；低置信度时会自动触发，勾选后每次都会调用。',
+    'job.newTask': '新建任务',
+    'job.cancel': '取消任务',
+    'job.selectionLabel': '本次任务参数',
+    'job.progress': '任务进度',
+    'job.confirmNew': '当前任务仍在处理。新建任务将取消当前任务，是否继续？',
+    'summary.file': '素材',
+    'summary.goal': '目标',
+    'summary.codec': '编码',
+    'summary.resolution': '分辨率',
+    'summary.strategy': '分析方式',
+    'summary.quality': '验证',
+    'status.queued': '排队中',
+    'status.analyzing': '分析中',
+    'status.inferencing': '推理中',
+    'status.recommending': '推荐中',
+    'status.encoding': '压缩中',
+    'status.verifying': '验证中',
+    'status.refining': '重编中',
+    'status.completed': '已完成',
+    'status.failed': '失败',
+    'status.cancelled': '已取消',
+    'progress.queued': '任务已排队，正在等待处理…',
+    'progress.analyzing': '正在读取媒体并分析内容特征…',
+    'progress.inferencing': '正在调用 AI 服务识别画面语义…',
+    'progress.recommending': '正在根据内容与目标生成参数…',
+    'progress.encoding': 'FFmpeg 正在使用 CPU 执行压缩…',
+    'progress.verifying': '正在核对文件大小、SSIM 与 VMAF…',
+    'progress.refining': '正在根据验证结果进行闭环重编…',
+    'progress.completed': '压缩与验证已完成，可以下载结果。',
+    'progress.failed': '任务未能完成，请查看错误信息。',
+    'progress.cancelled': '任务已取消。',
+    'stage.analyzing': '媒体分析',
+    'stage.inferencing': 'AI 语义推理',
+    'stage.recommending': '参数推荐',
+    'stage.encoding': 'CPU 压缩',
+    'stage.verifying': '画质验证',
+    'stage.refining': '闭环重编',
+    'result.kicker': '压缩完成',
+    'result.reductionLabel': '文件体积减少',
+    'result.sizeChangeLabel': '文件大小变化',
+    'result.before': '原始大小',
+    'result.after': '压缩后大小',
+    'result.saved': '节省空间',
+    'result.download': '下载压缩文件',
+    'analysis.title': '内容指纹',
+    'semantic.title': '语义识别',
+    'edu.title': 'AI 深度分析',
+    'recommendation.title': '参数详情',
+    'explanation.title': 'AI 解释与验证依据',
+    'explanation.subtitle': '规则式解释 · 非 LLM 自由生成',
+    'evidence.parameter': '参数证据',
+    'evidence.semantic': '语义风险',
+    'evidence.features': '实测特征',
+    'evidence.verification': '画质验证',
+    'comparison.title': '原始与压缩结果对照',
+    'comparison.subtitle': '可直接预览',
+    'comparison.original': '原始',
+    'comparison.compressed': 'AI 压缩',
+    'principle.content': '内容感知',
+    'principle.contentHint': '不同片段，采用不同压缩策略。',
+    'principle.reason': '理由透明',
+    'principle.reasonHint': '每个参数都能说明依据。',
+    'principle.verify': '结果可验证',
+    'principle.verifyHint': '用 SSIM／VMAF 检查，未达标自动重编。',
+    'feature.motion': '运动幅度',
+    'feature.complexity': '纹理复杂度',
+    'feature.textRisk': '文字／边缘风险',
+    'feature.darkRatio': '暗部比例',
+    'feature.noise': '颗粒噪声',
+    'feature.sceneCutRatio': '场景切换比例',
+    'attribute.textDetail': '文字密度',
+    'attribute.fineTexture': '细致纹理',
+    'attribute.motion': '运动强度',
+    'attribute.cameraShake': '镜头晃动',
+    'attribute.sceneCuts': '场景切换',
+    'attribute.flicker': '闪烁风险',
+    'attribute.darkGradients': '暗部渐变',
+    'attribute.noiseGrain': '噪点／颗粒',
+    'attribute.faces': '人物数量',
+    'attribute.crowd': '人群密度',
+    'attribute.foliage': '植被细节',
+    'attribute.water': '水面细节',
+    'attribute.screenContent': '屏幕内容类型',
+    'attribute.bandingRisk': '色带风险',
+    'attribute.blockingRisk': '方块风险',
+    'value.unknown': '未知',
+    'value.none': '无',
+    'value.low': '低',
+    'value.moderate': '中',
+    'value.high': '高',
+    'value.few': '少量',
+    'value.many': '多',
+    'value.slides': '演示文稿',
+    'value.code': '代码',
+    'value.ui': '操作界面',
+    'value.document': '文档',
+    'value.video': '视频内容',
+    'value.yes': '是',
+    'value.no': '否',
+    'model.scenario': '语义类别',
+    'model.confidence': '模型置信度',
+    'model.agreement': '抽样帧一致度',
+    'model.frameCount': '推理帧数',
+    'model.extraction': '帧抽取时间',
+    'model.inference': '{provider} 推理时间',
+    'model.id': 'Model ID',
+    'model.serviceId': 'Service ID',
+    'model.notSpecified': '未标注',
+    'provider.modelarts': 'Huawei ModelArts',
+    'provider.localMock': '本地模拟 · 非华为云实验',
+    'provider.external': '外部多模态 AI · 实验性',
+    'provider.fullSampling': '全片抽样',
+    'provenance.prior': '七类先验推导（非独立观测）',
+    'provenance.provider': 'Provider 结构化观测',
+    'provenance.legacy': '旧版七类语义结果；未包含结构化属性。',
+    'provenance.rules': '数值参数由规则引擎决定',
+    'edu.completed': '已完成',
+    'edu.skipped': '未触发',
+    'edu.unavailable': '未配置',
+    'edu.fallback': '已回退',
+    'edu.cancelled': '已取消',
+    'edu.defaultSummary': 'Edu VLM 已完成额外语义分析。',
+    'edu.noResult': '没有额外 Edu VLM 结果。',
+    'edu.provenance': '{provider} · {model}{frames}{confidence} · 仅提供语义属性，压缩参数仍由规则引擎决定',
+    'edu.skippedNote': '为控制 API 成本，本次未调用 Edu VLM；沿用 ModelArts 语义结果。',
+    'edu.fallbackNote': 'Edu VLM 没有可用结果；本次沿用 ModelArts 语义结果，压缩流程不会中断。',
+    'recommend.codec': '视频编码器',
+    'recommend.target': '最大目标大小',
+    'recommend.rateControl': '码率控制模式',
+    'recommend.bitrate': '视频平均码率',
+    'recommend.maxrate': '视频峰值码率',
+    'recommend.crf': '画质／体积平衡',
+    'recommend.preset': '编码速度预设',
+    'recommend.resolution': '输出分辨率',
+    'recommend.audio': '音频码率',
+    'recommend.noAudio': '无音轨',
+    'recommend.pixelFormat': '像素格式',
+    'recommend.format': '图片格式',
+    'recommend.quality': '品质参数',
+    'recommend.method': '编码努力程度',
+    'recommend.original': '原始',
+    'recommend.twoPass': 'Two-pass ABR',
+    'recommend.singlePassVbv': '单次 ABR＋VBV',
+    'recommend.singlePass': '单次 ABR（核对实际大小）',
+    'basis.codecPolicy': '编码策略',
+    'basis.sizeBudget': '大小预算',
+    'basis.ruleEngine': '规则引擎',
+    'basis.sizeLoop': '大小闭环',
+    'basis.qualityLoop': '画质闭环',
+    'basis.userMetadata': '用户设置与元数据',
+    'evidence.noRisks': '没有额外语义风险。',
+    'evidence.noFeatures': '没有可用实测特征。',
+    'evidence.noFeaturesEdu': 'Edu VLM-only 刻意不使用 v4 实测特征。',
+    'evidence.noFeaturesHybrid': 'ModelArts＋Edu VLM 策略刻意不使用 v4 实测特征。',
+    'evidence.noFeaturesModelarts': 'ModelArts-only 刻意不使用 v4 实测特征。',
+    'evidence.noVerification': '没有可用画质验证结果。',
+    'evidence.pass': '通过',
+    'evidence.fail': '未通过',
+    'evidence.vmafDisabled': 'VMAF 未启用',
+    'evidence.vmafNotMeasured': 'VMAF 未测量',
+    'evidence.refinedYes': '是（{attempts} 次编码）',
+    'evidence.refinedNo': '否',
+    'evidence.samplingLong': '长片{mode}验证：{segments} 段均匀抽样，覆盖 {coverage}%，按段长加权{subsample}。',
+    'evidence.samplingFull': '{mode}画质验证：全片测量{subsample}。',
+    'evidence.subsample': '；VMAF 每 {frames} 帧取样',
+    'summary.generated': '以“{goal}”为目标，实际执行 {parameters}；依据 {semantics}。{verification}',
+    'summary.verificationPassed': '压缩结果已通过可用画质指标。',
+    'summary.verificationFailed': '压缩结果仍未完全达到画质目标。',
+    'summary.verificationMissing': '没有可用画质验证结果。',
+    'summary.sizePassed': '文件大小已达到 {size} MB 目标。',
+    'summary.sizeFailed': '文件大小未达到 {size} MB 目标。',
+    'summary.semanticPrior': '语义“{label}”提供类别先验风险',
+    'summary.semanticObserved': '语义“{label}”提供结构化内容观测',
+    'summary.features': 'v4 实测内容特征',
+    'limitation.prior': '当前七类 ModelArts 分类器只返回顶层语义；多标签风险由类别先验推导，不能视为独立影像测量。',
+    'limitation.edu': 'AI 深度语义分析由 Edu VLM 提供；CRF、码率及编码参数仍由规则引擎决定。',
+    'limitation.eduFallback': 'Edu VLM 深度分析未完成，已沿用 ModelArts 结果：{reason}',
+    'limitation.semanticOnly': '此语义策略刻意不使用 v4 纹理、运动或暗部特征，以维持语义推荐路径的独立性。',
+    'limitation.av1': 'AV1 CPU 编码时间通常较长，旧设备或播放器未必支持；下载前请确认目标播放环境。',
+    'limitation.analysisSampling': '长片内容分析使用 {count} 个均匀时间点抽帧，降低只分析片头的偏差。',
+    'limitation.qualitySampling': '长片{mode}画质以 {segments} 段均匀抽样、按段长加权验证，目前覆盖 {coverage}%，并非全片逐帧测量{subsample}。',
+    'limitation.fastVmaf': '快速验证的 VMAF 每 {frames} 帧取样，以缩短处理时间；SSIM 仍测量全片。',
+    'limitation.size': '两次编码后仍未达到指定文件大小；可提高目标或降低分辨率。',
+    'limitation.quality': '画质仍未达标；现有闭环最多重编一次。',
+    'limitation.vmaf': 'VMAF 未达标；现有闭环最多重编一次。',
+    'limitation.rules': '解释由规则引擎根据实际参数与证据生成，未使用外部 LLM 改写数值。',
+    'metric.original': '原始大小',
+    'metric.compressed': '压缩后大小',
+    'metric.reduction': '文件缩减',
+    'metric.ssim': 'SSIM',
+    'metric.vmaf': 'VMAF',
+    'metric.coverage': '画质抽样覆盖 · {segments} 段',
+    'metric.encodingTime': '编码时间',
+    'metric.totalTime': '总耗时 {time}',
+    'metric.targetPassed': '已达标',
+    'metric.targetFailed': '未达标',
+    'loop.qualityTitle': '闭环画质调整',
+    'loop.sizeTitle': '闭环大小调整',
+    'loop.attempts': '{count} 次编码',
+    'loop.sizeAttempts': '{count} 次编码 · {status}',
+    'loop.met': '已达标',
+    'loop.notMet': '未达标',
+    'loop.crf': 'CRF 自动调整',
+    'loop.ssim': 'SSIM 前 → 后',
+    'loop.vmaf': 'VMAF 前 → 后',
+    'loop.size': '文件大小前 → 后',
+    'loop.encodingTime': '编码合计',
+    'loop.status': '闭环状态',
+    'loop.refined': '已重编',
+    'loop.passed': '通过',
+    'loop.bitrate': '视频码率前 → 后',
+    'loop.target': '目标大小',
+    'loop.qualityPassed': '大小／画质通过',
+    'loop.sizeOnly': '大小通过 · 画质未达',
+    'loop.sizeFailed': '大小未达',
+    'common.seconds': '{value} 秒',
+    'common.minutes': '{minutes} 分 {seconds} 秒',
+    'common.frames': '{count} 帧',
+    'common.confidence': '置信度 {value}%',
+    'common.na': 'N/A',
+    'codec.title': '先试播，再确认设备支持。',
+    'codec.intro': 'SmartPress 会读取浏览器的编码支持情况，再让你亲手试播。浏览器回报仅供参考，实际能否解码和播放才是最终依据。',
+    'codec.labTitle': '浏览器编码试播实验室',
+    'codec.samples': '3 段实测样本',
+    'codec.h264Video': 'H.264 兼容性测试片段',
+    'codec.h265Video': 'H.265 兼容性测试片段',
+    'codec.av1Video': 'AV1 兼容性测试片段',
+    'codec.h264Hint': '最常用、兼容性最高，适合一般分享。',
+    'codec.h265Hint': '通常更节省空间，但旧电脑或播放器未必支持。',
+    'codec.av1Hint': '新一代压缩，支持情况取决于浏览器、系统和硬件。',
+    'codec.test': '试播 1 秒',
+    'codec.stop': '停止',
+    'codec.testing': '测试中…',
+    'codec.retry': '再试一次',
+    'codec.notTested': '未试播',
+    'codec.checking': '检查中',
+    'codec.likely': '预计支持',
+    'codec.maybe': '可能支持',
+    'codec.no': '标记不支持',
+    'codec.loading': '正在载入片段…',
+    'codec.playing': '实际播放成功',
+    'codec.decodeError': '无法解码或播放',
+    'codec.blocked': '浏览器阻止自动播放，请点击视频播放键',
+    'codec.unknown': '未能确认，请点击视频播放键重试',
+    'codec.note': '结果仅反映当前浏览器、操作系统和设备，不代表所有播放器的表现。',
+    'codecGuide.browser': '浏览器支持',
+    'codecGuide.browserHint': '先看系统给出的支持标记。',
+    'codecGuide.play': '实际试播',
+    'codecGuide.playHint': '点击按钮，验证样本能否解码播放。',
+    'codecGuide.choose': '选择编码',
+    'codecGuide.chooseHint': '回到压缩工作台设置编码取向。'
+  },
+  en: {
+    'brand.home': 'SmartPress home',
+    'header.engineReady': 'CPU compression engine ready',
+    'header.language': 'Interface language',
+    'tabs.label': 'Workspace views',
+    'tabs.compress': 'Compression workspace',
+    'tabs.codec': 'Codec playback lab',
+    'hero.title': 'Evidence-based settings.<br><span>Verified visual quality.</span>',
+    'hero.copy': 'Upload an image or video. SmartPress analyzes the content, recommends explainable settings, then compresses with FFmpeg and verifies the result using SSIM and VMAF.',
+    'hero.flowLabel': 'Processing flow',
+    'hero.analyze': 'Content analysis',
+    'hero.recommend': 'Recommendation',
+    'hero.verify': 'Verification',
+    'composer.title': 'Choose media and goal',
+    'composer.localDemo': 'INTERACTIVE DEMO',
+    'composer.submit': 'Start smart compression',
+    'composer.note': 'Upload and start. Your original file is never overwritten.',
+    'composer.uploading': 'Uploading…',
+    'upload.title': 'Drop a file here, or click to choose',
+    'upload.meta': 'JPG / PNG / WebP / MP4 / MOV / MKV / WebM · Up to 250 MB',
+    'file.ready': '{size} · Ready',
+    'file.tooLarge': 'File exceeds 250 MB',
+    'file.tooLargeHint': 'Please choose a smaller file and try again.',
+    'goal.legend': 'How would you like to compress?',
+    'goal.smallest': 'Smallest file',
+    'goal.smallestHint': 'For sharing and lower data usage',
+    'goal.balanced': 'Balanced',
+    'goal.balancedHint': 'A practical size-quality trade-off',
+    'goal.quality': 'Quality first',
+    'goal.qualityHint': 'Preserve more original detail',
+    'goal.target': 'Target size',
+    'goal.targetHint': 'Set a limit with closed-loop tuning',
+    'target.label': 'Maximum file size',
+    'target.defaultNote': 'Video only. A 5% safety margin is reserved internally.',
+    'target.imageOnly': 'Target-size mode supports video only. Choose another goal for images.',
+    'target.range': 'Target size must be between 1 and 250 MB.',
+    'target.mustSmaller': 'The target must be smaller than the original file.',
+    'codecProfile.label': 'Codec preference',
+    'codecProfile.compatibility': 'Compatibility first (recommended)',
+    'codecProfile.storage': 'Storage first (automatic H.265 / AV1)',
+    'codecProfile.compatNote': 'Keep compatibility first for general use. H.264 is selected automatically.',
+    'codecProfile.storageNote': 'Choose this to save more space. SmartPress selects H.265 or AV1 automatically.',
+    'codecProfile.imageNote': 'Video codec preferences do not apply to images; WebP / JPEG rules are used instead.',
+    'advanced.title': 'Advanced settings',
+    'advanced.subtitle': 'Optional for most users',
+    'advanced.help': 'Expand to choose a codec, lower the resolution, or change the AI strategy. Defaults work well for most users.',
+    'codecChoice.label': 'Video codec (automatic by default)',
+    'codecChoice.auto': 'Automatic',
+    'codecChoice.autoCompat': 'The current preference selects H.264 automatically.',
+    'codecChoice.autoStorage': 'SmartPress selects H.265 or AV1 based on duration, resolution, motion, and available encoders.',
+    'codecChoice.videoOnly': 'Advanced video codecs apply to video only.',
+    'codecChoice.av1': 'AV1 offers strong compression but slower CPU encoding; older players may not support it.',
+    'codecChoice.h265': 'H.265 balances compression efficiency, encoding speed, and playback compatibility.',
+    'codecChoice.h264': 'H.264 has the broadest compatibility and is suitable for sharing.',
+    'codecChoice.unavailable': 'The current FFmpeg build does not provide the {codec} encoder.',
+    'codecChoice.checking': 'Checking available encoders…',
+    'resolution.label': 'Output resolution (original by default)',
+    'resolution.original': 'Keep original resolution',
+    'resolution.1080': 'Up to 1080p',
+    'resolution.720': 'Up to 720p',
+    'resolution.480': 'Up to 480p',
+    'qualityMode.label': 'Quality verification speed',
+    'qualityMode.fast': 'Fast (recommended)',
+    'qualityMode.full': 'Full (competition evidence)',
+    'qualityMode.hint': 'Fast uses shorter uniform samples and VMAF every second frame. Full keeps up to 6 × 30-second detailed verification.',
+    'strategy.label': 'AI strategy (content features by default)',
+    'strategy.features': 'v4 content-feature strategy',
+    'strategy.eduOnly': 'Edu VLM semantic strategy (on demand)',
+    'strategy.v4Modelarts': 'v4 + ModelArts hybrid strategy',
+    'strategy.modelartsOnly': 'ModelArts-only semantic strategy',
+    'strategy.modelartsEdu': 'ModelArts + Edu VLM deep analysis',
+    'strategy.checking': 'Checking ModelArts service status…',
+    'strategy.both': 'Configured · {model} + on-demand Edu VLM analysis',
+    'strategy.modelarts': 'Configured · {model}; Edu VLM is not configured',
+    'strategy.edu': 'Edu VLM is configured; ModelArts is not. Edu VLM or v4 can be used.',
+    'strategy.neither': 'ModelArts / Edu VLM are not configured. Please use the v4 strategy.',
+    'strategy.unavailable': 'Unable to confirm ModelArts / Edu VLM status. Please use the v4 strategy.',
+    'deep.label': 'Force AI deep analysis',
+    'deep.hint': 'For Edu VLM strategies only. Low confidence triggers it automatically; checking this box calls it every time.',
+    'job.newTask': 'New task',
+    'job.cancel': 'Cancel task',
+    'job.selectionLabel': 'Settings for this task',
+    'job.progress': 'Task progress',
+    'job.confirmNew': 'The current task is still running. Starting a new task will cancel it. Continue?',
+    'summary.file': 'Media',
+    'summary.goal': 'Goal',
+    'summary.codec': 'Codec',
+    'summary.resolution': 'Resolution',
+    'summary.strategy': 'AI strategy',
+    'summary.quality': 'Verification',
+    'status.queued': 'Queued',
+    'status.analyzing': 'Analyzing',
+    'status.inferencing': 'Inferencing',
+    'status.recommending': 'Recommending',
+    'status.encoding': 'Encoding',
+    'status.verifying': 'Verifying',
+    'status.refining': 'Refining',
+    'status.completed': 'Completed',
+    'status.failed': 'Failed',
+    'status.cancelled': 'Cancelled',
+    'progress.queued': 'Queued and waiting for processing…',
+    'progress.analyzing': 'Reading the media and analyzing content features…',
+    'progress.inferencing': 'Calling AI services to identify visual semantics…',
+    'progress.recommending': 'Generating settings from the content and goal…',
+    'progress.encoding': 'FFmpeg is compressing with the CPU…',
+    'progress.verifying': 'Checking file size, SSIM, and VMAF…',
+    'progress.refining': 'Applying closed-loop adjustments from the verification result…',
+    'progress.completed': 'Compression and verification are complete. The result is ready to download.',
+    'progress.failed': 'The task could not be completed. See the error details.',
+    'progress.cancelled': 'The task has been cancelled.',
+    'stage.analyzing': 'Media analysis',
+    'stage.inferencing': 'AI inference',
+    'stage.recommending': 'Recommendation',
+    'stage.encoding': 'CPU encoding',
+    'stage.verifying': 'Quality check',
+    'stage.refining': 'Closed-loop retry',
+    'result.kicker': 'Compression complete',
+    'result.reductionLabel': 'smaller file',
+    'result.sizeChangeLabel': 'File size change',
+    'result.before': 'Original size',
+    'result.after': 'Compressed size',
+    'result.saved': 'Space saved',
+    'result.download': 'Download compressed file',
+    'analysis.title': 'Content fingerprint',
+    'semantic.title': 'Semantic recognition',
+    'edu.title': 'AI deep analysis',
+    'recommendation.title': 'Parameter details',
+    'explanation.title': 'AI explanation and evidence',
+    'explanation.subtitle': 'Rule-based explanation · Not free-form LLM output',
+    'evidence.parameter': 'Parameter evidence',
+    'evidence.semantic': 'Semantic risks',
+    'evidence.features': 'Measured features',
+    'evidence.verification': 'Quality verification',
+    'comparison.title': 'Original and compressed preview',
+    'comparison.subtitle': 'Interactive preview',
+    'comparison.original': 'Original',
+    'comparison.compressed': 'AI compressed',
+    'principle.content': 'Content aware',
+    'principle.contentHint': 'Different clips use different compression strategies.',
+    'principle.reason': 'Explainable',
+    'principle.reasonHint': 'Every setting has a stated rationale.',
+    'principle.verify': 'Verifiable',
+    'principle.verifyHint': 'SSIM / VMAF checks trigger automatic retries when needed.',
+    'feature.motion': 'Motion intensity',
+    'feature.complexity': 'Texture complexity',
+    'feature.textRisk': 'Text / edge risk',
+    'feature.darkRatio': 'Dark-area ratio',
+    'feature.noise': 'Grain / noise',
+    'feature.sceneCutRatio': 'Scene-cut ratio',
+    'attribute.textDetail': 'Text density',
+    'attribute.fineTexture': 'Fine texture',
+    'attribute.motion': 'Motion strength',
+    'attribute.cameraShake': 'Camera shake',
+    'attribute.sceneCuts': 'Scene cuts',
+    'attribute.flicker': 'Flicker risk',
+    'attribute.darkGradients': 'Dark gradients',
+    'attribute.noiseGrain': 'Noise / grain',
+    'attribute.faces': 'Number of people',
+    'attribute.crowd': 'Crowd density',
+    'attribute.foliage': 'Foliage detail',
+    'attribute.water': 'Water detail',
+    'attribute.screenContent': 'Screen content type',
+    'attribute.bandingRisk': 'Banding risk',
+    'attribute.blockingRisk': 'Blocking risk',
+    'value.unknown': 'Unknown',
+    'value.none': 'None',
+    'value.low': 'Low',
+    'value.moderate': 'Moderate',
+    'value.high': 'High',
+    'value.few': 'Few',
+    'value.many': 'Many',
+    'value.slides': 'Slides',
+    'value.code': 'Code',
+    'value.ui': 'UI',
+    'value.document': 'Document',
+    'value.video': 'Video content',
+    'value.yes': 'Yes',
+    'value.no': 'No',
+    'model.scenario': 'Semantic class',
+    'model.confidence': 'Model confidence',
+    'model.agreement': 'Frame agreement',
+    'model.frameCount': 'Inferred frames',
+    'model.extraction': 'Frame extraction time',
+    'model.inference': '{provider} inference time',
+    'model.id': 'Model ID',
+    'model.serviceId': 'Service ID',
+    'model.notSpecified': 'Not specified',
+    'provider.modelarts': 'Huawei ModelArts',
+    'provider.localMock': 'Local mock · Not a Huawei Cloud experiment',
+    'provider.external': 'External multimodal AI · Experimental',
+    'provider.fullSampling': 'Full-video sampling',
+    'provenance.prior': 'Seven-class prior inference (not an independent observation)',
+    'provenance.provider': 'Provider structured observation',
+    'provenance.legacy': 'Legacy seven-class result; no structured attributes.',
+    'provenance.rules': 'Numeric settings are determined by the rule engine',
+    'edu.completed': 'Completed',
+    'edu.skipped': 'Not triggered',
+    'edu.unavailable': 'Not configured',
+    'edu.fallback': 'Fallback used',
+    'edu.cancelled': 'Cancelled',
+    'edu.defaultSummary': 'Edu VLM completed additional semantic analysis.',
+    'edu.noResult': 'No additional Edu VLM result is available.',
+    'edu.provenance': '{provider} · {model}{frames}{confidence} · Semantic attributes only; compression settings remain rule-based',
+    'edu.skippedNote': 'Edu VLM was not called to control API cost. ModelArts semantics were reused.',
+    'edu.fallbackNote': 'No usable Edu VLM result was available. ModelArts semantics were reused and compression continued.',
+    'recommend.codec': 'Video encoder',
+    'recommend.target': 'Maximum target size',
+    'recommend.rateControl': 'Rate-control mode',
+    'recommend.bitrate': 'Average video bitrate',
+    'recommend.maxrate': 'Peak video bitrate',
+    'recommend.crf': 'Quality / size balance',
+    'recommend.preset': 'Encoding speed preset',
+    'recommend.resolution': 'Output resolution',
+    'recommend.audio': 'Audio bitrate',
+    'recommend.noAudio': 'No audio track',
+    'recommend.pixelFormat': 'Pixel format',
+    'recommend.format': 'Image format',
+    'recommend.quality': 'Quality setting',
+    'recommend.method': 'Encoding effort',
+    'recommend.original': 'Original',
+    'recommend.twoPass': 'Two-pass ABR',
+    'recommend.singlePassVbv': 'Single-pass ABR + VBV',
+    'recommend.singlePass': 'Single-pass ABR (actual size checked)',
+    'basis.codecPolicy': 'Codec policy',
+    'basis.sizeBudget': 'Size budget',
+    'basis.ruleEngine': 'Rule engine',
+    'basis.sizeLoop': 'Size closed loop',
+    'basis.qualityLoop': 'Quality closed loop',
+    'basis.userMetadata': 'User settings and metadata',
+    'evidence.noRisks': 'No additional semantic risks.',
+    'evidence.noFeatures': 'No measured features are available.',
+    'evidence.noFeaturesEdu': 'Edu VLM-only deliberately does not use v4 measured features.',
+    'evidence.noFeaturesHybrid': 'ModelArts + Edu VLM deliberately does not use v4 measured features.',
+    'evidence.noFeaturesModelarts': 'ModelArts-only deliberately does not use v4 measured features.',
+    'evidence.noVerification': 'No usable quality verification is available.',
+    'evidence.pass': 'Passed',
+    'evidence.fail': 'Failed',
+    'evidence.vmafDisabled': 'VMAF is disabled',
+    'evidence.vmafNotMeasured': 'VMAF was not measured',
+    'evidence.refinedYes': 'Yes ({attempts} encoding passes)',
+    'evidence.refinedNo': 'No',
+    'evidence.samplingLong': 'Long-video {mode} verification: {segments} uniform segments, {coverage}% coverage, duration-weighted{subsample}.',
+    'evidence.samplingFull': '{mode} quality verification: full video{subsample}.',
+    'evidence.subsample': '; VMAF sampled every {frames} frames',
+    'summary.generated': 'Goal: {goal}. Applied settings: {parameters}. Basis: {semantics}. {verification}',
+    'summary.verificationPassed': 'The result passed the available quality thresholds.',
+    'summary.verificationFailed': 'The result did not fully meet the quality target.',
+    'summary.verificationMissing': 'No usable quality verification is available.',
+    'summary.sizePassed': 'The file meets the {size} MB target.',
+    'summary.sizeFailed': 'The file does not meet the {size} MB target.',
+    'summary.semanticPrior': 'Semantic class “{label}” supplies prior risk information',
+    'summary.semanticObserved': 'Semantic class “{label}” supplies structured content observations',
+    'summary.features': 'v4 measured content features',
+    'limitation.prior': 'The seven-class ModelArts classifier returns only top-level semantics. Multi-label risks are derived from class priors and are not independent image measurements.',
+    'limitation.edu': 'Edu VLM provides deep semantic analysis. CRF, bitrate, and encoding settings remain rule-based.',
+    'limitation.eduFallback': 'Edu VLM deep analysis did not complete. ModelArts results were reused: {reason}',
+    'limitation.semanticOnly': 'This semantic strategy deliberately omits v4 texture, motion, and dark-area features to keep the semantic recommendation path independent.',
+    'limitation.av1': 'AV1 CPU encoding is usually slower and older devices may not support playback. Confirm the target playback environment before downloading.',
+    'limitation.analysisSampling': 'Long-video analysis uses {count} uniform timestamps to reduce bias toward the beginning of the clip.',
+    'limitation.qualitySampling': 'Long-video {mode} quality uses {segments} uniform, duration-weighted segments covering {coverage}%. It is not a full-frame measurement of the entire video{subsample}.',
+    'limitation.fastVmaf': 'Fast verification samples VMAF every {frames} frames to reduce processing time. SSIM is still measured across the full video.',
+    'limitation.size': 'The file still exceeds the requested target after two encoding passes. Increase the target or lower the resolution.',
+    'limitation.quality': 'Quality remains below target. The current closed loop retries at most once.',
+    'limitation.vmaf': 'VMAF remains below target. The current closed loop retries at most once.',
+    'limitation.rules': 'The explanation is generated from actual settings and evidence by the rule engine. No external LLM rewrites numeric values.',
+    'metric.original': 'Original size',
+    'metric.compressed': 'Compressed size',
+    'metric.reduction': 'File reduction',
+    'metric.ssim': 'SSIM',
+    'metric.vmaf': 'VMAF',
+    'metric.coverage': 'Quality sample coverage · {segments} segments',
+    'metric.encodingTime': 'Encoding time',
+    'metric.totalTime': 'Total time {time}',
+    'metric.targetPassed': 'Target met',
+    'metric.targetFailed': 'Target missed',
+    'loop.qualityTitle': 'Closed-loop quality adjustment',
+    'loop.sizeTitle': 'Closed-loop size adjustment',
+    'loop.attempts': '{count} encoding passes',
+    'loop.sizeAttempts': '{count} encoding passes · {status}',
+    'loop.met': 'Target met',
+    'loop.notMet': 'Target missed',
+    'loop.crf': 'Automatic CRF adjustment',
+    'loop.ssim': 'SSIM before → after',
+    'loop.vmaf': 'VMAF before → after',
+    'loop.size': 'File size before → after',
+    'loop.encodingTime': 'Total encoding time',
+    'loop.status': 'Closed-loop status',
+    'loop.refined': 'Re-encoded',
+    'loop.passed': 'Passed',
+    'loop.bitrate': 'Video bitrate before → after',
+    'loop.target': 'Target size',
+    'loop.qualityPassed': 'Size / quality passed',
+    'loop.sizeOnly': 'Size passed · quality missed',
+    'loop.sizeFailed': 'Size missed',
+    'common.seconds': '{value} s',
+    'common.minutes': '{minutes} min {seconds} s',
+    'common.frames': '{count} frames',
+    'common.confidence': 'Confidence {value}%',
+    'common.na': 'N/A',
+    'codec.title': 'Test playback before choosing a codec.',
+    'codec.intro': 'SmartPress reads the browser codec support report and lets you test real playback. Browser reporting is only a hint; successful decoding and playback are the final check.',
+    'codec.labTitle': 'Browser codec playback lab',
+    'codec.samples': '3 real test clips',
+    'codec.h264Video': 'H.264 compatibility test clip',
+    'codec.h265Video': 'H.265 compatibility test clip',
+    'codec.av1Video': 'AV1 compatibility test clip',
+    'codec.h264Hint': 'The most common and compatible option, suitable for general sharing.',
+    'codec.h265Hint': 'Usually more space-efficient, but older computers and players may not support it.',
+    'codec.av1Hint': 'Next-generation compression. Support depends on the browser, operating system, and hardware.',
+    'codec.test': 'Play 1 second',
+    'codec.stop': 'Stop',
+    'codec.testing': 'Testing…',
+    'codec.retry': 'Try again',
+    'codec.notTested': 'Not tested',
+    'codec.checking': 'Checking',
+    'codec.likely': 'Likely supported',
+    'codec.maybe': 'May be supported',
+    'codec.no': 'Reported unsupported',
+    'codec.loading': 'Loading the clip…',
+    'codec.playing': 'Playback succeeded',
+    'codec.decodeError': 'Cannot decode or play',
+    'codec.blocked': 'Autoplay was blocked. Click the video play button.',
+    'codec.unknown': 'Unable to confirm. Click the video play button and try again.',
+    'codec.note': 'Results reflect only the current browser, operating system, and device. Other players may behave differently.',
+    'codecGuide.browser': 'Browser support',
+    'codecGuide.browserHint': 'Start with the browser support report.',
+    'codecGuide.play': 'Real playback',
+    'codecGuide.playHint': 'Use the button to test decoding and playback.',
+    'codecGuide.choose': 'Choose a codec',
+    'codecGuide.chooseHint': 'Return to the compression workspace to set a codec preference.'
+  }
+};
+
+const $ = (selector) => document.querySelector(selector);
+const form = $('#upload-form');
+const fileInput = $('#file-input');
+const dropzone = $('#dropzone');
+const dropzoneTitle = $('#dropzone-title');
+const fileMeta = $('#file-meta');
+const submitButton = $('#submit-button');
+const composer = $('#upload-form');
+const jobPanel = $('#job-panel');
+const pageIntro = $('#page-intro');
+const cancelButton = $('#cancel-button');
+const newTaskButton = $('#new-task-button');
+const newTaskBottom = $('#new-task-bottom');
+const strategySelect = $('#strategy');
+const qualityModeSelect = $('#quality-mode');
+const deepAnalysisCheckbox = $('#deep-analysis');
+const targetSizeField = $('#target-size-field');
+const targetSizeInput = $('#target-size');
+const targetSizeNote = $('#target-size-note');
+const codecProfileSelect = $('#codec-profile');
+const codecChoiceSelect = $('#codec-choice');
+const codecProfileNote = $('#codec-profile-note');
+const codecChoiceNote = $('#codec-choice-note');
+const formError = $('#form-error');
+
+const STAGES = ['analyzing', 'inferencing', 'recommending', 'encoding', 'verifying', 'refining'];
+const state = {
+  language: localStorage.getItem('smartpress-language') === 'en' ? 'en' : 'zh-CN',
+  selectedFile: null,
+  currentJobId: sessionStorage.getItem('smartpress-job'),
+  currentJob: null,
+  pollTimer: null,
+  modelArtsConfigured: false,
+  eduVlmConfigured: false,
+  codecAvailability: {},
+  health: null,
+  currentView: 'compress',
+  uploading: false,
+  codecSupport: {},
+  codecPlayback: {}
+};
+
+function t(key, values = {}) {
+  const template = I18N[state.language][key] ?? I18N['zh-CN'][key] ?? key;
+  return template.replace(/\{(\w+)\}/g, (_, name) => values[name] ?? `{${name}}`);
+}
+
+function localizedValue(key, fallback) {
+  return I18N[state.language][key] ? t(key) : fallback;
+}
+
+function formatBytes(bytes = 0) {
+  if (!bytes) return '0 B';
+  const units = ['B', 'KB', 'MB', 'GB'];
+  const index = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
+  return `${(bytes / 1024 ** index).toFixed(index ? 1 : 0)} ${units[index]}`;
+}
+
+function formatSeconds(seconds = 0) {
+  if (!Number.isFinite(Number(seconds))) return t('common.na');
+  const value = Number(seconds);
+  if (value < 60) return t('common.seconds', { value: value.toFixed(1) });
+  return t('common.minutes', { minutes: Math.floor(value / 60), seconds: Math.round(value % 60) });
+}
+
+function selectedGoal() {
+  return form.querySelector('input[name="goal"]:checked')?.value || 'balanced';
+}
+
+function isVideoFile(file) {
+  return Boolean(file && (file.type.startsWith('video/') || /\.(mp4|mov|mkv|webm|avi|m4v)$/i.test(file.name)));
+}
+
+function applyTranslations() {
+  document.documentElement.lang = state.language;
+  document.title = state.language === 'en' ? 'SmartPress — AI adaptive compression' : 'SmartPress — AI 自适应压缩';
+  document.querySelector('meta[name="description"]').content = state.language === 'en'
+    ? 'SmartPress AI adaptive media compression workspace'
+    : 'SmartPress AI 自适应媒体压缩工作台';
+
+  for (const node of document.querySelectorAll('[data-i18n]')) {
+    node.textContent = t(node.dataset.i18n);
+  }
+  for (const node of document.querySelectorAll('[data-i18n-html]')) {
+    node.innerHTML = t(node.dataset.i18nHtml);
+  }
+  for (const node of document.querySelectorAll('[data-i18n-aria-label]')) {
+    node.setAttribute('aria-label', t(node.dataset.i18nAriaLabel));
+  }
+  for (const button of document.querySelectorAll('[data-language]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.language === state.language));
+  }
+
+  updateFilePresentation();
+  refreshTargetSizeState();
+  refreshCodecState();
+  renderStrategyStatus();
+  renderCodecCompatibility();
+  for (const codec of Object.keys(CODEC_COMPATIBILITY_TYPES)) renderCodecPlayback(codec);
+  if (state.currentJob) renderJob(state.currentJob);
+}
+
+function setLanguage(language) {
+  if (!Object.hasOwn(I18N, language)) return;
+  state.language = language;
+  localStorage.setItem('smartpress-language', language);
+  applyTranslations();
+}
+
+for (const button of document.querySelectorAll('[data-language]')) {
+  button.addEventListener('click', () => setLanguage(button.dataset.language));
+}
+
+function updateFilePresentation() {
+  if (!state.selectedFile) {
+    dropzoneTitle.textContent = t('upload.title');
+    fileMeta.textContent = t('upload.meta');
+    return;
+  }
+  dropzoneTitle.textContent = state.selectedFile.name;
+  fileMeta.textContent = t('file.ready', { size: formatBytes(state.selectedFile.size) });
+}
+
+function refreshTargetSizeState() {
+  const enabled = selectedGoal() === 'target';
+  targetSizeField.hidden = !enabled;
+  let valid = true;
+  let messageKey = 'target.defaultNote';
+  const values = {};
+  if (enabled && state.selectedFile && !isVideoFile(state.selectedFile)) {
+    valid = false;
+    messageKey = 'target.imageOnly';
+  } else if (enabled && state.selectedFile) {
+    const targetMb = Number(targetSizeInput.value);
+    const targetBytes = targetMb * 1024 * 1024;
+    if (!Number.isFinite(targetMb) || targetMb < 1 || targetMb > 250) {
+      valid = false;
+      messageKey = 'target.range';
+    } else if (targetBytes >= state.selectedFile.size) {
+      valid = false;
+      messageKey = 'target.mustSmaller';
+    }
+  }
+  targetSizeNote.textContent = t(messageKey, values);
+  targetSizeNote.classList.toggle('invalid', !valid);
+  return valid;
+}
+
+function refreshCodecState() {
+  const profile = codecProfileSelect.value;
+  const codec = codecChoiceSelect.value;
+  const appliesToVideo = !state.selectedFile || isVideoFile(state.selectedFile);
+  let profileKey = profile === 'storage' ? 'codecProfile.storageNote' : 'codecProfile.compatNote';
+  let choiceKey;
+  let valid = true;
+  const values = {};
+
+  if (!appliesToVideo) {
+    profileKey = 'codecProfile.imageNote';
+    choiceKey = 'codecChoice.videoOnly';
+  } else if (codec === 'auto') {
+    choiceKey = profile === 'storage' ? 'codecChoice.autoStorage' : 'codecChoice.autoCompat';
+  } else {
+    choiceKey = codec === 'av1' ? 'codecChoice.av1' : codec === 'h265' ? 'codecChoice.h265' : 'codecChoice.h264';
+    const available = state.codecAvailability[codec];
+    if (available === false) {
+      valid = false;
+      choiceKey = 'codecChoice.unavailable';
+      values.codec = codec.toUpperCase();
+    } else if (available === undefined) {
+      valid = false;
+      choiceKey = 'codecChoice.checking';
+    }
+  }
+
+  codecProfileNote.textContent = t(profileKey);
+  codecChoiceNote.textContent = t(choiceKey, values);
+  codecChoiceNote.classList.toggle('invalid', !valid);
+  return valid;
+}
+
+function setFile(file) {
+  if (!file) return;
+  if (file.size > 250 * 1024 * 1024) {
+    state.selectedFile = null;
+    dropzoneTitle.textContent = t('file.tooLarge');
+    fileMeta.textContent = t('file.tooLargeHint');
+    refreshSubmitState();
+    return;
+  }
+  state.selectedFile = file;
+  formError.hidden = true;
+  updateFilePresentation();
+  refreshSubmitState();
+}
+
+function strategyAvailable(strategy = strategySelect.value) {
+  if (strategy === 'features') return true;
+  if (strategy === 'edu-only') return state.eduVlmConfigured;
+  if (strategy === 'modelarts-edu') return state.modelArtsConfigured && state.eduVlmConfigured;
+  return state.modelArtsConfigured;
+}
+
+function refreshSubmitState() {
+  const targetValid = refreshTargetSizeState();
+  const codecValid = refreshCodecState();
+  const aiConfigured = strategyAvailable();
+  deepAnalysisCheckbox.disabled = strategySelect.value !== 'modelarts-edu';
+  deepAnalysisCheckbox.closest('.deep-analysis-field').hidden = strategySelect.value !== 'modelarts-edu';
+  submitButton.disabled = state.uploading || !state.selectedFile || !targetValid || !codecValid || !aiConfigured;
+}
+
+fileInput.addEventListener('change', () => setFile(fileInput.files[0]));
+strategySelect.addEventListener('change', refreshSubmitState);
+codecProfileSelect.addEventListener('change', refreshSubmitState);
+codecChoiceSelect.addEventListener('change', refreshSubmitState);
+for (const input of form.querySelectorAll('input[name="goal"]')) input.addEventListener('change', refreshSubmitState);
+targetSizeInput.addEventListener('input', refreshSubmitState);
+for (const eventName of ['dragenter', 'dragover']) {
+  dropzone.addEventListener(eventName, (event) => {
+    event.preventDefault();
+    dropzone.classList.add('dragging');
+  });
+}
+for (const eventName of ['dragleave', 'drop']) {
+  dropzone.addEventListener(eventName, (event) => {
+    event.preventDefault();
+    dropzone.classList.remove('dragging');
+  });
+}
+dropzone.addEventListener('drop', (event) => setFile(event.dataTransfer.files[0]));
+
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function card(grid, value, label, accent = false) {
+  const node = element('div', `metric-card${accent ? ' accent' : ''}`);
+  node.append(element('strong', '', value), element('small', '', label));
+  grid.append(node);
+}
+
+function attributeLabel(key) {
+  return localizedValue(`attribute.${key}`, key);
+}
+
+function attributeValue(value) {
+  if (value === true) return t('value.yes');
+  if (value === false) return t('value.no');
+  return localizedValue(`value.${value}`, String(value));
+}
+
+function renderStages(job) {
+  const currentIndex = STAGES.indexOf(job.stage);
+  const nodes = [...document.querySelectorAll('#stage-list > div')];
+  const shown = nodes.filter((node) => job.strategy === 'features' ? node.dataset.stage !== 'inferencing' : true);
+  $('#stage-list').style.gridTemplateColumns = `repeat(${shown.length}, minmax(0, 1fr))`;
+  nodes.forEach((node) => {
+    node.hidden = !shown.includes(node);
+    const index = STAGES.indexOf(node.dataset.stage);
+    node.querySelector('span').textContent = String(shown.indexOf(node) + 1);
+    node.classList.toggle('done', job.status === 'completed' || index < currentIndex);
+    node.classList.toggle('active', index === currentIndex && job.status !== 'completed');
+  });
+}
+
+function strategyKey(strategy) {
+  return {
+    features: 'strategy.features',
+    'edu-only': 'strategy.eduOnly',
+    'v4-modelarts': 'strategy.v4Modelarts',
+    'modelarts-only': 'strategy.modelartsOnly',
+    'modelarts-edu': 'strategy.modelartsEdu'
+  }[strategy] || 'strategy.features';
+}
+
+function strategyLabel(strategy) {
+  return t(strategyKey(strategy));
+}
+
+function renderJobSummary(job) {
+  $('#summary-file').textContent = job.originalName;
+  $('#summary-file').title = `${job.originalName} · ${formatBytes(job.size || job.metrics?.originalSize || 0)}`;
+  $('#summary-goal').textContent = t(`goal.${job.goal}`);
+  const codecLabel = job.kind === 'image'
+    ? job.recommendation?.format?.toUpperCase() || 'IMAGE'
+    : job.codecChoice === 'auto'
+      ? t(`codecProfile.${job.codecProfile}`)
+      : job.codecChoice.toUpperCase();
+  $('#summary-codec').textContent = codecLabel;
+  $('#summary-resolution').textContent = t(`resolution.${job.resolution}`);
+  $('#summary-strategy').textContent = strategyLabel(job.strategy);
+  $('#summary-quality').textContent = t(`qualityMode.${job.qualityMode || 'fast'}`);
+}
+
+function renderProgress(job) {
+  const progress = job.status === 'completed' ? 100 : Math.max(0, Math.min(99, Number(job.progress) || 0));
+  $('#progress-percent').textContent = `${progress}%`;
+  $('#progress-bar').style.width = `${progress}%`;
+  const track = $('.progress-track');
+  track.setAttribute('aria-valuenow', String(progress));
+  $('#progress-message').textContent = t(`progress.${job.stage || job.status}`) || t('progress.queued');
+  const mascot = $('#progress-mascot');
+  mascot.className = `mascot ${job.status === 'completed' ? 'completed' : job.status === 'failed' || job.status === 'cancelled' ? 'failed' : 'active'}`;
+}
+
+function renderAnalysis(job) {
+  const grid = $('#analysis-grid');
+  const features = job.analysis.features;
+  grid.replaceChildren();
+  $('#sample-count').textContent = job.analysis.samplingStrategy === 'uniform-adaptive'
+    ? state.language === 'en'
+      ? `${job.analysis.sampleCount} uniform frames · Full-video coverage · ${job.analysis.segmentCount || 1} content segments`
+      : `${job.analysis.sampleCount} 个均匀样本帧 · 覆盖全片 · ${job.analysis.segmentCount || 1} 个内容片段`
+    : state.language === 'en'
+      ? `${job.analysis.sampleCount} sample frames · ${job.analysis.segmentCount || 1} content segments`
+      : `${job.analysis.sampleCount} 个样本帧 · ${job.analysis.segmentCount || 1} 个内容片段`;
+  for (const [feature, label] of [
+    ['motion', 'feature.motion'], ['complexity', 'feature.complexity'], ['textRisk', 'feature.textRisk'],
+    ['darkRatio', 'feature.darkRatio'], ['noise', 'feature.noise'], ['sceneCutRatio', 'feature.sceneCutRatio']
+  ]) {
+    card(grid, `${Math.round(features[feature] * 100)}%`, t(label));
+  }
+}
+
+function renderModelArts(job) {
+  const inference = job.modelArts;
+  const section = $('#modelarts-section');
+  section.hidden = !inference;
+  if (!inference) return;
+  const grid = $('#modelarts-grid');
+  const samples = $('#modelarts-samples');
+  const attributes = $('#semantic-attributes');
+  const providerLabels = {
+    'huawei-modelarts': 'provider.modelarts',
+    'local-mock': 'provider.localMock',
+    'external-multimodal': 'provider.external'
+  };
+  grid.replaceChildren();
+  card(grid, inference.scenarioLabel || inference.label, t('model.scenario'), true);
+  card(grid, `${(inference.confidence * 100).toFixed(1)}%`, t('model.confidence'), true);
+  card(grid, `${(inference.frameAgreement * 100).toFixed(0)}%`, t('model.agreement'));
+  card(grid, inference.frameCount, t('model.frameCount'));
+  card(grid, `${inference.extractionMs.toFixed(0)} ms`, t('model.extraction'));
+  card(grid, `${inference.inferenceMs.toFixed(0)} ms`, t('model.inference', { provider: inference.provider === 'huawei-modelarts' ? 'ModelArts' : inference.provider || 'Provider' }));
+  card(grid, inference.modelId || t('model.notSpecified'), t('model.id'));
+  card(grid, inference.serviceId || t('model.notSpecified'), t('model.serviceId'));
+  const provider = localizedValue(providerLabels[inference.provider], `${inference.provider || 'AI provider'} · ${t('provider.fullSampling')}`);
+  $('#semantic-provider-label').textContent = `${provider} · ${t('provider.fullSampling')}`;
+
+  attributes.replaceChildren();
+  const profile = inference.semanticProfile;
+  for (const [key, attribute] of Object.entries(profile?.attributes || {})) {
+    if (attribute.value === 'unknown') continue;
+    const chip = element('span', `semantic-chip${attribute.source === 'label-prior' ? ' prior' : ''}`);
+    chip.append(element('strong', '', attributeLabel(key)), element('small', '', attributeValue(attribute.value)));
+    chip.title = [...(attribute.evidence || [])].join(' · ');
+    attributes.append(chip);
+  }
+  $('#semantic-provenance').textContent = profile
+    ? `Schema ${profile.schemaVersion} · ${profile.source === 'label-prior' ? t('provenance.prior') : t('provenance.provider')} · ${t('provenance.rules')}`
+    : t('provenance.legacy');
+
+  samples.replaceChildren();
+  for (const sample of inference.samples || []) {
+    samples.append(element('span', 'inference-sample', `${sample.timestampSeconds.toFixed(2)}s · ${sample.label} · ${(sample.confidence * 100).toFixed(1)}%`));
+  }
+}
+
+function renderEduVlm(job) {
+  const section = $('#edu-vlm-section');
+  const result = job.eduVlm;
+  section.hidden = !result;
+  if (!result) return;
+  const status = $('#edu-vlm-status');
+  status.textContent = localizedValue(`edu.${result.status}`, result.status || t('value.unknown'));
+  status.className = `status-pill ${result.status === 'completed' ? 'completed' : result.status === 'fallback' ? 'failed' : ''}`;
+  $('#edu-vlm-summary').textContent = result.status === 'completed'
+    ? result.summary || result.reason || t('edu.defaultSummary')
+    : [result.reason, result.error].filter(Boolean).join(' ') || t('edu.noResult');
+
+  const attributes = $('#edu-vlm-attributes');
+  attributes.replaceChildren();
+  for (const [key, attribute] of Object.entries(result.semanticProfile?.attributes || {})) {
+    if (attribute.value === 'unknown') continue;
+    const chip = element('span', 'semantic-chip');
+    chip.append(element('strong', '', attributeLabel(key)), element('small', '', attributeValue(attribute.value)));
+    chip.title = [...(attribute.evidence || [])].join(' · ');
+    attributes.append(chip);
+  }
+
+  if (result.status === 'completed') {
+    const confidence = Number.isFinite(result.confidence) ? ` · ${t('common.confidence', { value: (result.confidence * 100).toFixed(1) })}` : '';
+    const frames = Number.isFinite(result.frameCount) ? ` · ${t('common.frames', { count: result.frameCount })}` : '';
+    $('#edu-vlm-provenance').textContent = t('edu.provenance', {
+      provider: result.provider || 'edu-qwen-vlm',
+      model: result.modelId || result.responseModel || t('model.notSpecified'),
+      frames,
+      confidence
+    });
+  } else {
+    $('#edu-vlm-provenance').textContent = result.status === 'skipped' ? t('edu.skippedNote') : t('edu.fallbackNote');
+  }
+}
+
+function rateControlLabel(recommendation) {
+  if (recommendation.rateControl === 'two-pass-abr') return t('recommend.twoPass');
+  return recommendation.vbvSupported ? t('recommend.singlePassVbv') : t('recommend.singlePass');
+}
+
+function renderRecommendation(job) {
+  const section = $('#recommendation-section');
+  const grid = $('#parameter-grid');
+  const recommendation = job.recommendation;
+  section.hidden = false;
+  grid.replaceChildren();
+  $('#scenario-label').textContent = job.strategy === 'modelarts-only' || job.strategy === 'edu-only'
+    ? `${recommendation.scenarioLabel} · ${job.strategy === 'edu-only' ? 'Edu VLM' : 'ModelArts'} · ${recommendation.confidence}%`
+    : job.strategy === 'modelarts-edu'
+      ? `${recommendation.scenarioLabel} · ${job.eduVlm?.status === 'completed' ? 'Edu VLM' : 'ModelArts'} · ${recommendation.confidence}%`
+      : job.strategy === 'v4-modelarts'
+        ? `${recommendation.scenarioLabel} + ${recommendation.semanticScenarioLabel} · ${Math.round(recommendation.semanticConfidence * 100)}%`
+        : recommendation.confidence === undefined
+          ? recommendation.scenarioLabel || (state.language === 'en' ? 'Image content strategy' : '图片内容策略')
+          : `${recommendation.scenarioLabel} · ${recommendation.confidence}%`;
+
+  if (job.kind === 'video') {
+    card(grid, recommendation.codecLabel || recommendation.codec, t('recommend.codec'));
+    if (['two-pass-abr', 'single-pass-abr'].includes(recommendation.rateControl)) {
+      card(grid, formatBytes(recommendation.targetSizeBytes), t('recommend.target'), true);
+      card(grid, rateControlLabel(recommendation), t('recommend.rateControl'));
+      card(grid, `${recommendation.bitrateKbps} kbps`, t('recommend.bitrate'));
+      if (recommendation.vbvSupported) card(grid, `${recommendation.maxrateKbps} kbps`, t('recommend.maxrate'));
+    } else {
+      card(grid, `CRF ${recommendation.crf}`, t('recommend.crf'));
+    }
+    card(grid, recommendation.presetLabel || recommendation.preset, t('recommend.preset'));
+    card(grid, recommendation.scale ? recommendation.scale.replace('scale=-2:', '') : t('recommend.original'), t('recommend.resolution'));
+    card(grid, recommendation.audioBitrate ? `${recommendation.audioBitrate} kbps` : t('recommend.noAudio'), t('recommend.audio'));
+    card(grid, recommendation.pixelFormat, t('recommend.pixelFormat'));
+  } else {
+    card(grid, recommendation.format.toUpperCase(), t('recommend.format'));
+    card(grid, recommendation.quality, t('recommend.quality'));
+    card(grid, recommendation.format === 'jpeg' ? 'JPEG' : `Method ${recommendation.method}`, t('recommend.method'));
+    card(grid, recommendation.scale ? recommendation.scale.replace('scale=-2:', '') : t('recommend.original'), t('recommend.resolution'));
+  }
+  $('#reason-list').replaceChildren(...recommendation.reasons.map((reason) => element('li', '', reason)));
+}
+
+function evidenceValue(value) {
+  if (value === null || value === undefined) return t('recommend.original');
+  if (typeof value === 'object') return JSON.stringify(value);
+  return String(value);
+}
+
+function evidenceItem(text) {
+  return element('li', '', text);
+}
+
+function parameterLabel(parameter) {
+  const labels = {
+    codec: t('recommend.codec'), rateControl: t('recommend.rateControl'), videoBitrateKbps: t('recommend.bitrate'),
+    maxrateKbps: t('recommend.maxrate'), bufsizeKbps: state.language === 'en' ? 'VBV buffer size' : 'VBV 缓冲区大小',
+    preset: t('recommend.preset'), audioBitrate: t('recommend.audio'), scale: t('recommend.resolution'),
+    crf: t('recommend.crf'), format: t('recommend.format'), quality: t('recommend.quality'), method: t('recommend.method')
+  };
+  return labels[parameter] || parameter;
+}
+
+function basisLabel(basis) {
+  return localizedValue(`basis.${basis}`, basis);
+}
+
+function buildSummary(job, explanation) {
+  const recommendation = job.recommendation;
+  const profile = job.eduVlm?.status === 'completed'
+    ? job.eduVlm.semanticProfile
+    : job.modelArts?.semanticProfile || recommendation.semanticProfile || null;
+  const parameters = job.kind === 'video'
+    ? ['two-pass-abr', 'single-pass-abr'].includes(recommendation.rateControl)
+      ? `${recommendation.codecLabel || recommendation.codec}, ${rateControlLabel(recommendation)} ${recommendation.bitrateKbps} kbps, ${recommendation.presetLabel || recommendation.preset}`
+      : `${recommendation.codecLabel || recommendation.codec}, CRF ${recommendation.crf}, ${recommendation.presetLabel || recommendation.preset}`
+    : `${String(recommendation.format).toUpperCase()}, ${t('recommend.quality')} ${recommendation.quality}`;
+  const semantics = profile
+    ? profile.source === 'label-prior'
+      ? t('summary.semanticPrior', { label: job.modelArts?.scenarioLabel || job.modelArts?.label || profile.label })
+      : t('summary.semanticObserved', { label: job.modelArts?.scenarioLabel || job.modelArts?.label || profile.label })
+    : t('summary.features');
+  const verification = explanation.verification
+    ? explanation.verification.passed ? t('summary.verificationPassed') : t('summary.verificationFailed')
+    : t('summary.verificationMissing');
+  const size = explanation.sizeVerification
+    ? ` ${explanation.sizeVerification.passed
+      ? t('summary.sizePassed', { size: recommendation.targetSizeMb })
+      : t('summary.sizeFailed', { size: recommendation.targetSizeMb })}`
+    : '';
+  return t('summary.generated', { goal: t(`goal.${job.goal}`), parameters, semantics, verification: `${verification}${size}` });
+}
+
+function buildLimitations(job, explanation) {
+  const profile = job.eduVlm?.status === 'completed'
+    ? job.eduVlm.semanticProfile
+    : job.modelArts?.semanticProfile || job.recommendation?.semanticProfile || null;
+  const items = [];
+  if (profile?.source === 'label-prior') items.push(t('limitation.prior'));
+  if (job.eduVlm?.status === 'completed') items.push(t('limitation.edu'));
+  if (['fallback', 'unavailable'].includes(job.eduVlm?.status)) {
+    items.push(t('limitation.eduFallback', { reason: job.eduVlm.error || job.eduVlm.reason || 'provider unavailable' }));
+  }
+  if (['modelarts-only', 'modelarts-edu', 'edu-only'].includes(job.strategy)) items.push(t('limitation.semanticOnly'));
+  if (job.recommendation?.codecChoice === 'av1') items.push(t('limitation.av1'));
+  if (job.analysis?.samplingStrategy === 'uniform-adaptive') {
+    items.push(t('limitation.analysisSampling', { count: job.analysis.sampleCount }));
+  }
+  const sampling = job.metrics?.qualitySampling;
+  if (sampling?.strategy === 'uniform-segmented') {
+    const subsample = sampling.vmafFrameSubsample > 1
+      ? t('evidence.subsample', { frames: sampling.vmafFrameSubsample })
+      : '';
+    items.push(t('limitation.qualitySampling', {
+      mode: sampling.profile === 'fast' ? (state.language === 'en' ? 'fast' : '快速') : (state.language === 'en' ? 'full' : '完整'),
+      segments: sampling.segmentCount,
+      coverage: sampling.coveragePercent.toFixed(1),
+      subsample
+    }));
+  } else if (sampling?.strategy === 'full-video' && sampling.profile === 'fast') {
+    items.push(t('limitation.fastVmaf', { frames: sampling.vmafFrameSubsample }));
+  }
+  if (explanation.sizeVerification?.passed === false) items.push(t('limitation.size'));
+  if (explanation.verification?.passed === false) items.push(t('limitation.quality'));
+  if (explanation.verification?.vmafPassed === false) items.push(t('limitation.vmaf'));
+  if (explanation.provenance?.externalLlmUsed === false) items.push(t('limitation.rules'));
+  return items.length ? items : explanation.limitations || [];
+}
+
+function renderExplanation(job) {
+  const section = $('#explanation-section');
+  const explanation = job.explanation;
+  section.hidden = !explanation;
+  if (!explanation) return;
+  $('#explanation-summary').textContent = buildSummary(job, explanation);
+
+  $('#parameter-evidence').replaceChildren(...(explanation.parameterEvidence || []).map((item) => evidenceItem(
+    `${parameterLabel(item.parameter)} = ${evidenceValue(item.value)} · ${basisLabel(item.basis)}${item.evidence?.length ? ` — ${item.evidence.join('; ')}` : ''}`
+  )));
+
+  const semanticItems = (explanation.semanticEvidence || []).map((risk) => evidenceItem(
+    `${risk.label} · ${localizedValue(`value.${risk.severity}`, risk.severity)} · ${risk.source === 'label-prior' ? t('provenance.prior') : t('provenance.provider')}${risk.evidence?.length ? ` — ${risk.evidence.join('; ')}` : ''}`
+  ));
+  $('#semantic-evidence').replaceChildren(...(semanticItems.length ? semanticItems : [evidenceItem(t('evidence.noRisks'))]));
+
+  const featureItems = (explanation.measuredFeatures || []).map((feature) => evidenceItem(`${t(`feature.${feature.feature}`)}: ${feature.displayValue}`));
+  const noFeatureKey = job.strategy === 'edu-only'
+    ? 'evidence.noFeaturesEdu'
+    : job.strategy === 'modelarts-edu'
+      ? 'evidence.noFeaturesHybrid'
+      : job.strategy === 'modelarts-only'
+        ? 'evidence.noFeaturesModelarts'
+        : 'evidence.noFeatures';
+  $('#feature-evidence').replaceChildren(...(featureItems.length ? featureItems : [evidenceItem(t(noFeatureKey))]));
+
+  const verification = explanation.verification;
+  const verificationItems = verification ? [
+    evidenceItem(`SSIM ${verification.measured.ssim ?? t('common.na')} / ${verification.target.ssim} · ${verification.ssimPassed ? t('evidence.pass') : t('evidence.fail')}`),
+    evidenceItem(verification.target.vmaf === null
+      ? t('evidence.vmafDisabled')
+      : verification.vmafMeasured === false
+        ? t('evidence.vmafNotMeasured')
+        : `VMAF ${verification.measured.vmaf ?? t('common.na')} / ${verification.target.vmaf} · ${verification.vmafPassed ? t('evidence.pass') : t('evidence.fail')}`),
+    evidenceItem(`${t('metric.reduction')} ${verification.measured.sizeReductionPercent ?? t('common.na')}%`),
+    evidenceItem(`${t('loop.status')}: ${explanation.refinement.adjusted ? t('evidence.refinedYes', { attempts: explanation.refinement.attempts }) : t('evidence.refinedNo')}`)
+  ] : [evidenceItem(t('evidence.noVerification'))];
+  if (explanation.sizeVerification) {
+    verificationItems.push(evidenceItem(
+      `${t('recommend.target')} ${formatBytes(explanation.sizeVerification.targetBytes)} / ${t('result.after')} ${formatBytes(explanation.sizeVerification.actualBytes)} · ${explanation.sizeVerification.passed ? t('evidence.pass') : t('evidence.fail')}`
+    ));
+  }
+  const qualitySampling = job.metrics?.qualitySampling;
+  if (qualitySampling?.strategy === 'uniform-segmented') {
+    const mode = qualitySampling.profile === 'fast' ? (state.language === 'en' ? 'fast' : '快速') : (state.language === 'en' ? 'full' : '完整');
+    const subsample = qualitySampling.vmafFrameSubsample > 1 ? t('evidence.subsample', { frames: qualitySampling.vmafFrameSubsample }) : '';
+    verificationItems.push(evidenceItem(t('evidence.samplingLong', {
+      mode, segments: qualitySampling.segmentCount, coverage: qualitySampling.coveragePercent.toFixed(1), subsample
+    })));
+  } else if (qualitySampling?.profile && job.kind === 'video') {
+    const mode = qualitySampling.profile === 'fast' ? (state.language === 'en' ? 'fast' : '快速') : (state.language === 'en' ? 'full' : '完整');
+    const subsample = qualitySampling.vmafFrameSubsample > 1 ? t('evidence.subsample', { frames: qualitySampling.vmafFrameSubsample }) : '';
+    verificationItems.push(evidenceItem(t('evidence.samplingFull', { mode, subsample })));
+  }
+  $('#verification-evidence').replaceChildren(...verificationItems);
+  $('#explanation-limitations').textContent = buildLimitations(job, explanation).join(' ');
+}
+
+function renderMetrics(job) {
+  const section = $('#result-hero');
+  const grid = $('#metric-grid');
+  const metrics = job.metrics;
+  section.hidden = false;
+  grid.hidden = false;
+  grid.replaceChildren();
+  const reduction = Math.max(0, Number(metrics.sizeReductionPercent) || 0);
+  const saved = Math.max(0, metrics.originalSize - metrics.compressedSize);
+  $('#reduction-value').textContent = `−${reduction.toFixed(1)}%`;
+  $('#size-before').textContent = formatBytes(metrics.originalSize);
+  $('#size-after').textContent = formatBytes(metrics.compressedSize);
+  $('#size-saved').textContent = formatBytes(saved);
+
+  card(grid, metrics.ssim === null ? t('common.na') : metrics.ssim.toFixed(4), t('metric.ssim'), metrics.ssim !== null && metrics.ssim >= (job.qualityLoop?.target?.ssim ?? 0.97));
+  card(grid, metrics.vmaf === null ? t('common.na') : metrics.vmaf.toFixed(1), t('metric.vmaf'), metrics.vmaf !== null && metrics.vmaf >= (job.qualityLoop?.target?.vmaf ?? 90));
+  card(grid, formatSeconds(metrics.encodingSeconds), t('metric.encodingTime'));
+  card(grid, formatSeconds(metrics.totalSeconds), state.language === 'en' ? 'Total time' : '总耗时');
+  if (job.goal === 'target') {
+    card(grid, `${formatBytes(job.targetSizeBytes)} · ${metrics.compressedSize <= job.targetSizeBytes ? t('metric.targetPassed') : t('metric.targetFailed')}`, t('recommend.target'), metrics.compressedSize <= job.targetSizeBytes);
+  }
+  if (metrics.qualitySampling?.strategy === 'uniform-segmented') {
+    card(grid, `${metrics.qualitySampling.coveragePercent.toFixed(1)}%`, t('metric.coverage', { segments: metrics.qualitySampling.segmentCount }));
+  }
+
+  const comparison = $('#comparison');
+  comparison.replaceChildren();
+  for (const [label, source, caption] of [
+    [t('comparison.original'), job.originalUrl, formatBytes(metrics.originalSize)],
+    [t('comparison.compressed'), job.previewUrl, formatBytes(metrics.compressedSize)]
+  ]) {
+    const figure = element('figure');
+    const figcaption = element('figcaption');
+    figcaption.append(element('span', '', label), element('span', '', caption));
+    let media;
+    if (job.kind === 'video') {
+      media = element('video');
+      media.src = source;
+      media.controls = true;
+      media.preload = 'metadata';
+      media.muted = true;
+    } else {
+      media = element('img');
+      media.src = source;
+      media.alt = label;
+      media.loading = 'lazy';
+    }
+    figure.append(figcaption, media);
+    comparison.append(figure);
+  }
+  $('#comparison-section').hidden = false;
+  const download = $('#download-button');
+  download.href = job.downloadUrl;
+  download.download = '';
+}
+
+function metricValue(value, digits = 4) {
+  return Number.isFinite(value) ? value.toFixed(digits) : t('common.na');
+}
+
+function renderQualityLoop(job) {
+  const section = $('#quality-loop-section');
+  if (job.sizeLoop) {
+    renderSizeLoop(job);
+    return;
+  }
+  const loop = job.qualityLoop;
+  section.hidden = !loop?.adjusted || !Array.isArray(loop.history) || loop.history.length < 2;
+  if (section.hidden) return;
+  const first = loop.history[0];
+  const last = loop.history[loop.history.length - 1];
+  const grid = $('#quality-loop-grid');
+  grid.replaceChildren();
+  $('#quality-loop-title').textContent = t('loop.qualityTitle');
+  $('#quality-loop-summary').textContent = t('loop.attempts', { count: loop.attempts });
+  $('#quality-loop-note').textContent = `${loop.reason} ${state.language === 'en' ? 'Thresholds' : '门槛'}: SSIM ≥ ${loop.target.ssim}${loop.target.vmaf === null ? '' : ` / VMAF ≥ ${loop.target.vmaf}`}.`;
+  card(grid, `${first.crf} → ${last.crf}`, t('loop.crf'), true);
+  card(grid, `${metricValue(first.metrics.ssim)} → ${metricValue(last.metrics.ssim)}`, t('loop.ssim'), true);
+  card(grid, `${metricValue(first.metrics.vmaf, 1)} → ${metricValue(last.metrics.vmaf, 1)}`, t('loop.vmaf'), true);
+  card(grid, `${formatBytes(first.metrics.compressedSize)} → ${formatBytes(last.metrics.compressedSize)}`, t('loop.size'));
+  card(grid, formatSeconds(last.metrics.encodingSeconds), t('loop.encodingTime'));
+  card(grid, loop.adjusted ? t('loop.refined') : t('loop.passed'), t('loop.status'), true);
+}
+
+function renderSizeLoop(job) {
+  const section = $('#quality-loop-section');
+  const loop = job.sizeLoop;
+  const grid = $('#quality-loop-grid');
+  const first = loop.history[0];
+  const last = loop.history[loop.history.length - 1];
+  section.hidden = false;
+  grid.replaceChildren();
+  $('#quality-loop-title').textContent = t('loop.sizeTitle');
+  $('#quality-loop-summary').textContent = t('loop.sizeAttempts', { count: loop.attempts, status: loop.met ? t('loop.met') : t('loop.notMet') });
+  $('#quality-loop-note').textContent = loop.reason;
+  card(grid, `${first.bitrateKbps} → ${last.bitrateKbps} kbps`, t('loop.bitrate'), true);
+  card(grid, formatBytes(loop.targetBytes), t('loop.target'));
+  card(grid, `${formatBytes(first.metrics.compressedSize)} → ${formatBytes(last.metrics.compressedSize)}`, t('loop.size'));
+  card(grid, `${metricValue(first.metrics.ssim)} → ${metricValue(last.metrics.ssim)}`, t('loop.ssim'));
+  card(grid, `${metricValue(first.metrics.vmaf, 1)} → ${metricValue(last.metrics.vmaf, 1)}`, t('loop.vmaf'));
+  card(grid, loop.met && loop.qualityPassed ? t('loop.qualityPassed') : loop.met ? t('loop.sizeOnly') : t('loop.sizeFailed'), t('loop.status'), loop.met && loop.qualityPassed);
+}
+
+function showJobWorkspace(job) {
+  state.currentJob = job;
+  state.currentJobId = job.id;
+  composer.hidden = true;
+  pageIntro.hidden = true;
+  jobPanel.hidden = false;
+  document.body.classList.add('job-started');
+  switchView('compress', false);
+  renderJob(job);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderJob(job) {
+  state.currentJob = job;
+  jobPanel.hidden = false;
+  $('#job-title').textContent = job.originalName;
+  const status = $('#job-status');
+  status.textContent = t(`status.${job.status}`);
+  status.className = `status-pill ${job.status}`;
+  renderJobSummary(job);
+  renderProgress(job);
+  renderStages(job);
+
+  const error = $('#job-error');
+  error.hidden = job.status !== 'failed';
+  error.textContent = job.error || '';
+  cancelButton.hidden = !['queued', 'analyzing', 'inferencing', 'recommending', 'encoding', 'refining'].includes(job.status);
+  newTaskBottom.hidden = false;
+
+  $('#analysis-section').hidden = !job.analysis || ['modelarts-only', 'edu-only'].includes(job.strategy);
+  $('#modelarts-section').hidden = !job.modelArts;
+  $('#edu-vlm-section').hidden = !job.eduVlm;
+  $('#recommendation-section').hidden = !job.recommendation;
+  $('#explanation-section').hidden = !job.explanation;
+  $('#result-hero').hidden = job.status !== 'completed' || !job.metrics;
+  $('#metric-grid').hidden = job.status !== 'completed' || !job.metrics;
+  $('#comparison-section').hidden = job.status !== 'completed' || !job.metrics;
+  $('#quality-loop-section').hidden = true;
+  if (job.analysis && !['modelarts-only', 'edu-only'].includes(job.strategy)) renderAnalysis(job);
+  renderModelArts(job);
+  renderEduVlm(job);
+  if (job.recommendation) renderRecommendation(job);
+  renderExplanation(job);
+  if (job.status === 'completed' && job.metrics) {
+    renderMetrics(job);
+    renderQualityLoop(job);
+  }
+
+  if (!['completed', 'failed', 'cancelled'].includes(job.status)) schedulePoll();
+  else stopPoll();
+}
+
+function schedulePoll() {
+  stopPoll();
+  state.pollTimer = setTimeout(pollJob, 900);
+}
+
+function stopPoll() {
+  if (state.pollTimer) clearTimeout(state.pollTimer);
+  state.pollTimer = null;
+}
+
+async function pollJob() {
+  if (!state.currentJobId) return;
+  try {
+    const response = await fetch(`/api/jobs/${state.currentJobId}`);
+    if (response.status === 404) {
+      state.currentJobId = null;
+      state.currentJob = null;
+      sessionStorage.removeItem('smartpress-job');
+      showComposer(false);
+      return;
+    }
+    if (!response.ok) throw new Error(state.language === 'en' ? 'Unable to read task status.' : '无法读取任务状态。');
+    renderJob(await response.json());
+  } catch (error) {
+    const box = $('#job-error');
+    jobPanel.hidden = false;
+    box.hidden = false;
+    box.textContent = error.message;
+    stopPoll();
+  }
+}
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (!state.selectedFile || state.uploading) return;
+  state.uploading = true;
+  formError.hidden = true;
+  refreshSubmitState();
+  submitButton.textContent = t('composer.uploading');
+  try {
+    const goal = new FormData(form).get('goal');
+    const resolution = $('#resolution').value;
+    const strategy = strategySelect.value;
+    if (goal === 'target' && !refreshTargetSizeState()) throw new Error(targetSizeNote.textContent);
+    if (!refreshCodecState()) throw new Error(codecChoiceNote.textContent);
+    const query = new URLSearchParams({
+      goal,
+      resolution,
+      strategy,
+      qualityMode: qualityModeSelect.value,
+      codecProfile: codecProfileSelect.value,
+      codec: codecChoiceSelect.value
+    });
+    if (goal === 'target') query.set('targetSizeMb', targetSizeInput.value);
+    if (strategy === 'modelarts-edu' && deepAnalysisCheckbox.checked) query.set('deep', '1');
+    const response = await fetch(`/api/jobs?${query.toString()}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': state.selectedFile.type || 'application/octet-stream',
+        'X-File-Name': encodeURIComponent(state.selectedFile.name)
+      },
+      body: state.selectedFile
+    });
+    const job = await response.json();
+    if (!response.ok) throw new Error(job.error || (state.language === 'en' ? 'Upload failed.' : '上传失败。'));
+    sessionStorage.setItem('smartpress-job', job.id);
+    showJobWorkspace(job);
+  } catch (error) {
+    formError.hidden = false;
+    formError.textContent = error.message;
+  } finally {
+    state.uploading = false;
+    submitButton.textContent = t('composer.submit');
+    refreshSubmitState();
+  }
+});
+
+async function cancelCurrentJob() {
+  if (!state.currentJobId) return;
+  cancelButton.disabled = true;
+  try {
+    await fetch(`/api/jobs/${state.currentJobId}/cancel`, { method: 'POST' });
+    await pollJob();
+  } finally {
+    cancelButton.disabled = false;
+  }
+}
+
+cancelButton.addEventListener('click', cancelCurrentJob);
+
+async function newTask() {
+  const status = state.currentJob?.status;
+  if (status && !['completed', 'failed', 'cancelled'].includes(status)) {
+    if (!window.confirm(t('job.confirmNew'))) return;
+    await cancelCurrentJob();
+  }
+  showComposer();
+}
+
+newTaskButton.addEventListener('click', newTask);
+newTaskBottom.addEventListener('click', newTask);
+
+function showComposer(scroll = true) {
+  stopPoll();
+  state.currentJobId = null;
+  state.currentJob = null;
+  state.selectedFile = null;
+  sessionStorage.removeItem('smartpress-job');
+  jobPanel.hidden = true;
+  composer.hidden = false;
+  pageIntro.hidden = false;
+  document.body.classList.remove('job-started');
+  form.reset();
+  fileInput.value = '';
+  formError.hidden = true;
+  $('#advanced-settings').open = false;
+  for (const details of document.querySelectorAll('#job-panel details')) details.open = false;
+  updateFilePresentation();
+  refreshSubmitState();
+  if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function switchView(view, updateHash = true) {
+  state.currentView = view;
+  for (const name of ['compress', 'codec']) {
+    const active = name === view;
+    $(`#${name}-view`).hidden = !active;
+    $(`#${name}-tab`).setAttribute('aria-selected', String(active));
+    $(`#${name}-tab`).tabIndex = active ? 0 : -1;
+  }
+  if (view === 'codec') {
+    for (const video of document.querySelectorAll('#compress-view video')) video.pause();
+  }
+  if (updateHash) history.replaceState(null, '', `#${view}`);
+}
+
+for (const tab of document.querySelectorAll('[data-view-tab]')) {
+  tab.addEventListener('click', () => switchView(tab.dataset.viewTab));
+  tab.addEventListener('keydown', (event) => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const next = event.key === 'Home' ? 'compress' : event.key === 'End' ? 'codec' : state.currentView === 'compress' ? 'codec' : 'compress';
+    switchView(next);
+    $(`#${next}-tab`).focus();
+  });
+}
+
+function renderStrategyStatus() {
+  const status = $('#strategy-status');
+  if (!state.health) {
+    status.textContent = t('strategy.checking');
+    return;
+  }
+  const model = state.health.modelArts?.modelId || state.health.modelArts?.serviceId || 'ModelArts';
+  if (state.modelArtsConfigured && state.eduVlmConfigured) status.textContent = t('strategy.both', { model });
+  else if (state.modelArtsConfigured) status.textContent = t('strategy.modelarts', { model });
+  else if (state.eduVlmConfigured) status.textContent = t('strategy.edu');
+  else status.textContent = t('strategy.neither');
+}
+
+async function loadHealth() {
+  const options = strategySelect.querySelectorAll('option[value="modelarts-only"], option[value="v4-modelarts"], option[value="modelarts-edu"], option[value="edu-only"]');
+  try {
+    const response = await fetch('/api/health');
+    const health = await response.json();
+    if (!response.ok) throw new Error();
+    state.health = health;
+    state.modelArtsConfigured = Boolean(health.modelArts?.configured);
+    state.eduVlmConfigured = Boolean(health.eduVlm?.configured);
+    options.forEach((option) => {
+      option.disabled = !strategyAvailable(option.value);
+    });
+    if (health.quality?.defaultMode === 'fast' || health.quality?.defaultMode === 'full') {
+      qualityModeSelect.value = health.quality.defaultMode;
+    }
+    state.codecAvailability = health.codec?.available || {};
+    for (const option of codecChoiceSelect.options) {
+      option.disabled = option.value !== 'auto' && state.codecAvailability[option.value] === false;
+    }
+    if (codecChoiceSelect.selectedOptions[0]?.disabled) codecChoiceSelect.value = 'auto';
+  } catch {
+    state.health = { failed: true };
+    state.modelArtsConfigured = false;
+    state.eduVlmConfigured = false;
+    options.forEach((option) => { option.disabled = true; });
+    state.codecAvailability = {};
+    for (const option of codecChoiceSelect.options) option.disabled = option.value !== 'auto';
+    codecChoiceSelect.value = 'auto';
+  }
+  renderStrategyStatus();
+  refreshSubmitState();
+}
+
+const CODEC_COMPATIBILITY_TYPES = {
+  h264: 'video/mp4; codecs="avc1.64001f"',
+  h265: 'video/mp4; codecs="hvc1.1.6.L93.B0"',
+  av1: 'video/mp4; codecs="av01.0.05M.08"'
+};
+
+function renderCodecCompatibility() {
+  const probe = document.createElement('video');
+  for (const [codec, mimeType] of Object.entries(CODEC_COMPATIBILITY_TYPES)) {
+    const support = document.querySelector(`[data-codec-support="${codec}"]`);
+    if (!support) continue;
+    const result = probe.canPlayType(mimeType);
+    const level = result === 'probably' ? 'yes' : result === 'maybe' ? 'maybe' : 'no';
+    const key = result === 'probably' ? 'codec.likely' : result === 'maybe' ? 'codec.maybe' : 'codec.no';
+    state.codecSupport[codec] = { level, labelKey: key, result };
+    support.textContent = t(key);
+    support.className = `support-pill ${level}`;
+    support.title = state.language === 'en' ? `Browser report: ${result || 'unsupported'}` : `浏览器回报：${result || '不支持'}`;
+  }
+}
+
+function renderCodecPlayback(codec) {
+  const cardNode = document.querySelector(`[data-codec-card="${codec}"]`);
+  if (!cardNode) return;
+  const video = cardNode.querySelector('video');
+  const button = cardNode.querySelector('[data-codec-test]');
+  const status = cardNode.querySelector('[data-playback-status]');
+  if (!video || !button || !status) return;
+  const playback = state.codecPlayback[codec] || { state: 'idle' };
+  const labels = {
+    idle: 'codec.notTested', testing: 'codec.testing', loading: 'codec.loading', playing: 'codec.playing',
+    success: 'codec.playing', failure: 'codec.decodeError', blocked: 'codec.blocked', unknown: 'codec.unknown'
+  };
+  status.textContent = t(labels[playback.state] || 'codec.notTested');
+  status.className = playback.state === 'success' || playback.state === 'playing' ? 'success' : playback.state === 'failure' ? 'failure' : '';
+  button.disabled = playback.state === 'testing';
+  if (!video.paused) button.textContent = t('codec.stop');
+  else if (playback.state === 'success' || playback.state === 'failure' || playback.state === 'blocked' || playback.state === 'unknown') button.textContent = t('codec.retry');
+  else button.textContent = t('codec.test');
+}
+
+function setupCodecCompatibilityCheck() {
+  renderCodecCompatibility();
+  for (const codec of Object.keys(CODEC_COMPATIBILITY_TYPES)) state.codecPlayback[codec] = { state: 'idle' };
+
+  for (const cardNode of document.querySelectorAll('[data-codec-card]')) {
+    const codec = cardNode.dataset.codecCard;
+    const video = cardNode.querySelector('video');
+    const button = cardNode.querySelector('[data-codec-test]');
+    if (!video || !button) continue;
+    let stopTimer = null;
+
+    const setPlayback = (playbackState) => {
+      state.codecPlayback[codec] = { state: playbackState };
+      renderCodecPlayback(codec);
+    };
+    const stop = () => {
+      if (stopTimer) clearTimeout(stopTimer);
+      stopTimer = null;
+      video.pause();
+    };
+    const waitUntilPlayable = () => new Promise((resolve, reject) => {
+      if (video.readyState >= 3) {
+        resolve();
+        return;
+      }
+      const cleanup = () => {
+        clearTimeout(timeout);
+        video.removeEventListener('canplay', ready);
+        video.removeEventListener('error', failed);
+      };
+      const finish = (error = null) => {
+        cleanup();
+        if (error) reject(error);
+        else resolve();
+      };
+      const ready = () => finish();
+      const failed = () => finish(new Error(video.error?.code === 3 || video.error?.code === 4 ? 'decode-error' : 'load-error'));
+      const timeout = setTimeout(() => finish(new Error('timeout')), 6000);
+      video.addEventListener('canplay', ready);
+      video.addEventListener('error', failed);
+      video.load();
+    });
+
+    video.addEventListener('playing', () => {
+      setPlayback('playing');
+      if (stopTimer) clearTimeout(stopTimer);
+      stopTimer = setTimeout(() => {
+        video.pause();
+        setPlayback('success');
+      }, 1200);
+    });
+    video.addEventListener('pause', () => {
+      if (stopTimer) clearTimeout(stopTimer);
+      stopTimer = null;
+      renderCodecPlayback(codec);
+    });
+    video.addEventListener('ended', () => setPlayback('success'));
+    video.addEventListener('error', () => setPlayback('failure'));
+
+    button.addEventListener('click', async () => {
+      if (!video.paused) {
+        stop();
+        return;
+      }
+      if (stopTimer) clearTimeout(stopTimer);
+      button.disabled = true;
+      setPlayback('loading');
+      try {
+        video.muted = true;
+        await waitUntilPlayable();
+        if (video.ended || video.currentTime > 0) video.currentTime = 0;
+        await video.play();
+      } catch (error) {
+        if (error.name === 'NotAllowedError') setPlayback('blocked');
+        else if (error.message === 'decode-error') setPlayback('failure');
+        else setPlayback('unknown');
+      } finally {
+        renderCodecPlayback(codec);
+      }
+    });
+  }
+}
+
+setupCodecCompatibilityCheck();
+void loadHealth();
+const initialView = location.hash === '#codec' ? 'codec' : 'compress';
+switchView(initialView, false);
+applyTranslations();
+refreshSubmitState();
+if (state.currentJobId) {
+  composer.hidden = true;
+  pageIntro.hidden = true;
+  jobPanel.hidden = false;
+  document.body.classList.add('job-started');
+  void pollJob();
+}

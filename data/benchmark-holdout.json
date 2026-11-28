@@ -1,0 +1,5148 @@
+{
+  "generatedAt": "2026-11-27T06:03:28.843Z",
+  "environment": {
+    "node": "v26.9.0",
+    "ffmpeg": "ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers",
+    "platform": "darwin arm64",
+    "declaredExecutionEnvironment": "local-unverified",
+    "cpuModel": "Apple M1",
+    "logicalCores": 8,
+    "totalMemoryBytes": 8589934592,
+    "cloudEvidence": null
+  },
+  "corpus": {
+    "selection": "holdout",
+    "split": "holdout",
+    "manifest": "data/benchmark/holdout-manifest.json",
+    "unseenRelativeToDevelopment": true,
+    "sourceClipLevelSeparation": true,
+    "separationVerification": "Manifest source URLs and sourceClipId values are disjoint from the development manifest; perceptual duplicate detection is not claimed.",
+    "note": "Dedicated holdout corpus only. No development, synthetic, or mock clips are mixed into these results. Media transformations and source licences are recorded per clip."
+  },
+  "methodology": {
+    "goal": "balanced",
+    "resolution": "original",
+    "repetitions": 1,
+    "timingStatistic": "median",
+    "smartpressTiming": "median encoding time per pass; pass medians are summed when a refinement occurs",
+    "strategies": {
+      "preset": "libx264 CRF 23, preset medium; AAC 128 kbps; yuv420p; faststart",
+      "fixedBitrate": "libx264 700 kbps ABR, maxrate 700 kbps, bufsize 1400 kbps, preset medium; AAC 128 kbps; yuv420p; faststart",
+      "smartpress": "uniform full-duration sampling + content-feature profiles + scene segmentation + feature-policy tuning (smartpress-content-policy-v4); one automatic CRF refinement when SSIM/VMAF targets are missed",
+      "hybrid": null,
+      "modelArtsOnly": null
+    },
+    "sampleComposition": {
+      "total": 21,
+      "provided": 0,
+      "publicDomain": 7,
+      "licensedReal": 21,
+      "synthetic": 0,
+      "realManifest": 21,
+      "manifestPath": "data/benchmark/holdout-manifest.json",
+      "note": "All clips are from the dedicated holdout manifest; source-clip IDs are unique and source licences are retained."
+    },
+    "architecture": {
+      "ai": {
+        "implementation": "smartpress-content-policy-v4",
+        "responsibilities": [
+          "uniformly sample visual features across the full duration",
+          "segment contrasting content profiles",
+          "select compression parameters from measured features",
+          "generate human-readable reasons",
+          "request one quality-driven refinement"
+        ],
+        "modelArtsOnly": null,
+        "hybrid": null
+      },
+      "cpu": {
+        "implementation": "FFmpeg libx264/AAC",
+        "responsibilities": [
+          "encode video and audio",
+          "apply resolution and pixel-format settings",
+          "write faststart MP4",
+          "execute the optional refinement pass",
+          "calculate post-compression SSIM/VMAF"
+        ]
+      }
+    },
+    "qualityMetrics": [
+      "SSIM",
+      "VMAF"
+    ],
+    "timingScope": "analysis plus recommendation and encoding; quality verification excluded"
+  },
+  "results": [
+    {
+      "name": "Cascade de Syratu",
+      "kind": "video",
+      "synthetic": false,
+      "input": "data/benchmark/holdout/clips/commons-cascade-de-syratu.mp4",
+      "source": "https://commons.wikimedia.org/wiki/File:Cascade_de_Syratu.webm",
+      "license": "CC BY 4.0",
+      "category": "nature/detail",
+      "corpus": "holdout",
+      "sourceClipId": "commons-cascade-de-syratu",
+      "split": "holdout",
+      "provenance": {
+        "sourceClipId": "commons-cascade-de-syratu",
+        "sourceProvider": "wikimedia-commons",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Cascade_de_Syratu.webm",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "licenseEvidence": "The Wikimedia Commons file page declares CC BY 4.0, which permits sharing and adaptation for any purpose, including commercially. Verified 2026-11-27.",
+        "attribution": "\"Cascade de Syratu\" by Arie m den toom, via Wikimedia Commons, licensed under CC BY 4.0; cropped, resized and transcoded for the benchmark.",
+        "evaluationAllowed": true,
+        "redistributionOfDerivedClipsAllowed": true,
+        "split": "holdout",
+        "transformedForBenchmark": false,
+        "transformation": null
+      },
+      "inputBytes": 2457932,
+      "durationSeconds": 8,
+      "sampleCount": 12,
+      "segmentCount": 1,
+      "segments": [
+        {
+          "startSeconds": 0,
+          "endSeconds": 8,
+          "frameCount": 12,
+          "features": {
+            "motion": 0.025030457763913647,
+            "sceneCutRatio": 0,
+            "complexity": 0.02749171748411046,
+            "edgeRatio": 0.07998551339127977,
+            "textRisk": 0.25167029128189916,
+            "darkRatio": 0.6972251157407406,
+            "noise": 0.0006560954190391457,
+            "contrast": 0.23932526039465685,
+            "entropy": 0.4192720513693516
+          }
+        }
+      ],
+      "features": {
+        "motion": 0.025030457763913647,
+        "sceneCutRatio": 0,
+        "complexity": 0.02749171748411046,
+        "edgeRatio": 0.07998551339127977,
+        "textRisk": 0.25167029128189916,
+        "darkRatio": 0.6972251157407406,
+        "noise": 0.0006560954190391457,
+        "contrast": 0.23932526039465685,
+        "entropy": 0.4192720513693516
+      },
+      "scenario": "暗部內容",
+      "baseline": {
+        "strategy": "preset-crf",
+        "parameters": {
+          "crf": 23,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "encodingMs": 660.6,
+        "originalSize": 2457932,
+        "compressedSize": 876716,
+        "sizeReductionPercent": 64.33115318080402,
+        "ssim": 0.991147,
+        "vmaf": 91.403265,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 2457932,
+        "compressedBitrate": 876716,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.991147,
+              "vmaf": 91.403265
+            }
+          ]
+        }
+      },
+      "fixedBitrate": {
+        "strategy": "fixed-abr",
+        "parameters": {
+          "videoBitrateKbps": 700,
+          "maxrateKbps": 700,
+          "bufferKbps": 1400,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "encodingMs": 654.1,
+        "originalSize": 2457932,
+        "compressedSize": 776903,
+        "sizeReductionPercent": 68.39200596273616,
+        "ssim": 0.989742,
+        "vmaf": 90.211832,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 2457932,
+        "compressedBitrate": 776903,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.989742,
+              "vmaf": 90.211832
+            }
+          ]
+        }
+      },
+      "smartpress": {
+        "strategy": "content-aware",
+        "parameters": {
+          "crf": 21,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "initialParameters": {
+          "crf": 21,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "model": "smartpress-content-policy-v4",
+        "confidence": 90,
+        "mixedContent": false,
+        "scenarioDistribution": [
+          {
+            "profile": "dark",
+            "label": "暗部內容",
+            "frameCount": 12
+          }
+        ],
+        "reasons": [
+          "已從 12 幀均勻抽樣建立內容畫像：「暗部內容」。",
+          "抽樣完整度 90%。",
+          "暗部比例較高，降低 CRF 以減低色帶風險。",
+          "音軌採用 AAC 128 kbps，配合平衡媒體目標。"
+        ],
+        "analysisMs": 212.4,
+        "encodingMs": 686.9,
+        "analysisPlusEncodingMs": 899.3,
+        "qualityLoop": {
+          "target": {
+            "ssim": 0.97,
+            "vmaf": 90,
+            "crfStep": 2
+          },
+          "adjusted": false,
+          "attempts": 1,
+          "history": [
+            {
+              "attempt": 1,
+              "crf": 21,
+              "metrics": {
+                "originalSize": 2457932,
+                "compressedSize": 1161664,
+                "sizeReductionPercent": 52.738155490062375,
+                "ssim": 0.993558,
+                "vmaf": 93.193348,
+                "originalDuration": 8,
+                "compressedDuration": 8,
+                "originalBitrate": 2457932,
+                "compressedBitrate": 1161664,
+                "qualitySampling": {
+                  "strategy": "full-video",
+                  "segmentCount": 1,
+                  "measuredDurationSeconds": 8,
+                  "coveragePercent": 100,
+                  "segments": [
+                    {
+                      "startSeconds": 0,
+                      "endSeconds": 8,
+                      "ssim": 0.993558,
+                      "vmaf": 93.193348
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "originalSize": 2457932,
+        "compressedSize": 1161664,
+        "sizeReductionPercent": 52.738155490062375,
+        "ssim": 0.993558,
+        "vmaf": 93.193348,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 2457932,
+        "compressedBitrate": 1161664,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.993558,
+              "vmaf": 93.193348
+            }
+          ]
+        }
+      },
+      "smartpressVsBaseline": {
+        "compressedBytes": 284948,
+        "sizeReductionPoints": -11.593,
+        "ssim": 0.002411,
+        "vmaf": 1.790083
+      },
+      "smartpressVsFixedBitrate": {
+        "compressedBytes": 384761,
+        "sizeReductionPoints": -15.654,
+        "ssim": 0.003816,
+        "vmaf": 2.981516
+      }
+    },
+    {
+      "name": "Waterfall in Huascaran National Park - Peru",
+      "kind": "video",
+      "synthetic": false,
+      "input": "data/benchmark/holdout/clips/commons-waterfall-huascaran-peru.mp4",
+      "source": "https://commons.wikimedia.org/wiki/File:Waterfall_in_Huascar%C3%A1n_National_Park_-_Peru.webm",
+      "license": "CC0 1.0",
+      "category": "nature/detail",
+      "corpus": "holdout",
+      "sourceClipId": "commons-waterfall-huascaran-peru",
+      "split": "holdout",
+      "provenance": {
+        "sourceClipId": "commons-waterfall-huascaran-peru",
+        "sourceProvider": "wikimedia-commons",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Waterfall_in_Huascar%C3%A1n_National_Park_-_Peru.webm",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "licenseEvidence": "The Wikimedia Commons file page declares CC0 1.0, which permits copying, modification, distribution and use for any purpose without permission. Verified 2026-11-27.",
+        "attribution": "\"Waterfall in Huascarán National Park - Peru\" by CorraleH, via Wikimedia Commons; CC0 1.0; cropped, resized and transcoded for the benchmark.",
+        "evaluationAllowed": true,
+        "redistributionOfDerivedClipsAllowed": true,
+        "split": "holdout",
+        "transformedForBenchmark": false,
+        "transformation": null
+      },
+      "inputBytes": 4623814,
+      "durationSeconds": 8,
+      "sampleCount": 12,
+      "segmentCount": 1,
+      "segments": [
+        {
+          "startSeconds": 0,
+          "endSeconds": 8,
+          "frameCount": 12,
+          "features": {
+            "motion": 0.025971949891067544,
+            "sceneCutRatio": 0,
+            "complexity": 0.034852822244484445,
+            "edgeRatio": 0.09759616517089485,
+            "textRisk": 0.28633462540713067,
+            "darkRatio": 0.7700679976851852,
+            "noise": 0.0006354491768967045,
+            "contrast": 0.2459145068878221,
+            "entropy": 0.4157143447544375
+          }
+        }
+      ],
+      "features": {
+        "motion": 0.025971949891067544,
+        "sceneCutRatio": 0,
+        "complexity": 0.034852822244484445,
+        "edgeRatio": 0.09759616517089485,
+        "textRisk": 0.28633462540713067,
+        "darkRatio": 0.7700679976851852,
+        "noise": 0.0006354491768967045,
+        "contrast": 0.2459145068878221,
+        "entropy": 0.4157143447544375
+      },
+      "scenario": "暗部內容",
+      "baseline": {
+        "strategy": "preset-crf",
+        "parameters": {
+          "crf": 23,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "encodingMs": 851.3,
+        "originalSize": 4623814,
+        "compressedSize": 1832137,
+        "sizeReductionPercent": 60.376066165291256,
+        "ssim": 0.987344,
+        "vmaf": 91.280291,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 4623814,
+        "compressedBitrate": 1832137,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.987344,
+              "vmaf": 91.280291
+            }
+          ]
+        }
+      },
+      "fixedBitrate": {
+        "strategy": "fixed-abr",
+        "parameters": {
+          "videoBitrateKbps": 700,
+          "maxrateKbps": 700,
+          "bufferKbps": 1400,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "encodingMs": 747.2,
+        "originalSize": 4623814,
+        "compressedSize": 790035,
+        "sizeReductionPercent": 82.91378070138634,
+        "ssim": 0.970375,
+        "vmaf": 79.69247,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 4623814,
+        "compressedBitrate": 790035,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.970375,
+              "vmaf": 79.69247
+            }
+          ]
+        }
+      },
+      "smartpress": {
+        "strategy": "content-aware",
+        "parameters": {
+          "crf": 21,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "initialParameters": {
+          "crf": 21,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "model": "smartpress-content-policy-v4",
+        "confidence": 90,
+        "mixedContent": false,
+        "scenarioDistribution": [
+          {
+            "profile": "dark",
+            "label": "暗部內容",
+            "frameCount": 12
+          }
+        ],
+        "reasons": [
+          "已從 12 幀均勻抽樣建立內容畫像：「暗部內容」。",
+          "抽樣完整度 90%。",
+          "暗部比例較高，降低 CRF 以減低色帶風險。",
+          "音軌採用 AAC 128 kbps，配合平衡媒體目標。"
+        ],
+        "analysisMs": 177.6,
+        "encodingMs": 886.1,
+        "analysisPlusEncodingMs": 1063.8,
+        "qualityLoop": {
+          "target": {
+            "ssim": 0.97,
+            "vmaf": 90,
+            "crfStep": 2
+          },
+          "adjusted": false,
+          "attempts": 1,
+          "history": [
+            {
+              "attempt": 1,
+              "crf": 21,
+              "metrics": {
+                "originalSize": 4623814,
+                "compressedSize": 2392491,
+                "sizeReductionPercent": 48.25719633185936,
+                "ssim": 0.990817,
+                "vmaf": 93.586146,
+                "originalDuration": 8,
+                "compressedDuration": 8,
+                "originalBitrate": 4623814,
+                "compressedBitrate": 2392491,
+                "qualitySampling": {
+                  "strategy": "full-video",
+                  "segmentCount": 1,
+                  "measuredDurationSeconds": 8,
+                  "coveragePercent": 100,
+                  "segments": [
+                    {
+                      "startSeconds": 0,
+                      "endSeconds": 8,
+                      "ssim": 0.990817,
+                      "vmaf": 93.586146
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "originalSize": 4623814,
+        "compressedSize": 2392491,
+        "sizeReductionPercent": 48.25719633185936,
+        "ssim": 0.990817,
+        "vmaf": 93.586146,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 4623814,
+        "compressedBitrate": 2392491,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.990817,
+              "vmaf": 93.586146
+            }
+          ]
+        }
+      },
+      "smartpressVsBaseline": {
+        "compressedBytes": 560354,
+        "sizeReductionPoints": -12.119,
+        "ssim": 0.003473,
+        "vmaf": 2.305855
+      },
+      "smartpressVsFixedBitrate": {
+        "compressedBytes": 1602456,
+        "sizeReductionPoints": -34.657,
+        "ssim": 0.020442,
+        "vmaf": 13.893676
+      }
+    },
+    {
+      "name": "Front view video of Kawaida Waterfall",
+      "kind": "video",
+      "synthetic": false,
+      "input": "data/benchmark/holdout/clips/commons-kawaida-waterfall.mp4",
+      "source": "https://commons.wikimedia.org/wiki/File:Front_view_video_of_Kawaida_Waterfall,_Cianda,_Kiambu_County.webm",
+      "license": "CC BY 4.0",
+      "category": "nature/detail",
+      "corpus": "holdout",
+      "sourceClipId": "commons-kawaida-waterfall",
+      "split": "holdout",
+      "provenance": {
+        "sourceClipId": "commons-kawaida-waterfall",
+        "sourceProvider": "wikimedia-commons",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Front_view_video_of_Kawaida_Waterfall,_Cianda,_Kiambu_County.webm",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "licenseEvidence": "The Wikimedia Commons file page declares CC BY 4.0, which permits sharing and adaptation for any purpose, including commercially. Verified 2026-11-27.",
+        "attribution": "\"Front view video of Kawaida Waterfall, Cianda, Kiambu County\" by Lebu Ayiga, via Wikimedia Commons, licensed under CC BY 4.0; cropped, resized and transcoded for the benchmark.",
+        "evaluationAllowed": true,
+        "redistributionOfDerivedClipsAllowed": true,
+        "split": "holdout",
+        "transformedForBenchmark": false,
+        "transformation": null
+      },
+      "inputBytes": 3386493,
+      "durationSeconds": 8,
+      "sampleCount": 12,
+      "segmentCount": 1,
+      "segments": [
+        {
+          "startSeconds": 0,
+          "endSeconds": 8,
+          "frameCount": 12,
+          "features": {
+            "motion": 0.024916227223212517,
+            "sceneCutRatio": 0,
+            "complexity": 0.03240838888496298,
+            "edgeRatio": 0.10087626316161401,
+            "textRisk": 0.2833973597279142,
+            "darkRatio": 0.6802112268518519,
+            "noise": 0.0005836965702648017,
+            "contrast": 0.22626685786001996,
+            "entropy": 0.4027712945287156
+          }
+        }
+      ],
+      "features": {
+        "motion": 0.024916227223212517,
+        "sceneCutRatio": 0,
+        "complexity": 0.03240838888496298,
+        "edgeRatio": 0.10087626316161401,
+        "textRisk": 0.2833973597279142,
+        "darkRatio": 0.6802112268518519,
+        "noise": 0.0005836965702648017,
+        "contrast": 0.22626685786001996,
+        "entropy": 0.4027712945287156
+      },
+      "scenario": "暗部內容",
+      "baseline": {
+        "strategy": "preset-crf",
+        "parameters": {
+          "crf": 23,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "encodingMs": 712.3,
+        "originalSize": 3386493,
+        "compressedSize": 1357234,
+        "sizeReductionPercent": 59.92213773954354,
+        "ssim": 0.990238,
+        "vmaf": 91.409063,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 3386493,
+        "compressedBitrate": 1357234,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.990238,
+              "vmaf": 91.409063
+            }
+          ]
+        }
+      },
+      "fixedBitrate": {
+        "strategy": "fixed-abr",
+        "parameters": {
+          "videoBitrateKbps": 700,
+          "maxrateKbps": 700,
+          "bufferKbps": 1400,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "encodingMs": 681,
+        "originalSize": 3386493,
+        "compressedSize": 804729,
+        "sizeReductionPercent": 76.2370983787653,
+        "ssim": 0.982025,
+        "vmaf": 84.728373,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 3386493,
+        "compressedBitrate": 804729,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.982025,
+              "vmaf": 84.728373
+            }
+          ]
+        }
+      },
+      "smartpress": {
+        "strategy": "content-aware",
+        "parameters": {
+          "crf": 21,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "initialParameters": {
+          "crf": 21,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "model": "smartpress-content-policy-v4",
+        "confidence": 90,
+        "mixedContent": false,
+        "scenarioDistribution": [
+          {
+            "profile": "dark",
+            "label": "暗部內容",
+            "frameCount": 12
+          }
+        ],
+        "reasons": [
+          "已從 12 幀均勻抽樣建立內容畫像：「暗部內容」。",
+          "抽樣完整度 90%。",
+          "暗部比例較高，降低 CRF 以減低色帶風險。",
+          "音軌採用 AAC 128 kbps，配合平衡媒體目標。"
+        ],
+        "analysisMs": 159.2,
+        "encodingMs": 729.2,
+        "analysisPlusEncodingMs": 888.3,
+        "qualityLoop": {
+          "target": {
+            "ssim": 0.97,
+            "vmaf": 90,
+            "crfStep": 2
+          },
+          "adjusted": false,
+          "attempts": 1,
+          "history": [
+            {
+              "attempt": 1,
+              "crf": 21,
+              "metrics": {
+                "originalSize": 3386493,
+                "compressedSize": 1748137,
+                "sizeReductionPercent": 48.37913440246297,
+                "ssim": 0.992823,
+                "vmaf": 93.378049,
+                "originalDuration": 8,
+                "compressedDuration": 8,
+                "originalBitrate": 3386493,
+                "compressedBitrate": 1748137,
+                "qualitySampling": {
+                  "strategy": "full-video",
+                  "segmentCount": 1,
+                  "measuredDurationSeconds": 8,
+                  "coveragePercent": 100,
+                  "segments": [
+                    {
+                      "startSeconds": 0,
+                      "endSeconds": 8,
+                      "ssim": 0.992823,
+                      "vmaf": 93.378049
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "originalSize": 3386493,
+        "compressedSize": 1748137,
+        "sizeReductionPercent": 48.37913440246297,
+        "ssim": 0.992823,
+        "vmaf": 93.378049,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 3386493,
+        "compressedBitrate": 1748137,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.992823,
+              "vmaf": 93.378049
+            }
+          ]
+        }
+      },
+      "smartpressVsBaseline": {
+        "compressedBytes": 390903,
+        "sizeReductionPoints": -11.543,
+        "ssim": 0.002585,
+        "vmaf": 1.968986
+      },
+      "smartpressVsFixedBitrate": {
+        "compressedBytes": 943408,
+        "sizeReductionPoints": -27.858,
+        "ssim": 0.010798,
+        "vmaf": 8.649676
+      }
+    },
+    {
+      "name": "Erawan National Park Waterfall Video by Don Ramey Logan",
+      "kind": "video",
+      "synthetic": false,
+      "input": "data/benchmark/holdout/clips/commons-erawan-waterfall-logan.mp4",
+      "source": "https://commons.wikimedia.org/wiki/File:Erawan_National_Park_Waterfall_Video_by_Don_Ramey_Logan.webm",
+      "license": "CC BY 4.0",
+      "category": "nature/detail",
+      "corpus": "holdout",
+      "sourceClipId": "commons-erawan-waterfall-logan",
+      "split": "holdout",
+      "provenance": {
+        "sourceClipId": "commons-erawan-waterfall-logan",
+        "sourceProvider": "wikimedia-commons",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Erawan_National_Park_Waterfall_Video_by_Don_Ramey_Logan.webm",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "licenseEvidence": "The Wikimedia Commons file page declares CC BY 4.0, which permits sharing and adaptation for any purpose, including commercially. Verified 2026-11-27.",
+        "attribution": "\"Erawan National Park Waterfall Video by Don Ramey Logan\"; video by Don Ramey Logan, via Wikimedia Commons, licensed under CC BY 4.0; cropped, resized and transcoded for the benchmark.",
+        "evaluationAllowed": true,
+        "redistributionOfDerivedClipsAllowed": true,
+        "split": "holdout",
+        "transformedForBenchmark": false,
+        "transformation": null
+      },
+      "inputBytes": 14772973,
+      "durationSeconds": 8,
+      "sampleCount": 12,
+      "segmentCount": 1,
+      "segments": [
+        {
+          "startSeconds": 0,
+          "endSeconds": 8,
+          "frameCount": 12,
+          "features": {
+            "motion": 0.035958642800554566,
+            "sceneCutRatio": 0,
+            "complexity": 0.13975729445666094,
+            "edgeRatio": 0.5200986973829883,
+            "textRisk": 1,
+            "darkRatio": 0.02559461805555556,
+            "noise": 0.029697017885448315,
+            "contrast": 0.18985718746575267,
+            "entropy": 0.9505727472954034
+          }
+        }
+      ],
+      "features": {
+        "motion": 0.035958642800554566,
+        "sceneCutRatio": 0,
+        "complexity": 0.13975729445666094,
+        "edgeRatio": 0.5200986973829883,
+        "textRisk": 1,
+        "darkRatio": 0.02559461805555556,
+        "noise": 0.029697017885448315,
+        "contrast": 0.18985718746575267,
+        "entropy": 0.9505727472954034
+      },
+      "scenario": "高細節／銳利邊緣",
+      "baseline": {
+        "strategy": "preset-crf",
+        "parameters": {
+          "crf": 23,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "encodingMs": 1592.2,
+        "originalSize": 14772973,
+        "compressedSize": 7295386,
+        "sizeReductionPercent": 50.61667005009757,
+        "ssim": 0.97968,
+        "vmaf": 93.561447,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 14772973,
+        "compressedBitrate": 7295386,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.97968,
+              "vmaf": 93.561447
+            }
+          ]
+        }
+      },
+      "fixedBitrate": {
+        "strategy": "fixed-abr",
+        "parameters": {
+          "videoBitrateKbps": 700,
+          "maxrateKbps": 700,
+          "bufferKbps": 1400,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "encodingMs": 1009.2,
+        "originalSize": 14772973,
+        "compressedSize": 832999,
+        "sizeReductionPercent": 94.36133133120869,
+        "ssim": 0.903599,
+        "vmaf": 72.339648,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 14772973,
+        "compressedBitrate": 832999,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.903599,
+              "vmaf": 72.339648
+            }
+          ]
+        }
+      },
+      "smartpress": {
+        "strategy": "content-aware",
+        "parameters": {
+          "crf": 19,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "initialParameters": {
+          "crf": 19,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "model": "smartpress-content-policy-v4",
+        "confidence": 90,
+        "mixedContent": false,
+        "scenarioDistribution": [
+          {
+            "profile": "high_detail",
+            "label": "高細節／銳利邊緣",
+            "frameCount": 12
+          }
+        ],
+        "reasons": [
+          "已從 12 幀均勻抽樣建立內容畫像：「高細節／銳利邊緣」。",
+          "抽樣完整度 90%。",
+          "文字或銳利邊緣較多，降低 CRF 減少邊緣涂抹。",
+          "紋理複雜度較高，降低 CRF 保留細碎細節。",
+          "音軌採用 AAC 128 kbps，配合平衡媒體目標。"
+        ],
+        "analysisMs": 406.9,
+        "encodingMs": 1918.1,
+        "analysisPlusEncodingMs": 2325,
+        "qualityLoop": {
+          "target": {
+            "ssim": 0.97,
+            "vmaf": 90,
+            "crfStep": 2
+          },
+          "adjusted": false,
+          "attempts": 1,
+          "history": [
+            {
+              "attempt": 1,
+              "crf": 19,
+              "metrics": {
+                "originalSize": 14772973,
+                "compressedSize": 13116925,
+                "sizeReductionPercent": 11.209984611763657,
+                "ssim": 0.989352,
+                "vmaf": 96.341762,
+                "originalDuration": 8,
+                "compressedDuration": 8,
+                "originalBitrate": 14772973,
+                "compressedBitrate": 13116925,
+                "qualitySampling": {
+                  "strategy": "full-video",
+                  "segmentCount": 1,
+                  "measuredDurationSeconds": 8,
+                  "coveragePercent": 100,
+                  "segments": [
+                    {
+                      "startSeconds": 0,
+                      "endSeconds": 8,
+                      "ssim": 0.989352,
+                      "vmaf": 96.341762
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "originalSize": 14772973,
+        "compressedSize": 13116925,
+        "sizeReductionPercent": 11.209984611763657,
+        "ssim": 0.989352,
+        "vmaf": 96.341762,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 14772973,
+        "compressedBitrate": 13116925,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.989352,
+              "vmaf": 96.341762
+            }
+          ]
+        }
+      },
+      "smartpressVsBaseline": {
+        "compressedBytes": 5821539,
+        "sizeReductionPoints": -39.407,
+        "ssim": 0.009672,
+        "vmaf": 2.780315
+      },
+      "smartpressVsFixedBitrate": {
+        "compressedBytes": 12283926,
+        "sizeReductionPoints": -83.151,
+        "ssim": 0.085753,
+        "vmaf": 24.002114
+      }
+    },
+    {
+      "name": "Fast-flowing Grande Ronde rapids in Washington",
+      "kind": "video",
+      "synthetic": false,
+      "input": "data/benchmark/holdout/clips/commons-grande-ronde-rapids.mp4",
+      "source": "https://commons.wikimedia.org/wiki/File:Fast-flowing_Grande_Ronde_rapids_in_Washington_(43046222442).webm",
+      "license": "CC BY 2.0",
+      "category": "nature/detail",
+      "corpus": "holdout",
+      "sourceClipId": "commons-grande-ronde-rapids",
+      "split": "holdout",
+      "provenance": {
+        "sourceClipId": "commons-grande-ronde-rapids",
+        "sourceProvider": "wikimedia-commons",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Fast-flowing_Grande_Ronde_rapids_in_Washington_(43046222442).webm",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "licenseEvidence": "The Wikimedia Commons file page and linked BLM Flickr original declare CC BY 2.0, which permits sharing and adaptation for any purpose, including commercially. Verified 2026-11-27.",
+        "attribution": "\"Fast-flowing Grande Ronde rapids in Washington (43046222442)\" by Bureau of Land Management Oregon and Washington; video Kevin Hoskins, via Wikimedia Commons, licensed under CC BY 2.0; cropped, resized and transcoded for the benchmark.",
+        "evaluationAllowed": true,
+        "redistributionOfDerivedClipsAllowed": true,
+        "split": "holdout",
+        "transformedForBenchmark": false,
+        "transformation": null
+      },
+      "inputBytes": 10696146,
+      "durationSeconds": 8,
+      "sampleCount": 12,
+      "segmentCount": 1,
+      "segments": [
+        {
+          "startSeconds": 0,
+          "endSeconds": 8,
+          "frameCount": 12,
+          "features": {
+            "motion": 0.17101073232323236,
+            "sceneCutRatio": 0,
+            "complexity": 0.14166972656728108,
+            "edgeRatio": 0.4920176430405389,
+            "textRisk": 0.9879803205762928,
+            "darkRatio": 0.04338107638888889,
+            "noise": 0.00902072468782039,
+            "contrast": 0.22744125134071713,
+            "entropy": 0.968919779327142
+          }
+        }
+      ],
+      "features": {
+        "motion": 0.17101073232323236,
+        "sceneCutRatio": 0,
+        "complexity": 0.14166972656728108,
+        "edgeRatio": 0.4920176430405389,
+        "textRisk": 0.9879803205762928,
+        "darkRatio": 0.04338107638888889,
+        "noise": 0.00902072468782039,
+        "contrast": 0.22744125134071713,
+        "entropy": 0.968919779327142
+      },
+      "scenario": "高細節＋高動態",
+      "baseline": {
+        "strategy": "preset-crf",
+        "parameters": {
+          "crf": 23,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "encodingMs": 1791.9,
+        "originalSize": 10696146,
+        "compressedSize": 4563758,
+        "sizeReductionPercent": 57.332687867200015,
+        "ssim": 0.976826,
+        "vmaf": 99.954984,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 10696146,
+        "compressedBitrate": 4563758,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.976826,
+              "vmaf": 99.954984
+            }
+          ]
+        }
+      },
+      "fixedBitrate": {
+        "strategy": "fixed-abr",
+        "parameters": {
+          "videoBitrateKbps": 700,
+          "maxrateKbps": 700,
+          "bufferKbps": 1400,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "encodingMs": 1230.1,
+        "originalSize": 10696146,
+        "compressedSize": 833211,
+        "sizeReductionPercent": 92.21017551555487,
+        "ssim": 0.885156,
+        "vmaf": 73.980079,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 10696146,
+        "compressedBitrate": 833211,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.885156,
+              "vmaf": 73.980079
+            }
+          ]
+        }
+      },
+      "smartpress": {
+        "strategy": "content-aware",
+        "parameters": {
+          "crf": 19,
+          "preset": "fast",
+          "audioBitrate": 128
+        },
+        "initialParameters": {
+          "crf": 19,
+          "preset": "fast",
+          "audioBitrate": 128
+        },
+        "model": "smartpress-content-policy-v4",
+        "confidence": 90,
+        "mixedContent": false,
+        "scenarioDistribution": [
+          {
+            "profile": "detail_motion",
+            "label": "高細節＋高動態",
+            "frameCount": 12
+          }
+        ],
+        "reasons": [
+          "已從 12 幀均勻抽樣建立內容畫像：「高細節＋高動態」。",
+          "抽樣完整度 90%。",
+          "文字或銳利邊緣較多，降低 CRF 減少邊緣涂抹。",
+          "紋理複雜度較高，降低 CRF 保留細碎細節。",
+          "音軌採用 AAC 128 kbps，配合平衡媒體目標。"
+        ],
+        "analysisMs": 335.2,
+        "encodingMs": 1627.6,
+        "analysisPlusEncodingMs": 1962.9,
+        "qualityLoop": {
+          "target": {
+            "ssim": 0.97,
+            "vmaf": 90,
+            "crfStep": 2
+          },
+          "adjusted": false,
+          "attempts": 1,
+          "history": [
+            {
+              "attempt": 1,
+              "crf": 19,
+              "metrics": {
+                "originalSize": 10696146,
+                "compressedSize": 7427628,
+                "sizeReductionPercent": 30.557903753370606,
+                "ssim": 0.988628,
+                "vmaf": 99.980306,
+                "originalDuration": 8,
+                "compressedDuration": 8,
+                "originalBitrate": 10696146,
+                "compressedBitrate": 7427628,
+                "qualitySampling": {
+                  "strategy": "full-video",
+                  "segmentCount": 1,
+                  "measuredDurationSeconds": 8,
+                  "coveragePercent": 100,
+                  "segments": [
+                    {
+                      "startSeconds": 0,
+                      "endSeconds": 8,
+                      "ssim": 0.988628,
+                      "vmaf": 99.980306
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "originalSize": 10696146,
+        "compressedSize": 7427628,
+        "sizeReductionPercent": 30.557903753370606,
+        "ssim": 0.988628,
+        "vmaf": 99.980306,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 10696146,
+        "compressedBitrate": 7427628,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.988628,
+              "vmaf": 99.980306
+            }
+          ]
+        }
+      },
+      "smartpressVsBaseline": {
+        "compressedBytes": 2863870,
+        "sizeReductionPoints": -26.775,
+        "ssim": 0.011802,
+        "vmaf": 0.025322
+      },
+      "smartpressVsFixedBitrate": {
+        "compressedBytes": 6594417,
+        "sizeReductionPoints": -61.652,
+        "ssim": 0.103472,
+        "vmaf": 26.000227
+      }
+    },
+    {
+      "name": "Jijiga traffic",
+      "kind": "video",
+      "synthetic": false,
+      "input": "data/benchmark/holdout/clips/commons-jijiga-traffic.mp4",
+      "source": "https://commons.wikimedia.org/wiki/File:Jijiga.ogv",
+      "license": "CC0 1.0",
+      "category": "city/traffic",
+      "corpus": "holdout",
+      "sourceClipId": "commons-jijiga-traffic",
+      "split": "holdout",
+      "provenance": {
+        "sourceClipId": "commons-jijiga-traffic",
+        "sourceProvider": "wikimedia-commons",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Jijiga.ogv",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "licenseEvidence": "The Wikimedia Commons file page declares CC0 1.0, which permits copying, modification, distribution and use for any purpose without permission. Verified 2026-11-27.",
+        "attribution": "\"Jijiga\" by Brian Dell, via Wikimedia Commons; CC0 1.0; cropped, resized and transcoded for the benchmark.",
+        "evaluationAllowed": true,
+        "redistributionOfDerivedClipsAllowed": true,
+        "split": "holdout",
+        "transformedForBenchmark": false,
+        "transformation": null
+      },
+      "inputBytes": 6199167,
+      "durationSeconds": 8,
+      "sampleCount": 12,
+      "segmentCount": 1,
+      "segments": [
+        {
+          "startSeconds": 0,
+          "endSeconds": 8,
+          "frameCount": 12,
+          "features": {
+            "motion": 0.15210117721330957,
+            "sceneCutRatio": 0,
+            "complexity": 0.07628328190390943,
+            "edgeRatio": 0.22865286316632508,
+            "textRisk": 0.5496282269716585,
+            "darkRatio": 0.13390480324074075,
+            "noise": 0.003245451899279772,
+            "contrast": 0.30678460727171847,
+            "entropy": 0.9489198410503596
+          }
+        }
+      ],
+      "features": {
+        "motion": 0.15210117721330957,
+        "sceneCutRatio": 0,
+        "complexity": 0.07628328190390943,
+        "edgeRatio": 0.22865286316632508,
+        "textRisk": 0.5496282269716585,
+        "darkRatio": 0.13390480324074075,
+        "noise": 0.003245451899279772,
+        "contrast": 0.30678460727171847,
+        "entropy": 0.9489198410503596
+      },
+      "scenario": "高動態內容",
+      "baseline": {
+        "strategy": "preset-crf",
+        "parameters": {
+          "crf": 23,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "encodingMs": 1434.3,
+        "originalSize": 6199167,
+        "compressedSize": 2257705,
+        "sizeReductionPercent": 63.58051009111385,
+        "ssim": 0.981004,
+        "vmaf": 98.726674,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 6199167,
+        "compressedBitrate": 2257705,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.981004,
+              "vmaf": 98.726674
+            }
+          ]
+        }
+      },
+      "fixedBitrate": {
+        "strategy": "fixed-abr",
+        "parameters": {
+          "videoBitrateKbps": 700,
+          "maxrateKbps": 700,
+          "bufferKbps": 1400,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "encodingMs": 1129.7,
+        "originalSize": 6199167,
+        "compressedSize": 811822,
+        "sizeReductionPercent": 86.90433730854484,
+        "ssim": 0.948173,
+        "vmaf": 83.246866,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 6199167,
+        "compressedBitrate": 811822,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.948173,
+              "vmaf": 83.246866
+            }
+          ]
+        }
+      },
+      "smartpress": {
+        "strategy": "content-aware",
+        "parameters": {
+          "crf": 21,
+          "preset": "fast",
+          "audioBitrate": 128
+        },
+        "initialParameters": {
+          "crf": 21,
+          "preset": "fast",
+          "audioBitrate": 128
+        },
+        "model": "smartpress-content-policy-v4",
+        "confidence": 90,
+        "mixedContent": false,
+        "scenarioDistribution": [
+          {
+            "profile": "high_motion",
+            "label": "高動態內容",
+            "frameCount": 12
+          }
+        ],
+        "reasons": [
+          "已從 12 幀均勻抽樣建立內容畫像：「高動態內容」。",
+          "抽樣完整度 90%。",
+          "邊緣細節比例偏高，輕微降低 CRF 保護細節。",
+          "音軌採用 AAC 128 kbps，配合平衡媒體目標。"
+        ],
+        "analysisMs": 241.6,
+        "encodingMs": 1339.2,
+        "analysisPlusEncodingMs": 1580.8,
+        "qualityLoop": {
+          "target": {
+            "ssim": 0.97,
+            "vmaf": 90,
+            "crfStep": 2
+          },
+          "adjusted": false,
+          "attempts": 1,
+          "history": [
+            {
+              "attempt": 1,
+              "crf": 21,
+              "metrics": {
+                "originalSize": 6199167,
+                "compressedSize": 2994291,
+                "sizeReductionPercent": 51.69849432996401,
+                "ssim": 0.984758,
+                "vmaf": 99.192653,
+                "originalDuration": 8,
+                "compressedDuration": 8,
+                "originalBitrate": 6199167,
+                "compressedBitrate": 2994291,
+                "qualitySampling": {
+                  "strategy": "full-video",
+                  "segmentCount": 1,
+                  "measuredDurationSeconds": 8,
+                  "coveragePercent": 100,
+                  "segments": [
+                    {
+                      "startSeconds": 0,
+                      "endSeconds": 8,
+                      "ssim": 0.984758,
+                      "vmaf": 99.192653
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "originalSize": 6199167,
+        "compressedSize": 2994291,
+        "sizeReductionPercent": 51.69849432996401,
+        "ssim": 0.984758,
+        "vmaf": 99.192653,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 6199167,
+        "compressedBitrate": 2994291,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.984758,
+              "vmaf": 99.192653
+            }
+          ]
+        }
+      },
+      "smartpressVsBaseline": {
+        "compressedBytes": 736586,
+        "sizeReductionPoints": -11.882,
+        "ssim": 0.003754,
+        "vmaf": 0.465979
+      },
+      "smartpressVsFixedBitrate": {
+        "compressedBytes": 2182469,
+        "sizeReductionPoints": -35.206,
+        "ssim": 0.036585,
+        "vmaf": 15.945787
+      }
+    },
+    {
+      "name": "Roundabout 14 61",
+      "kind": "video",
+      "synthetic": false,
+      "input": "data/benchmark/holdout/clips/commons-roundabout-14-61.mp4",
+      "source": "https://commons.wikimedia.org/wiki/File:Roundabout_14_61.webm",
+      "license": "CC0 1.0",
+      "category": "city/traffic",
+      "corpus": "holdout",
+      "sourceClipId": "commons-roundabout-14-61",
+      "split": "holdout",
+      "provenance": {
+        "sourceClipId": "commons-roundabout-14-61",
+        "sourceProvider": "wikimedia-commons",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Roundabout_14_61.webm",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "licenseEvidence": "The Wikimedia Commons file page declares CC0 1.0, which permits copying, modification, distribution and use for any purpose without permission. Verified 2026-11-27.",
+        "attribution": "\"Roundabout 14 61\" by Wikideas1, via Wikimedia Commons; CC0 1.0; cropped, resized and transcoded for the benchmark.",
+        "evaluationAllowed": true,
+        "redistributionOfDerivedClipsAllowed": true,
+        "split": "holdout",
+        "transformedForBenchmark": false,
+        "transformation": null
+      },
+      "inputBytes": 4115894,
+      "durationSeconds": 8,
+      "sampleCount": 12,
+      "segmentCount": 1,
+      "segments": [
+        {
+          "startSeconds": 0,
+          "endSeconds": 8,
+          "frameCount": 12,
+          "features": {
+            "motion": 0.010187995147553973,
+            "sceneCutRatio": 0,
+            "complexity": 0.09426698752899976,
+            "edgeRatio": 0.24275964007255083,
+            "textRisk": 0.548708886707828,
+            "darkRatio": 0.10972511574074073,
+            "noise": 0.012691043636439291,
+            "contrast": 0.2483145212827478,
+            "entropy": 0.9571549824355093
+          }
+        }
+      ],
+      "features": {
+        "motion": 0.010187995147553973,
+        "sceneCutRatio": 0,
+        "complexity": 0.09426698752899976,
+        "edgeRatio": 0.24275964007255083,
+        "textRisk": 0.548708886707828,
+        "darkRatio": 0.10972511574074073,
+        "noise": 0.012691043636439291,
+        "contrast": 0.2483145212827478,
+        "entropy": 0.9571549824355093
+      },
+      "scenario": "高細節／銳利邊緣",
+      "baseline": {
+        "strategy": "preset-crf",
+        "parameters": {
+          "crf": 23,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "encodingMs": 825.9,
+        "originalSize": 4115894,
+        "compressedSize": 1390651,
+        "sizeReductionPercent": 66.21266242522282,
+        "ssim": 0.978628,
+        "vmaf": 94.415053,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 4115894,
+        "compressedBitrate": 1390651,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.978628,
+              "vmaf": 94.415053
+            }
+          ]
+        }
+      },
+      "fixedBitrate": {
+        "strategy": "fixed-abr",
+        "parameters": {
+          "videoBitrateKbps": 700,
+          "maxrateKbps": 700,
+          "bufferKbps": 1400,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "encodingMs": 761.6,
+        "originalSize": 4115894,
+        "compressedSize": 687705,
+        "sizeReductionPercent": 83.29147932381154,
+        "ssim": 0.95872,
+        "vmaf": 91.309131,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 4115894,
+        "compressedBitrate": 687705,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.95872,
+              "vmaf": 91.309131
+            }
+          ]
+        }
+      },
+      "smartpress": {
+        "strategy": "content-aware",
+        "parameters": {
+          "crf": 20,
+          "preset": "medium",
+          "audioBitrate": null
+        },
+        "initialParameters": {
+          "crf": 20,
+          "preset": "medium",
+          "audioBitrate": null
+        },
+        "model": "smartpress-content-policy-v4",
+        "confidence": 90,
+        "mixedContent": false,
+        "scenarioDistribution": [
+          {
+            "profile": "high_detail",
+            "label": "高細節／銳利邊緣",
+            "frameCount": 12
+          }
+        ],
+        "reasons": [
+          "已從 12 幀均勻抽樣建立內容畫像：「高細節／銳利邊緣」。",
+          "抽樣完整度 90%。",
+          "邊緣細節比例偏高，輕微降低 CRF 保護細節。",
+          "紋理複雜度較高，降低 CRF 保留細碎細節。"
+        ],
+        "analysisMs": 237.8,
+        "encodingMs": 924.3,
+        "analysisPlusEncodingMs": 1162.1,
+        "qualityLoop": {
+          "target": {
+            "ssim": 0.97,
+            "vmaf": 90,
+            "crfStep": 2
+          },
+          "adjusted": false,
+          "attempts": 1,
+          "history": [
+            {
+              "attempt": 1,
+              "crf": 20,
+              "metrics": {
+                "originalSize": 4115894,
+                "compressedSize": 2403090,
+                "sizeReductionPercent": 41.61438559885167,
+                "ssim": 0.987764,
+                "vmaf": 95.724429,
+                "originalDuration": 8,
+                "compressedDuration": 8,
+                "originalBitrate": 4115894,
+                "compressedBitrate": 2403090,
+                "qualitySampling": {
+                  "strategy": "full-video",
+                  "segmentCount": 1,
+                  "measuredDurationSeconds": 8,
+                  "coveragePercent": 100,
+                  "segments": [
+                    {
+                      "startSeconds": 0,
+                      "endSeconds": 8,
+                      "ssim": 0.987764,
+                      "vmaf": 95.724429
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "originalSize": 4115894,
+        "compressedSize": 2403090,
+        "sizeReductionPercent": 41.61438559885167,
+        "ssim": 0.987764,
+        "vmaf": 95.724429,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 4115894,
+        "compressedBitrate": 2403090,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.987764,
+              "vmaf": 95.724429
+            }
+          ]
+        }
+      },
+      "smartpressVsBaseline": {
+        "compressedBytes": 1012439,
+        "sizeReductionPoints": -24.598,
+        "ssim": 0.009136,
+        "vmaf": 1.309376
+      },
+      "smartpressVsFixedBitrate": {
+        "compressedBytes": 1715385,
+        "sizeReductionPoints": -41.677,
+        "ssim": 0.029044,
+        "vmaf": 4.415298
+      }
+    },
+    {
+      "name": "Traffic chaos",
+      "kind": "video",
+      "synthetic": false,
+      "input": "data/benchmark/holdout/clips/commons-traffic-chaos.mp4",
+      "source": "https://commons.wikimedia.org/wiki/File:Traffic_chaos.webm",
+      "license": "CC BY 2.0",
+      "category": "city/traffic",
+      "corpus": "holdout",
+      "sourceClipId": "commons-traffic-chaos",
+      "split": "holdout",
+      "provenance": {
+        "sourceClipId": "commons-traffic-chaos",
+        "sourceProvider": "wikimedia-commons",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Traffic_chaos.webm",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "licenseEvidence": "The Wikimedia Commons file page declares CC BY 2.0, which permits sharing and adaptation for any purpose, including commercially. Verified 2026-11-27.",
+        "attribution": "\"Traffic chaos\" by gails_pictures (https://www.flickr.com/photos/gails_pictures/), via Wikimedia Commons, licensed under CC BY 2.0; cropped, resized and transcoded for the benchmark.",
+        "evaluationAllowed": true,
+        "redistributionOfDerivedClipsAllowed": true,
+        "split": "holdout",
+        "transformedForBenchmark": true,
+        "transformation": {
+          "startSeconds": 3,
+          "durationSeconds": 8,
+          "width": 960,
+          "height": 540,
+          "frameRate": 30,
+          "videoCodec": "libx264",
+          "crf": 16,
+          "preset": "medium",
+          "pixelFormat": "yuv420p",
+          "audioCodec": "aac",
+          "audioBitrateKbps": 128,
+          "fit": "contain-with-black-padding"
+        }
+      },
+      "inputBytes": 7023349,
+      "durationSeconds": 8,
+      "sampleCount": 12,
+      "segmentCount": 1,
+      "segments": [
+        {
+          "startSeconds": 0,
+          "endSeconds": 8,
+          "frameCount": 12,
+          "features": {
+            "motion": 0.09079525029708851,
+            "sceneCutRatio": 0,
+            "complexity": 0.09300048311789323,
+            "edgeRatio": 0.2363702211857819,
+            "textRisk": 0.5165169675172694,
+            "darkRatio": 0.015639467592592594,
+            "noise": 0.009719477069736826,
+            "contrast": 0.20233459862858202,
+            "entropy": 0.9088148777387354
+          }
+        }
+      ],
+      "features": {
+        "motion": 0.09079525029708851,
+        "sceneCutRatio": 0,
+        "complexity": 0.09300048311789323,
+        "edgeRatio": 0.2363702211857819,
+        "textRisk": 0.5165169675172694,
+        "darkRatio": 0.015639467592592594,
+        "noise": 0.009719477069736826,
+        "contrast": 0.20233459862858202,
+        "entropy": 0.9088148777387354
+      },
+      "scenario": "高細節＋高動態",
+      "baseline": {
+        "strategy": "preset-crf",
+        "parameters": {
+          "crf": 23,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "encodingMs": 1445.3,
+        "originalSize": 7023349,
+        "compressedSize": 2906850,
+        "sizeReductionPercent": 58.611625308666845,
+        "ssim": 0.975093,
+        "vmaf": 93.075509,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 7023349,
+        "compressedBitrate": 2906850,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.975093,
+              "vmaf": 93.075509
+            }
+          ]
+        }
+      },
+      "fixedBitrate": {
+        "strategy": "fixed-abr",
+        "parameters": {
+          "videoBitrateKbps": 700,
+          "maxrateKbps": 700,
+          "bufferKbps": 1400,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "encodingMs": 1134.4,
+        "originalSize": 7023349,
+        "compressedSize": 801193,
+        "sizeReductionPercent": 88.59243645730834,
+        "ssim": 0.902951,
+        "vmaf": 70.436881,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 7023349,
+        "compressedBitrate": 801193,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.902951,
+              "vmaf": 70.436881
+            }
+          ]
+        }
+      },
+      "smartpress": {
+        "strategy": "content-aware",
+        "parameters": {
+          "crf": 20,
+          "preset": "fast",
+          "audioBitrate": 128
+        },
+        "initialParameters": {
+          "crf": 20,
+          "preset": "fast",
+          "audioBitrate": 128
+        },
+        "model": "smartpress-content-policy-v4",
+        "confidence": 90,
+        "mixedContent": false,
+        "scenarioDistribution": [
+          {
+            "profile": "detail_motion",
+            "label": "高細節＋高動態",
+            "frameCount": 12
+          }
+        ],
+        "reasons": [
+          "已從 12 幀均勻抽樣建立內容畫像：「高細節＋高動態」。",
+          "抽樣完整度 90%。",
+          "邊緣細節比例偏高，輕微降低 CRF 保護細節。",
+          "紋理複雜度較高，降低 CRF 保留細碎細節。",
+          "音軌採用 AAC 128 kbps，配合平衡媒體目標。"
+        ],
+        "analysisMs": 272.2,
+        "encodingMs": 1345.2,
+        "analysisPlusEncodingMs": 1617.5,
+        "qualityLoop": {
+          "target": {
+            "ssim": 0.97,
+            "vmaf": 90,
+            "crfStep": 2
+          },
+          "adjusted": false,
+          "attempts": 1,
+          "history": [
+            {
+              "attempt": 1,
+              "crf": 20,
+              "metrics": {
+                "originalSize": 7023349,
+                "compressedSize": 4224417,
+                "sizeReductionPercent": 39.85181428404027,
+                "ssim": 0.984475,
+                "vmaf": 95.911032,
+                "originalDuration": 8,
+                "compressedDuration": 8,
+                "originalBitrate": 7023349,
+                "compressedBitrate": 4224417,
+                "qualitySampling": {
+                  "strategy": "full-video",
+                  "segmentCount": 1,
+                  "measuredDurationSeconds": 8,
+                  "coveragePercent": 100,
+                  "segments": [
+                    {
+                      "startSeconds": 0,
+                      "endSeconds": 8,
+                      "ssim": 0.984475,
+                      "vmaf": 95.911032
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "originalSize": 7023349,
+        "compressedSize": 4224417,
+        "sizeReductionPercent": 39.85181428404027,
+        "ssim": 0.984475,
+        "vmaf": 95.911032,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 7023349,
+        "compressedBitrate": 4224417,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.984475,
+              "vmaf": 95.911032
+            }
+          ]
+        }
+      },
+      "smartpressVsBaseline": {
+        "compressedBytes": 1317567,
+        "sizeReductionPoints": -18.76,
+        "ssim": 0.009382,
+        "vmaf": 2.835523
+      },
+      "smartpressVsFixedBitrate": {
+        "compressedBytes": 3423224,
+        "sizeReductionPoints": -48.741,
+        "ssim": 0.081524,
+        "vmaf": 25.474151
+      }
+    },
+    {
+      "name": "Miami International Airport June 2024 VID (0)",
+      "kind": "video",
+      "synthetic": false,
+      "input": "data/benchmark/holdout/clips/commons-miami-airport-2024.mp4",
+      "source": "https://commons.wikimedia.org/wiki/File:Miami_International_Airport_(MIA)_June_2024_VID_(0).webm",
+      "license": "CC BY 4.0",
+      "category": "city/traffic",
+      "corpus": "holdout",
+      "sourceClipId": "commons-miami-airport-2024",
+      "split": "holdout",
+      "provenance": {
+        "sourceClipId": "commons-miami-airport-2024",
+        "sourceProvider": "wikimedia-commons",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Miami_International_Airport_(MIA)_June_2024_VID_(0).webm",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "licenseEvidence": "The Wikimedia Commons file page declares CC BY 4.0, which permits sharing and adaptation for any purpose, including commercially. Verified 2026-11-27.",
+        "attribution": "\"Miami International Airport (MIA) June 2024 VID (0)\" by FunctioningMemberOfSociety, via Wikimedia Commons, licensed under CC BY 4.0; cropped, resized and transcoded for the benchmark.",
+        "evaluationAllowed": true,
+        "redistributionOfDerivedClipsAllowed": true,
+        "split": "holdout",
+        "transformedForBenchmark": false,
+        "transformation": null
+      },
+      "inputBytes": 4284401,
+      "durationSeconds": 8,
+      "sampleCount": 12,
+      "segmentCount": 1,
+      "segments": [
+        {
+          "startSeconds": 0,
+          "endSeconds": 8,
+          "frameCount": 12,
+          "features": {
+            "motion": 0.09483168696771638,
+            "sceneCutRatio": 0,
+            "complexity": 0.11006432488431267,
+            "edgeRatio": 0.3355666855110357,
+            "textRisk": 0.7130318688262972,
+            "darkRatio": 0.051885127314814816,
+            "noise": 0.0026367505159037596,
+            "contrast": 0.24224852201429556,
+            "entropy": 0.9616566931134418
+          }
+        }
+      ],
+      "features": {
+        "motion": 0.09483168696771638,
+        "sceneCutRatio": 0,
+        "complexity": 0.11006432488431267,
+        "edgeRatio": 0.3355666855110357,
+        "textRisk": 0.7130318688262972,
+        "darkRatio": 0.051885127314814816,
+        "noise": 0.0026367505159037596,
+        "contrast": 0.24224852201429556,
+        "entropy": 0.9616566931134418
+      },
+      "scenario": "高細節＋高動態",
+      "baseline": {
+        "strategy": "preset-crf",
+        "parameters": {
+          "crf": 23,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "encodingMs": 1213.8,
+        "originalSize": 4284401,
+        "compressedSize": 1482456,
+        "sizeReductionPercent": 65.39875702577793,
+        "ssim": 0.98977,
+        "vmaf": 97.779268,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 4284401,
+        "compressedBitrate": 1482456,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.98977,
+              "vmaf": 97.779268
+            }
+          ]
+        }
+      },
+      "fixedBitrate": {
+        "strategy": "fixed-abr",
+        "parameters": {
+          "videoBitrateKbps": 700,
+          "maxrateKbps": 700,
+          "bufferKbps": 1400,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "encodingMs": 1086.9,
+        "originalSize": 4284401,
+        "compressedSize": 770477,
+        "sizeReductionPercent": 82.01669264851726,
+        "ssim": 0.979868,
+        "vmaf": 92.300437,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 4284401,
+        "compressedBitrate": 770477,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.979868,
+              "vmaf": 92.300437
+            }
+          ]
+        }
+      },
+      "smartpress": {
+        "strategy": "content-aware",
+        "parameters": {
+          "crf": 19,
+          "preset": "fast",
+          "audioBitrate": 128
+        },
+        "initialParameters": {
+          "crf": 19,
+          "preset": "fast",
+          "audioBitrate": 128
+        },
+        "model": "smartpress-content-policy-v4",
+        "confidence": 90,
+        "mixedContent": false,
+        "scenarioDistribution": [
+          {
+            "profile": "detail_motion",
+            "label": "高細節＋高動態",
+            "frameCount": 12
+          }
+        ],
+        "reasons": [
+          "已從 12 幀均勻抽樣建立內容畫像：「高細節＋高動態」。",
+          "抽樣完整度 90%。",
+          "文字或銳利邊緣較多，降低 CRF 減少邊緣涂抹。",
+          "紋理複雜度較高，降低 CRF 保留細碎細節。",
+          "音軌採用 AAC 128 kbps，配合平衡媒體目標。"
+        ],
+        "analysisMs": 217.6,
+        "encodingMs": 1160.8,
+        "analysisPlusEncodingMs": 1378.4,
+        "qualityLoop": {
+          "target": {
+            "ssim": 0.97,
+            "vmaf": 90,
+            "crfStep": 2
+          },
+          "adjusted": false,
+          "attempts": 1,
+          "history": [
+            {
+              "attempt": 1,
+              "crf": 19,
+              "metrics": {
+                "originalSize": 4284401,
+                "compressedSize": 2611547,
+                "sizeReductionPercent": 39.04522475837345,
+                "ssim": 0.993631,
+                "vmaf": 99.079795,
+                "originalDuration": 8,
+                "compressedDuration": 8,
+                "originalBitrate": 4284401,
+                "compressedBitrate": 2611547,
+                "qualitySampling": {
+                  "strategy": "full-video",
+                  "segmentCount": 1,
+                  "measuredDurationSeconds": 8,
+                  "coveragePercent": 100,
+                  "segments": [
+                    {
+                      "startSeconds": 0,
+                      "endSeconds": 8,
+                      "ssim": 0.993631,
+                      "vmaf": 99.079795
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "originalSize": 4284401,
+        "compressedSize": 2611547,
+        "sizeReductionPercent": 39.04522475837345,
+        "ssim": 0.993631,
+        "vmaf": 99.079795,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 4284401,
+        "compressedBitrate": 2611547,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.993631,
+              "vmaf": 99.079795
+            }
+          ]
+        }
+      },
+      "smartpressVsBaseline": {
+        "compressedBytes": 1129091,
+        "sizeReductionPoints": -26.354,
+        "ssim": 0.003861,
+        "vmaf": 1.300527
+      },
+      "smartpressVsFixedBitrate": {
+        "compressedBytes": 1841070,
+        "sizeReductionPoints": -42.971,
+        "ssim": 0.013763,
+        "vmaf": 6.779358
+      }
+    },
+    {
+      "name": "Jogging near Arakawa river, Tokyo",
+      "kind": "video",
+      "synthetic": false,
+      "input": "data/benchmark/holdout/clips/commons-jogging-arakawa-tokyo.mp4",
+      "source": "https://commons.wikimedia.org/wiki/File:Jogging_-_near_arakawa_river_-_tokyo_japan_-_2022_may_3.webm",
+      "license": "CC BY 4.0",
+      "category": "sports/high-motion",
+      "corpus": "holdout",
+      "sourceClipId": "commons-jogging-arakawa-tokyo",
+      "split": "holdout",
+      "provenance": {
+        "sourceClipId": "commons-jogging-arakawa-tokyo",
+        "sourceProvider": "wikimedia-commons",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Jogging_-_near_arakawa_river_-_tokyo_japan_-_2022_may_3.webm",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "licenseEvidence": "The Wikimedia Commons file page declares CC BY 4.0, which permits sharing and adaptation for any purpose, including commercially. Verified 2026-11-27.",
+        "attribution": "\"Jogging - near arakawa river - tokyo japan - 2022 may 3\" by Nesnad, via Wikimedia Commons, licensed under CC BY 4.0; cropped, resized and transcoded for the benchmark.",
+        "evaluationAllowed": true,
+        "redistributionOfDerivedClipsAllowed": true,
+        "split": "holdout",
+        "transformedForBenchmark": false,
+        "transformation": null
+      },
+      "inputBytes": 4655064,
+      "durationSeconds": 8,
+      "sampleCount": 12,
+      "segmentCount": 1,
+      "segments": [
+        {
+          "startSeconds": 0,
+          "endSeconds": 8,
+          "frameCount": 12,
+          "features": {
+            "motion": 0.057033249158249165,
+            "sceneCutRatio": 0,
+            "complexity": 0.05690853968610268,
+            "edgeRatio": 0.12796651591171412,
+            "textRisk": 0.30207314853605044,
+            "darkRatio": 0.010306712962962964,
+            "noise": 0.007141867709540724,
+            "contrast": 0.15940759976658894,
+            "entropy": 0.8604203734887902
+          }
+        }
+      ],
+      "features": {
+        "motion": 0.057033249158249165,
+        "sceneCutRatio": 0,
+        "complexity": 0.05690853968610268,
+        "edgeRatio": 0.12796651591171412,
+        "textRisk": 0.30207314853605044,
+        "darkRatio": 0.010306712962962964,
+        "noise": 0.007141867709540724,
+        "contrast": 0.15940759976658894,
+        "entropy": 0.8604203734887902
+      },
+      "scenario": "一般內容",
+      "baseline": {
+        "strategy": "preset-crf",
+        "parameters": {
+          "crf": 23,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "encodingMs": 1330.8,
+        "originalSize": 4655064,
+        "compressedSize": 1667338,
+        "sizeReductionPercent": 64.18227547462291,
+        "ssim": 0.977447,
+        "vmaf": 93.731999,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 4655064,
+        "compressedBitrate": 1667338,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.977447,
+              "vmaf": 93.731999
+            }
+          ]
+        }
+      },
+      "fixedBitrate": {
+        "strategy": "fixed-abr",
+        "parameters": {
+          "videoBitrateKbps": 700,
+          "maxrateKbps": 700,
+          "bufferKbps": 1400,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "encodingMs": 1119.9,
+        "originalSize": 4655064,
+        "compressedSize": 683490,
+        "sizeReductionPercent": 85.31728027799403,
+        "ssim": 0.950212,
+        "vmaf": 82.846238,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 4655064,
+        "compressedBitrate": 683490,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.950212,
+              "vmaf": 82.846238
+            }
+          ]
+        }
+      },
+      "smartpress": {
+        "strategy": "content-aware",
+        "parameters": {
+          "crf": 22,
+          "preset": "medium",
+          "audioBitrate": null
+        },
+        "initialParameters": {
+          "crf": 22,
+          "preset": "medium",
+          "audioBitrate": null
+        },
+        "model": "smartpress-content-policy-v4",
+        "confidence": 90,
+        "mixedContent": false,
+        "scenarioDistribution": [
+          {
+            "profile": "general",
+            "label": "一般內容",
+            "frameCount": 12
+          }
+        ],
+        "reasons": [
+          "已從 12 幀均勻抽樣建立內容畫像：「一般內容」。",
+          "抽樣完整度 90%。"
+        ],
+        "analysisMs": 230.2,
+        "encodingMs": 1402.2,
+        "analysisPlusEncodingMs": 1632.4,
+        "qualityLoop": {
+          "target": {
+            "ssim": 0.97,
+            "vmaf": 90,
+            "crfStep": 2
+          },
+          "adjusted": false,
+          "attempts": 1,
+          "history": [
+            {
+              "attempt": 1,
+              "crf": 22,
+              "metrics": {
+                "originalSize": 4655064,
+                "compressedSize": 1931154,
+                "sizeReductionPercent": 58.51498497120555,
+                "ssim": 0.980317,
+                "vmaf": 94.901233,
+                "originalDuration": 8,
+                "compressedDuration": 8,
+                "originalBitrate": 4655064,
+                "compressedBitrate": 1931154,
+                "qualitySampling": {
+                  "strategy": "full-video",
+                  "segmentCount": 1,
+                  "measuredDurationSeconds": 8,
+                  "coveragePercent": 100,
+                  "segments": [
+                    {
+                      "startSeconds": 0,
+                      "endSeconds": 8,
+                      "ssim": 0.980317,
+                      "vmaf": 94.901233
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "originalSize": 4655064,
+        "compressedSize": 1931154,
+        "sizeReductionPercent": 58.51498497120555,
+        "ssim": 0.980317,
+        "vmaf": 94.901233,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 4655064,
+        "compressedBitrate": 1931154,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.980317,
+              "vmaf": 94.901233
+            }
+          ]
+        }
+      },
+      "smartpressVsBaseline": {
+        "compressedBytes": 263816,
+        "sizeReductionPoints": -5.667,
+        "ssim": 0.00287,
+        "vmaf": 1.169234
+      },
+      "smartpressVsFixedBitrate": {
+        "compressedBytes": 1247664,
+        "sizeReductionPoints": -26.802,
+        "ssim": 0.030105,
+        "vmaf": 12.054995
+      }
+    },
+    {
+      "name": "SPAR Budapest Marathon Festival 2026 (2)",
+      "kind": "video",
+      "synthetic": false,
+      "input": "data/benchmark/holdout/clips/commons-spar-budapest-marathon-2026.mp4",
+      "source": "https://commons.wikimedia.org/wiki/File:SPAR_Budapest_Marathon_Festival_2026_(2).ogg",
+      "license": "CC BY 4.0",
+      "category": "sports/high-motion",
+      "corpus": "holdout",
+      "sourceClipId": "commons-spar-budapest-marathon-2026",
+      "split": "holdout",
+      "provenance": {
+        "sourceClipId": "commons-spar-budapest-marathon-2026",
+        "sourceProvider": "wikimedia-commons",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:SPAR_Budapest_Marathon_Festival_2026_(2).ogg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "licenseEvidence": "The Wikimedia Commons file page declares CC BY 4.0, which permits sharing and adaptation for any purpose, including commercially. Verified 2026-11-27.",
+        "attribution": "\"SPAR Budapest Marathon Festival 2026 (2)\" by Elekes Andor, via Wikimedia Commons, licensed under CC BY 4.0; excerpted, resized and transcoded for the benchmark.",
+        "evaluationAllowed": true,
+        "redistributionOfDerivedClipsAllowed": true,
+        "split": "holdout",
+        "transformedForBenchmark": true,
+        "transformation": {
+          "startSeconds": 15,
+          "durationSeconds": 8,
+          "width": 960,
+          "height": 540,
+          "frameRate": 30,
+          "videoCodec": "libx264",
+          "crf": 16,
+          "preset": "medium",
+          "pixelFormat": "yuv420p",
+          "audioCodec": "aac",
+          "audioBitrateKbps": 128,
+          "fit": "contain-with-black-padding"
+        }
+      },
+      "inputBytes": 5444056,
+      "durationSeconds": 8.004036,
+      "sampleCount": 12,
+      "segmentCount": 1,
+      "segments": [
+        {
+          "startSeconds": 0,
+          "endSeconds": 8.004,
+          "frameCount": 12,
+          "features": {
+            "motion": 0.04309378713606655,
+            "sceneCutRatio": 0,
+            "complexity": 0.11163914603600844,
+            "edgeRatio": 0.35625132499469997,
+            "textRisk": 0.7366815810061369,
+            "darkRatio": 0.011222511574074072,
+            "noise": 0.004685334611425261,
+            "contrast": 0.21206488003483748,
+            "entropy": 0.9000062393200462
+          }
+        }
+      ],
+      "features": {
+        "motion": 0.04309378713606655,
+        "sceneCutRatio": 0,
+        "complexity": 0.11163914603600844,
+        "edgeRatio": 0.35625132499469997,
+        "textRisk": 0.7366815810061369,
+        "darkRatio": 0.011222511574074072,
+        "noise": 0.004685334611425261,
+        "contrast": 0.21206488003483748,
+        "entropy": 0.9000062393200462
+      },
+      "scenario": "高細節／銳利邊緣",
+      "baseline": {
+        "strategy": "preset-crf",
+        "parameters": {
+          "crf": 23,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "encodingMs": 1184,
+        "originalSize": 5444056,
+        "compressedSize": 2705904,
+        "sizeReductionPercent": 50.2961762333084,
+        "ssim": 0.984127,
+        "vmaf": 92.838727,
+        "originalDuration": 8.004036,
+        "compressedDuration": 8.004036,
+        "originalBitrate": 5441310,
+        "compressedBitrate": 2704539,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8.004036,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8.004036,
+              "ssim": 0.984127,
+              "vmaf": 92.838727
+            }
+          ]
+        }
+      },
+      "fixedBitrate": {
+        "strategy": "fixed-abr",
+        "parameters": {
+          "videoBitrateKbps": 700,
+          "maxrateKbps": 700,
+          "bufferKbps": 1400,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "encodingMs": 924.7,
+        "originalSize": 5444056,
+        "compressedSize": 834632,
+        "sizeReductionPercent": 84.66893066493071,
+        "ssim": 0.951925,
+        "vmaf": 81.612262,
+        "originalDuration": 8.004036,
+        "compressedDuration": 8.004036,
+        "originalBitrate": 5441310,
+        "compressedBitrate": 834211,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8.004036,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8.004036,
+              "ssim": 0.951925,
+              "vmaf": 81.612262
+            }
+          ]
+        }
+      },
+      "smartpress": {
+        "strategy": "content-aware",
+        "parameters": {
+          "crf": 19,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "initialParameters": {
+          "crf": 19,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "model": "smartpress-content-policy-v4",
+        "confidence": 90,
+        "mixedContent": false,
+        "scenarioDistribution": [
+          {
+            "profile": "high_detail",
+            "label": "高細節／銳利邊緣",
+            "frameCount": 12
+          }
+        ],
+        "reasons": [
+          "已從 12 幀均勻抽樣建立內容畫像：「高細節／銳利邊緣」。",
+          "抽樣完整度 90%。",
+          "文字或銳利邊緣較多，降低 CRF 減少邊緣涂抹。",
+          "紋理複雜度較高，降低 CRF 保留細碎細節。",
+          "音軌採用 AAC 128 kbps，配合平衡媒體目標。"
+        ],
+        "analysisMs": 254.5,
+        "encodingMs": 1307.7,
+        "analysisPlusEncodingMs": 1562.2,
+        "qualityLoop": {
+          "target": {
+            "ssim": 0.97,
+            "vmaf": 90,
+            "crfStep": 2
+          },
+          "adjusted": false,
+          "attempts": 1,
+          "history": [
+            {
+              "attempt": 1,
+              "crf": 19,
+              "metrics": {
+                "originalSize": 5444056,
+                "compressedSize": 4033133,
+                "sizeReductionPercent": 25.916761326481573,
+                "ssim": 0.991972,
+                "vmaf": 95.577541,
+                "originalDuration": 8.004036,
+                "compressedDuration": 8.004036,
+                "originalBitrate": 5441310,
+                "compressedBitrate": 4031099,
+                "qualitySampling": {
+                  "strategy": "full-video",
+                  "segmentCount": 1,
+                  "measuredDurationSeconds": 8.004036,
+                  "coveragePercent": 100,
+                  "segments": [
+                    {
+                      "startSeconds": 0,
+                      "endSeconds": 8.004036,
+                      "ssim": 0.991972,
+                      "vmaf": 95.577541
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "originalSize": 5444056,
+        "compressedSize": 4033133,
+        "sizeReductionPercent": 25.916761326481573,
+        "ssim": 0.991972,
+        "vmaf": 95.577541,
+        "originalDuration": 8.004036,
+        "compressedDuration": 8.004036,
+        "originalBitrate": 5441310,
+        "compressedBitrate": 4031099,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8.004036,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8.004036,
+              "ssim": 0.991972,
+              "vmaf": 95.577541
+            }
+          ]
+        }
+      },
+      "smartpressVsBaseline": {
+        "compressedBytes": 1327229,
+        "sizeReductionPoints": -24.379,
+        "ssim": 0.007845,
+        "vmaf": 2.738814
+      },
+      "smartpressVsFixedBitrate": {
+        "compressedBytes": 3198501,
+        "sizeReductionPoints": -58.752,
+        "ssim": 0.040047,
+        "vmaf": 13.965279
+      }
+    },
+    {
+      "name": "Spectators during a football match",
+      "kind": "video",
+      "synthetic": false,
+      "input": "data/benchmark/holdout/clips/commons-football-spectators.mp4",
+      "source": "https://commons.wikimedia.org/wiki/File:Spectators_during_a_football_match.webm",
+      "license": "CC0 1.0",
+      "category": "water/crowds",
+      "corpus": "holdout",
+      "sourceClipId": "commons-football-spectators",
+      "split": "holdout",
+      "provenance": {
+        "sourceClipId": "commons-football-spectators",
+        "sourceProvider": "wikimedia-commons",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Spectators_during_a_football_match.webm",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "licenseEvidence": "The Wikimedia Commons file page declares CC0 1.0, which permits copying, modification, distribution and use for any purpose without permission. Verified 2026-11-27.",
+        "attribution": "\"Spectators during a football match\" by Samson Ssemakadde, via Wikimedia Commons; CC0 1.0; cropped, resized and transcoded for the benchmark.",
+        "evaluationAllowed": true,
+        "redistributionOfDerivedClipsAllowed": true,
+        "split": "holdout",
+        "transformedForBenchmark": true,
+        "transformation": {
+          "startSeconds": 5,
+          "durationSeconds": 8,
+          "width": 960,
+          "height": 540,
+          "frameRate": 30,
+          "videoCodec": "libx264",
+          "crf": 16,
+          "preset": "medium",
+          "pixelFormat": "yuv420p",
+          "audioCodec": "aac",
+          "audioBitrateKbps": 128,
+          "fit": "contain-with-black-padding"
+        }
+      },
+      "inputBytes": 4814777,
+      "durationSeconds": 8,
+      "sampleCount": 12,
+      "segmentCount": 1,
+      "segments": [
+        {
+          "startSeconds": 0,
+          "endSeconds": 8,
+          "frameCount": 12,
+          "features": {
+            "motion": 0.11674512279659338,
+            "sceneCutRatio": 0,
+            "complexity": 0.09270196383266754,
+            "edgeRatio": 0.2938396579747015,
+            "textRisk": 0.6604214167145797,
+            "darkRatio": 0.447974537037037,
+            "noise": 0.0011665856909019031,
+            "contrast": 0.29224451635581555,
+            "entropy": 0.6730610203281516
+          }
+        }
+      ],
+      "features": {
+        "motion": 0.11674512279659338,
+        "sceneCutRatio": 0,
+        "complexity": 0.09270196383266754,
+        "edgeRatio": 0.2938396579747015,
+        "textRisk": 0.6604214167145797,
+        "darkRatio": 0.447974537037037,
+        "noise": 0.0011665856909019031,
+        "contrast": 0.29224451635581555,
+        "entropy": 0.6730610203281516
+      },
+      "scenario": "高細節＋高動態",
+      "baseline": {
+        "strategy": "preset-crf",
+        "parameters": {
+          "crf": 23,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "encodingMs": 1158.6,
+        "originalSize": 4814777,
+        "compressedSize": 2009864,
+        "sizeReductionPercent": 58.25634292097017,
+        "ssim": 0.986329,
+        "vmaf": 96.14765,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 4814777,
+        "compressedBitrate": 2009864,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.986329,
+              "vmaf": 96.14765
+            }
+          ]
+        }
+      },
+      "fixedBitrate": {
+        "strategy": "fixed-abr",
+        "parameters": {
+          "videoBitrateKbps": 700,
+          "maxrateKbps": 700,
+          "bufferKbps": 1400,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "encodingMs": 988.5,
+        "originalSize": 4814777,
+        "compressedSize": 832805,
+        "sizeReductionPercent": 82.70314492239204,
+        "ssim": 0.962214,
+        "vmaf": 83.787411,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 4814777,
+        "compressedBitrate": 832805,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.962214,
+              "vmaf": 83.787411
+            }
+          ]
+        }
+      },
+      "smartpress": {
+        "strategy": "content-aware",
+        "parameters": {
+          "crf": 20,
+          "preset": "fast",
+          "audioBitrate": 128
+        },
+        "initialParameters": {
+          "crf": 20,
+          "preset": "fast",
+          "audioBitrate": 128
+        },
+        "model": "smartpress-content-policy-v4",
+        "confidence": 90,
+        "mixedContent": false,
+        "scenarioDistribution": [
+          {
+            "profile": "detail_motion",
+            "label": "高細節＋高動態",
+            "frameCount": 12
+          }
+        ],
+        "reasons": [
+          "已從 12 幀均勻抽樣建立內容畫像：「高細節＋高動態」。",
+          "抽樣完整度 90%。",
+          "邊緣細節比例偏高，輕微降低 CRF 保護細節。",
+          "紋理複雜度較高，降低 CRF 保留細碎細節。",
+          "音軌採用 AAC 128 kbps，配合平衡媒體目標。"
+        ],
+        "analysisMs": 204,
+        "encodingMs": 1107.4,
+        "analysisPlusEncodingMs": 1311.5,
+        "qualityLoop": {
+          "target": {
+            "ssim": 0.97,
+            "vmaf": 90,
+            "crfStep": 2
+          },
+          "adjusted": false,
+          "attempts": 1,
+          "history": [
+            {
+              "attempt": 1,
+              "crf": 20,
+              "metrics": {
+                "originalSize": 4814777,
+                "compressedSize": 2911996,
+                "sizeReductionPercent": 39.51960807322956,
+                "ssim": 0.990896,
+                "vmaf": 97.511543,
+                "originalDuration": 8,
+                "compressedDuration": 8,
+                "originalBitrate": 4814777,
+                "compressedBitrate": 2911996,
+                "qualitySampling": {
+                  "strategy": "full-video",
+                  "segmentCount": 1,
+                  "measuredDurationSeconds": 8,
+                  "coveragePercent": 100,
+                  "segments": [
+                    {
+                      "startSeconds": 0,
+                      "endSeconds": 8,
+                      "ssim": 0.990896,
+                      "vmaf": 97.511543
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "originalSize": 4814777,
+        "compressedSize": 2911996,
+        "sizeReductionPercent": 39.51960807322956,
+        "ssim": 0.990896,
+        "vmaf": 97.511543,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 4814777,
+        "compressedBitrate": 2911996,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.990896,
+              "vmaf": 97.511543
+            }
+          ]
+        }
+      },
+      "smartpressVsBaseline": {
+        "compressedBytes": 902132,
+        "sizeReductionPoints": -18.737,
+        "ssim": 0.004567,
+        "vmaf": 1.363893
+      },
+      "smartpressVsFixedBitrate": {
+        "compressedBytes": 2079191,
+        "sizeReductionPoints": -43.184,
+        "ssim": 0.028682,
+        "vmaf": 13.724132
+      }
+    },
+    {
+      "name": "Wikimania 2026 Volunteer Union Solidarity - No Captions",
+      "kind": "video",
+      "synthetic": false,
+      "input": "data/benchmark/holdout/clips/commons-wikimania-2026-volunteers.mp4",
+      "source": "https://commons.wikimedia.org/wiki/File:Wikimania_2026_Volunteer_Union_Solidarity_No_Captions.webm",
+      "license": "CC0 1.0",
+      "category": "water/crowds",
+      "corpus": "holdout",
+      "sourceClipId": "commons-wikimania-2026-volunteers",
+      "split": "holdout",
+      "provenance": {
+        "sourceClipId": "commons-wikimania-2026-volunteers",
+        "sourceProvider": "wikimedia-commons",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Wikimania_2026_Volunteer_Union_Solidarity_No_Captions.webm",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "licenseEvidence": "The Wikimedia Commons file page declares CC0 1.0, which permits copying, modification, distribution and use for any purpose without permission. Verified 2026-11-27.",
+        "attribution": "\"Wikimania 2026 Volunteer Union Solidarity — No Captions\" by Katkatd, via Wikimedia Commons; CC0 1.0; cropped, resized and transcoded for the benchmark.",
+        "evaluationAllowed": true,
+        "redistributionOfDerivedClipsAllowed": true,
+        "split": "holdout",
+        "transformedForBenchmark": true,
+        "transformation": {
+          "startSeconds": 2,
+          "durationSeconds": 8,
+          "width": 960,
+          "height": 540,
+          "frameRate": 30,
+          "videoCodec": "libx264",
+          "crf": 16,
+          "preset": "medium",
+          "pixelFormat": "yuv420p",
+          "audioCodec": "aac",
+          "audioBitrateKbps": 128,
+          "fit": "contain-with-black-padding"
+        }
+      },
+      "inputBytes": 4982803,
+      "durationSeconds": 8,
+      "sampleCount": 12,
+      "segmentCount": 1,
+      "segments": [
+        {
+          "startSeconds": 0,
+          "endSeconds": 8,
+          "frameCount": 12,
+          "features": {
+            "motion": 0.1687742127153892,
+            "sceneCutRatio": 0,
+            "complexity": 0.12415952612878,
+            "edgeRatio": 0.40581643228982633,
+            "textRisk": 0.821380800272826,
+            "darkRatio": 0.05366319444444445,
+            "noise": 0.006893238517862259,
+            "contrast": 0.2020249381136412,
+            "entropy": 0.9424084772863899
+          }
+        }
+      ],
+      "features": {
+        "motion": 0.1687742127153892,
+        "sceneCutRatio": 0,
+        "complexity": 0.12415952612878,
+        "edgeRatio": 0.40581643228982633,
+        "textRisk": 0.821380800272826,
+        "darkRatio": 0.05366319444444445,
+        "noise": 0.006893238517862259,
+        "contrast": 0.2020249381136412,
+        "entropy": 0.9424084772863899
+      },
+      "scenario": "高細節＋高動態",
+      "baseline": {
+        "strategy": "preset-crf",
+        "parameters": {
+          "crf": 23,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "encodingMs": 1322.3,
+        "originalSize": 4982803,
+        "compressedSize": 1867141,
+        "sizeReductionPercent": 62.52829983445061,
+        "ssim": 0.983869,
+        "vmaf": 98.949651,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 4982803,
+        "compressedBitrate": 1867141,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.983869,
+              "vmaf": 98.949651
+            }
+          ]
+        }
+      },
+      "fixedBitrate": {
+        "strategy": "fixed-abr",
+        "parameters": {
+          "videoBitrateKbps": 700,
+          "maxrateKbps": 700,
+          "bufferKbps": 1400,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "encodingMs": 1140.7,
+        "originalSize": 4982803,
+        "compressedSize": 756478,
+        "sizeReductionPercent": 84.81822379893406,
+        "ssim": 0.955718,
+        "vmaf": 90.756213,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 4982803,
+        "compressedBitrate": 756478,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.955718,
+              "vmaf": 90.756213
+            }
+          ]
+        }
+      },
+      "smartpress": {
+        "strategy": "content-aware",
+        "parameters": {
+          "crf": 19,
+          "preset": "fast",
+          "audioBitrate": 128
+        },
+        "initialParameters": {
+          "crf": 19,
+          "preset": "fast",
+          "audioBitrate": 128
+        },
+        "model": "smartpress-content-policy-v4",
+        "confidence": 90,
+        "mixedContent": false,
+        "scenarioDistribution": [
+          {
+            "profile": "detail_motion",
+            "label": "高細節＋高動態",
+            "frameCount": 12
+          }
+        ],
+        "reasons": [
+          "已從 12 幀均勻抽樣建立內容畫像：「高細節＋高動態」。",
+          "抽樣完整度 90%。",
+          "文字或銳利邊緣較多，降低 CRF 減少邊緣涂抹。",
+          "紋理複雜度較高，降低 CRF 保留細碎細節。",
+          "音軌採用 AAC 128 kbps，配合平衡媒體目標。"
+        ],
+        "analysisMs": 249.3,
+        "encodingMs": 1253,
+        "analysisPlusEncodingMs": 1502.3,
+        "qualityLoop": {
+          "target": {
+            "ssim": 0.97,
+            "vmaf": 90,
+            "crfStep": 2
+          },
+          "adjusted": false,
+          "attempts": 1,
+          "history": [
+            {
+              "attempt": 1,
+              "crf": 19,
+              "metrics": {
+                "originalSize": 4982803,
+                "compressedSize": 3123219,
+                "sizeReductionPercent": 37.32003854055639,
+                "ssim": 0.990587,
+                "vmaf": 99.519833,
+                "originalDuration": 8,
+                "compressedDuration": 8,
+                "originalBitrate": 4982803,
+                "compressedBitrate": 3123219,
+                "qualitySampling": {
+                  "strategy": "full-video",
+                  "segmentCount": 1,
+                  "measuredDurationSeconds": 8,
+                  "coveragePercent": 100,
+                  "segments": [
+                    {
+                      "startSeconds": 0,
+                      "endSeconds": 8,
+                      "ssim": 0.990587,
+                      "vmaf": 99.519833
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "originalSize": 4982803,
+        "compressedSize": 3123219,
+        "sizeReductionPercent": 37.32003854055639,
+        "ssim": 0.990587,
+        "vmaf": 99.519833,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 4982803,
+        "compressedBitrate": 3123219,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.990587,
+              "vmaf": 99.519833
+            }
+          ]
+        }
+      },
+      "smartpressVsBaseline": {
+        "compressedBytes": 1256078,
+        "sizeReductionPoints": -25.208,
+        "ssim": 0.006718,
+        "vmaf": 0.570182
+      },
+      "smartpressVsFixedBitrate": {
+        "compressedBytes": 2366741,
+        "sizeReductionPoints": -47.498,
+        "ssim": 0.034869,
+        "vmaf": 8.76362
+      }
+    },
+    {
+      "name": "Plac Kosciuszki, Tomaszow Mazowiecki, Poland",
+      "kind": "video",
+      "synthetic": false,
+      "input": "data/benchmark/holdout/clips/commons-plac-kosciuszki-2026.mp4",
+      "source": "https://commons.wikimedia.org/wiki/File:20260718_192952_Plac_Ko%C5%9Bciuszki,_main_square_of_Tomasz%C3%B3w_Mazowiecki,_Poland.ogg",
+      "license": "Worldwide author public-domain release (PD-self)",
+      "category": "water/crowds",
+      "corpus": "holdout",
+      "sourceClipId": "commons-plac-kosciuszki-2026",
+      "split": "holdout",
+      "provenance": {
+        "sourceClipId": "commons-plac-kosciuszki-2026",
+        "sourceProvider": "wikimedia-commons",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:20260718_192952_Plac_Ko%C5%9Bciuszki,_main_square_of_Tomasz%C3%B3w_Mazowiecki,_Poland.ogg",
+        "license": "Worldwide author public-domain release (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "licenseEvidence": "The copyright holder released this work worldwide into the public domain; the Wikimedia Commons file page records PD-self. Verified 2026-11-27.",
+        "attribution": "\"Plac Kościuszki, Tomaszów Mazowiecki, Poland\" by WrS.tm.pl, via Wikimedia Commons; worldwide public-domain release; cropped, resized and transcoded for the benchmark.",
+        "evaluationAllowed": true,
+        "redistributionOfDerivedClipsAllowed": true,
+        "split": "holdout",
+        "transformedForBenchmark": true,
+        "transformation": {
+          "startSeconds": 5,
+          "durationSeconds": 8,
+          "width": 960,
+          "height": 540,
+          "frameRate": 30,
+          "videoCodec": "libx264",
+          "crf": 16,
+          "preset": "medium",
+          "pixelFormat": "yuv420p",
+          "audioCodec": "aac",
+          "audioBitrateKbps": 128,
+          "fit": "contain-with-black-padding"
+        }
+      },
+      "inputBytes": 5550859,
+      "durationSeconds": 8,
+      "sampleCount": 12,
+      "segmentCount": 1,
+      "segments": [
+        {
+          "startSeconds": 0,
+          "endSeconds": 8,
+          "frameCount": 12,
+          "features": {
+            "motion": 0.07216466131907309,
+            "sceneCutRatio": 0,
+            "complexity": 0.0851660636930437,
+            "edgeRatio": 0.2678447341766189,
+            "textRisk": 0.570162095470026,
+            "darkRatio": 0.022469618055555557,
+            "noise": 0.0028095847636321575,
+            "contrast": 0.19564794211580436,
+            "entropy": 0.909889780899447
+          }
+        }
+      ],
+      "features": {
+        "motion": 0.07216466131907309,
+        "sceneCutRatio": 0,
+        "complexity": 0.0851660636930437,
+        "edgeRatio": 0.2678447341766189,
+        "textRisk": 0.570162095470026,
+        "darkRatio": 0.022469618055555557,
+        "noise": 0.0028095847636321575,
+        "contrast": 0.19564794211580436,
+        "entropy": 0.909889780899447
+      },
+      "scenario": "高細節＋高動態",
+      "baseline": {
+        "strategy": "preset-crf",
+        "parameters": {
+          "crf": 23,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "encodingMs": 1247.8,
+        "originalSize": 5550859,
+        "compressedSize": 2286346,
+        "sizeReductionPercent": 58.810951602265526,
+        "ssim": 0.982283,
+        "vmaf": 92.489228,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 5550859,
+        "compressedBitrate": 2286346,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.982283,
+              "vmaf": 92.489228
+            }
+          ]
+        }
+      },
+      "fixedBitrate": {
+        "strategy": "fixed-abr",
+        "parameters": {
+          "videoBitrateKbps": 700,
+          "maxrateKbps": 700,
+          "bufferKbps": 1400,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "encodingMs": 1003.3,
+        "originalSize": 5550859,
+        "compressedSize": 819071,
+        "sizeReductionPercent": 85.24424778219012,
+        "ssim": 0.945556,
+        "vmaf": 77.382568,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 5550859,
+        "compressedBitrate": 819071,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.945556,
+              "vmaf": 77.382568
+            }
+          ]
+        }
+      },
+      "smartpress": {
+        "strategy": "content-aware",
+        "parameters": {
+          "crf": 21,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "initialParameters": {
+          "crf": 21,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "model": "smartpress-content-policy-v4",
+        "confidence": 90,
+        "mixedContent": false,
+        "scenarioDistribution": [
+          {
+            "profile": "detail_motion",
+            "label": "高細節＋高動態",
+            "frameCount": 12
+          }
+        ],
+        "reasons": [
+          "已從 12 幀均勻抽樣建立內容畫像：「高細節＋高動態」。",
+          "抽樣完整度 90%。",
+          "邊緣細節比例偏高，輕微降低 CRF 保護細節。",
+          "音軌採用 AAC 128 kbps，配合平衡媒體目標。"
+        ],
+        "analysisMs": 249,
+        "encodingMs": 1357.8,
+        "analysisPlusEncodingMs": 1606.8,
+        "qualityLoop": {
+          "target": {
+            "ssim": 0.97,
+            "vmaf": 90,
+            "crfStep": 2
+          },
+          "adjusted": false,
+          "attempts": 1,
+          "history": [
+            {
+              "attempt": 1,
+              "crf": 21,
+              "metrics": {
+                "originalSize": 5550859,
+                "compressedSize": 2916266,
+                "sizeReductionPercent": 47.462798100258,
+                "ssim": 0.986584,
+                "vmaf": 94.193285,
+                "originalDuration": 8,
+                "compressedDuration": 8,
+                "originalBitrate": 5550859,
+                "compressedBitrate": 2916266,
+                "qualitySampling": {
+                  "strategy": "full-video",
+                  "segmentCount": 1,
+                  "measuredDurationSeconds": 8,
+                  "coveragePercent": 100,
+                  "segments": [
+                    {
+                      "startSeconds": 0,
+                      "endSeconds": 8,
+                      "ssim": 0.986584,
+                      "vmaf": 94.193285
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "originalSize": 5550859,
+        "compressedSize": 2916266,
+        "sizeReductionPercent": 47.462798100258,
+        "ssim": 0.986584,
+        "vmaf": 94.193285,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 5550859,
+        "compressedBitrate": 2916266,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.986584,
+              "vmaf": 94.193285
+            }
+          ]
+        }
+      },
+      "smartpressVsBaseline": {
+        "compressedBytes": 629920,
+        "sizeReductionPoints": -11.348,
+        "ssim": 0.004301,
+        "vmaf": 1.704057
+      },
+      "smartpressVsFixedBitrate": {
+        "compressedBytes": 2097195,
+        "sizeReductionPoints": -37.781,
+        "ssim": 0.041028,
+        "vmaf": 16.810717
+      }
+    },
+    {
+      "name": "New Yam Festival in Ntezi, Ebonyi state, Nigeria",
+      "kind": "video",
+      "synthetic": false,
+      "input": "data/benchmark/holdout/clips/commons-new-yam-festival-ntezi.mp4",
+      "source": "https://commons.wikimedia.org/wiki/File:New_Yam_Festival_in_Ntezi,_Ebonyi_state,_Nigeria.webm",
+      "license": "CC0 1.0",
+      "category": "water/crowds",
+      "corpus": "holdout",
+      "sourceClipId": "commons-new-yam-festival-ntezi",
+      "split": "holdout",
+      "provenance": {
+        "sourceClipId": "commons-new-yam-festival-ntezi",
+        "sourceProvider": "wikimedia-commons",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:New_Yam_Festival_in_Ntezi,_Ebonyi_state,_Nigeria.webm",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "licenseEvidence": "The Wikimedia Commons file page declares CC0 1.0, which permits copying, modification, distribution and use for any purpose without permission. Verified 2026-11-27.",
+        "attribution": "\"New Yam Festival in Ntezi, Ebonyi state, Nigeria\" by Nnamdi93, via Wikimedia Commons; CC0 1.0; cropped, resized and transcoded for the benchmark.",
+        "evaluationAllowed": true,
+        "redistributionOfDerivedClipsAllowed": true,
+        "split": "holdout",
+        "transformedForBenchmark": true,
+        "transformation": {
+          "startSeconds": 20,
+          "durationSeconds": 8,
+          "width": 960,
+          "height": 540,
+          "frameRate": 30,
+          "videoCodec": "libx264",
+          "crf": 16,
+          "preset": "medium",
+          "pixelFormat": "yuv420p",
+          "audioCodec": "aac",
+          "audioBitrateKbps": 128,
+          "fit": "contain-with-black-padding"
+        }
+      },
+      "inputBytes": 6350900,
+      "durationSeconds": 8,
+      "sampleCount": 12,
+      "segmentCount": 1,
+      "segments": [
+        {
+          "startSeconds": 0,
+          "endSeconds": 8,
+          "frameCount": 12,
+          "features": {
+            "motion": 0.19637402827292536,
+            "sceneCutRatio": 0,
+            "complexity": 0.10564569560893872,
+            "edgeRatio": 0.2732934068263727,
+            "textRisk": 0.6596292355877503,
+            "darkRatio": 0.3422945601851852,
+            "noise": 0.0022127617317868028,
+            "contrast": 0.37266911844506545,
+            "entropy": 0.8279009456496359
+          }
+        }
+      ],
+      "features": {
+        "motion": 0.19637402827292536,
+        "sceneCutRatio": 0,
+        "complexity": 0.10564569560893872,
+        "edgeRatio": 0.2732934068263727,
+        "textRisk": 0.6596292355877503,
+        "darkRatio": 0.3422945601851852,
+        "noise": 0.0022127617317868028,
+        "contrast": 0.37266911844506545,
+        "entropy": 0.8279009456496359
+      },
+      "scenario": "高細節＋高動態",
+      "baseline": {
+        "strategy": "preset-crf",
+        "parameters": {
+          "crf": 23,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "encodingMs": 1363,
+        "originalSize": 6350900,
+        "compressedSize": 2786137,
+        "sizeReductionPercent": 56.130044560613456,
+        "ssim": 0.983767,
+        "vmaf": 94.551691,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 6350900,
+        "compressedBitrate": 2786137,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.983767,
+              "vmaf": 94.551691
+            }
+          ]
+        }
+      },
+      "fixedBitrate": {
+        "strategy": "fixed-abr",
+        "parameters": {
+          "videoBitrateKbps": 700,
+          "maxrateKbps": 700,
+          "bufferKbps": 1400,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "encodingMs": 1122.7,
+        "originalSize": 6350900,
+        "compressedSize": 817641,
+        "sizeReductionPercent": 87.12558849926782,
+        "ssim": 0.942609,
+        "vmaf": 74.915357,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 6350900,
+        "compressedBitrate": 817641,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.942609,
+              "vmaf": 74.915357
+            }
+          ]
+        }
+      },
+      "smartpress": {
+        "strategy": "content-aware",
+        "parameters": {
+          "crf": 20,
+          "preset": "fast",
+          "audioBitrate": 128
+        },
+        "initialParameters": {
+          "crf": 20,
+          "preset": "fast",
+          "audioBitrate": 128
+        },
+        "model": "smartpress-content-policy-v4",
+        "confidence": 90,
+        "mixedContent": false,
+        "scenarioDistribution": [
+          {
+            "profile": "detail_motion",
+            "label": "高細節＋高動態",
+            "frameCount": 12
+          }
+        ],
+        "reasons": [
+          "已從 12 幀均勻抽樣建立內容畫像：「高細節＋高動態」。",
+          "抽樣完整度 90%。",
+          "邊緣細節比例偏高，輕微降低 CRF 保護細節。",
+          "紋理複雜度較高，降低 CRF 保留細碎細節。",
+          "音軌採用 AAC 128 kbps，配合平衡媒體目標。"
+        ],
+        "analysisMs": 240.8,
+        "encodingMs": 1314.5,
+        "analysisPlusEncodingMs": 1555.2,
+        "qualityLoop": {
+          "target": {
+            "ssim": 0.97,
+            "vmaf": 90,
+            "crfStep": 2
+          },
+          "adjusted": false,
+          "attempts": 1,
+          "history": [
+            {
+              "attempt": 1,
+              "crf": 20,
+              "metrics": {
+                "originalSize": 6350900,
+                "compressedSize": 4005444,
+                "sizeReductionPercent": 36.93108063424082,
+                "ssim": 0.989308,
+                "vmaf": 96.157417,
+                "originalDuration": 8,
+                "compressedDuration": 8,
+                "originalBitrate": 6350900,
+                "compressedBitrate": 4005444,
+                "qualitySampling": {
+                  "strategy": "full-video",
+                  "segmentCount": 1,
+                  "measuredDurationSeconds": 8,
+                  "coveragePercent": 100,
+                  "segments": [
+                    {
+                      "startSeconds": 0,
+                      "endSeconds": 8,
+                      "ssim": 0.989308,
+                      "vmaf": 96.157417
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "originalSize": 6350900,
+        "compressedSize": 4005444,
+        "sizeReductionPercent": 36.93108063424082,
+        "ssim": 0.989308,
+        "vmaf": 96.157417,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 6350900,
+        "compressedBitrate": 4005444,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.989308,
+              "vmaf": 96.157417
+            }
+          ]
+        }
+      },
+      "smartpressVsBaseline": {
+        "compressedBytes": 1219307,
+        "sizeReductionPoints": -19.199,
+        "ssim": 0.005541,
+        "vmaf": 1.605726
+      },
+      "smartpressVsFixedBitrate": {
+        "compressedBytes": 3187803,
+        "sizeReductionPoints": -50.195,
+        "ssim": 0.046699,
+        "vmaf": 21.24206
+      }
+    },
+    {
+      "name": "Hunt and peck typing - Monkeytype benchmark",
+      "kind": "video",
+      "synthetic": false,
+      "input": "data/benchmark/holdout/clips/commons-monkeytype-typing.mp4",
+      "source": "https://commons.wikimedia.org/wiki/File:Hunt_and_peck_typing_%E2%80%94_Monkeytype_benchmark.webm",
+      "license": "CC BY 4.0",
+      "category": "text/screens",
+      "corpus": "holdout",
+      "sourceClipId": "commons-monkeytype-typing",
+      "split": "holdout",
+      "provenance": {
+        "sourceClipId": "commons-monkeytype-typing",
+        "sourceProvider": "wikimedia-commons",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Hunt_and_peck_typing_%E2%80%94_Monkeytype_benchmark.webm",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "licenseEvidence": "The Wikimedia Commons file page declares CC BY 4.0, which permits sharing and adaptation for any purpose, including commercially. Verified 2026-11-27.",
+        "attribution": "\"Hunt and peck typing — Monkeytype benchmark\" by C40115, via Wikimedia Commons, licensed under CC BY 4.0; cropped, resized and transcoded for the benchmark.",
+        "evaluationAllowed": true,
+        "redistributionOfDerivedClipsAllowed": true,
+        "split": "holdout",
+        "transformedForBenchmark": true,
+        "transformation": {
+          "startSeconds": 3,
+          "durationSeconds": 8,
+          "width": 960,
+          "height": 540,
+          "frameRate": 30,
+          "videoCodec": "libx264",
+          "crf": 16,
+          "preset": "medium",
+          "pixelFormat": "yuv420p",
+          "audioCodec": "aac",
+          "audioBitrateKbps": 128,
+          "fit": "contain-with-black-padding"
+        }
+      },
+      "inputBytes": 3483157,
+      "durationSeconds": 8,
+      "sampleCount": 12,
+      "segmentCount": 1,
+      "segments": [
+        {
+          "startSeconds": 0,
+          "endSeconds": 8,
+          "frameCount": 12,
+          "features": {
+            "motion": 0.05474475143592789,
+            "sceneCutRatio": 0,
+            "complexity": 0.06453739729703391,
+            "edgeRatio": 0.1666622500176666,
+            "textRisk": 0.3803606141303158,
+            "darkRatio": 0.10758535879629631,
+            "noise": 0.006231338111083667,
+            "contrast": 0.17859680910781306,
+            "entropy": 0.9290674881708508
+          }
+        }
+      ],
+      "features": {
+        "motion": 0.05474475143592789,
+        "sceneCutRatio": 0,
+        "complexity": 0.06453739729703391,
+        "edgeRatio": 0.1666622500176666,
+        "textRisk": 0.3803606141303158,
+        "darkRatio": 0.10758535879629631,
+        "noise": 0.006231338111083667,
+        "contrast": 0.17859680910781306,
+        "entropy": 0.9290674881708508
+      },
+      "scenario": "一般內容",
+      "baseline": {
+        "strategy": "preset-crf",
+        "parameters": {
+          "crf": 23,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "encodingMs": 1245.6,
+        "originalSize": 3483157,
+        "compressedSize": 1455895,
+        "sizeReductionPercent": 58.20185538578939,
+        "ssim": 0.981721,
+        "vmaf": 96.552603,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 3483157,
+        "compressedBitrate": 1455895,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.981721,
+              "vmaf": 96.552603
+            }
+          ]
+        }
+      },
+      "fixedBitrate": {
+        "strategy": "fixed-abr",
+        "parameters": {
+          "videoBitrateKbps": 700,
+          "maxrateKbps": 700,
+          "bufferKbps": 1400,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "encodingMs": 1078.4,
+        "originalSize": 3483157,
+        "compressedSize": 790904,
+        "sizeReductionPercent": 77.29347255952,
+        "ssim": 0.963057,
+        "vmaf": 87.658957,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 3483157,
+        "compressedBitrate": 790904,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.963057,
+              "vmaf": 87.658957
+            }
+          ]
+        }
+      },
+      "smartpress": {
+        "strategy": "content-aware",
+        "parameters": {
+          "crf": 22,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "initialParameters": {
+          "crf": 22,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "model": "smartpress-content-policy-v4",
+        "confidence": 90,
+        "mixedContent": false,
+        "scenarioDistribution": [
+          {
+            "profile": "general",
+            "label": "一般內容",
+            "frameCount": 12
+          }
+        ],
+        "reasons": [
+          "已從 12 幀均勻抽樣建立內容畫像：「一般內容」。",
+          "抽樣完整度 90%。",
+          "音軌採用 AAC 128 kbps，配合平衡媒體目標。"
+        ],
+        "analysisMs": 192.7,
+        "encodingMs": 1343.9,
+        "analysisPlusEncodingMs": 1536.6,
+        "qualityLoop": {
+          "target": {
+            "ssim": 0.97,
+            "vmaf": 90,
+            "crfStep": 2
+          },
+          "adjusted": false,
+          "attempts": 1,
+          "history": [
+            {
+              "attempt": 1,
+              "crf": 22,
+              "metrics": {
+                "originalSize": 3483157,
+                "compressedSize": 1626412,
+                "sizeReductionPercent": 53.3063826867408,
+                "ssim": 0.983827,
+                "vmaf": 97.385361,
+                "originalDuration": 8,
+                "compressedDuration": 8,
+                "originalBitrate": 3483157,
+                "compressedBitrate": 1626412,
+                "qualitySampling": {
+                  "strategy": "full-video",
+                  "segmentCount": 1,
+                  "measuredDurationSeconds": 8,
+                  "coveragePercent": 100,
+                  "segments": [
+                    {
+                      "startSeconds": 0,
+                      "endSeconds": 8,
+                      "ssim": 0.983827,
+                      "vmaf": 97.385361
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "originalSize": 3483157,
+        "compressedSize": 1626412,
+        "sizeReductionPercent": 53.3063826867408,
+        "ssim": 0.983827,
+        "vmaf": 97.385361,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 3483157,
+        "compressedBitrate": 1626412,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.983827,
+              "vmaf": 97.385361
+            }
+          ]
+        }
+      },
+      "smartpressVsBaseline": {
+        "compressedBytes": 170517,
+        "sizeReductionPoints": -4.895,
+        "ssim": 0.002106,
+        "vmaf": 0.832758
+      },
+      "smartpressVsFixedBitrate": {
+        "compressedBytes": 835508,
+        "sizeReductionPoints": -23.987,
+        "ssim": 0.02077,
+        "vmaf": 9.726404
+      }
+    },
+    {
+      "name": "Speed typing with dvorak",
+      "kind": "video",
+      "synthetic": false,
+      "input": "data/benchmark/holdout/clips/commons-speed-typing-dvorak.mp4",
+      "source": "https://commons.wikimedia.org/wiki/File:Speed_typing_with_dvorak.webm",
+      "license": "CC0 1.0",
+      "category": "text/screens",
+      "corpus": "holdout",
+      "sourceClipId": "commons-speed-typing-dvorak",
+      "split": "holdout",
+      "provenance": {
+        "sourceClipId": "commons-speed-typing-dvorak",
+        "sourceProvider": "wikimedia-commons",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Speed_typing_with_dvorak.webm",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "licenseEvidence": "The Wikimedia Commons file page declares CC0 1.0, which permits copying, modification, distribution and use for any purpose without permission. Verified 2026-11-27.",
+        "attribution": "\"Speed typing with dvorak\" by Enteryourname0000, via Wikimedia Commons; CC0 1.0; cropped, resized and transcoded for the benchmark.",
+        "evaluationAllowed": true,
+        "redistributionOfDerivedClipsAllowed": true,
+        "split": "holdout",
+        "transformedForBenchmark": true,
+        "transformation": {
+          "startSeconds": 10,
+          "durationSeconds": 8,
+          "width": 960,
+          "height": 540,
+          "frameRate": 30,
+          "videoCodec": "libx264",
+          "crf": 16,
+          "preset": "medium",
+          "pixelFormat": "yuv420p",
+          "audioCodec": "aac",
+          "audioBitrateKbps": 128,
+          "fit": "contain-with-black-padding"
+        }
+      },
+      "inputBytes": 2684692,
+      "durationSeconds": 8,
+      "sampleCount": 12,
+      "segmentCount": 1,
+      "segments": [
+        {
+          "startSeconds": 0,
+          "endSeconds": 8,
+          "frameCount": 12,
+          "features": {
+            "motion": 0.0399417458902753,
+            "sceneCutRatio": 0,
+            "complexity": 0.0706219577082476,
+            "edgeRatio": 0.2192483452288413,
+            "textRisk": 0.4928818537674763,
+            "darkRatio": 0.047355324074074084,
+            "noise": 0.0029522095305536643,
+            "contrast": 0.2182996274568044,
+            "entropy": 0.9415276411181911
+          }
+        }
+      ],
+      "features": {
+        "motion": 0.0399417458902753,
+        "sceneCutRatio": 0,
+        "complexity": 0.0706219577082476,
+        "edgeRatio": 0.2192483452288413,
+        "textRisk": 0.4928818537674763,
+        "darkRatio": 0.047355324074074084,
+        "noise": 0.0029522095305536643,
+        "contrast": 0.2182996274568044,
+        "entropy": 0.9415276411181911
+      },
+      "scenario": "一般內容",
+      "baseline": {
+        "strategy": "preset-crf",
+        "parameters": {
+          "crf": 23,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "encodingMs": 1259.5,
+        "originalSize": 2684692,
+        "compressedSize": 1218219,
+        "sizeReductionPercent": 54.623509884932794,
+        "ssim": 0.9889,
+        "vmaf": 95.365247,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 2684692,
+        "compressedBitrate": 1218219,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.9889,
+              "vmaf": 95.365247
+            }
+          ]
+        }
+      },
+      "fixedBitrate": {
+        "strategy": "fixed-abr",
+        "parameters": {
+          "videoBitrateKbps": 700,
+          "maxrateKbps": 700,
+          "bufferKbps": 1400,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "encodingMs": 1270.5,
+        "originalSize": 2684692,
+        "compressedSize": 783845,
+        "sizeReductionPercent": 70.80316848264158,
+        "ssim": 0.982532,
+        "vmaf": 89.723797,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 2684692,
+        "compressedBitrate": 783845,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.982532,
+              "vmaf": 89.723797
+            }
+          ]
+        }
+      },
+      "smartpress": {
+        "strategy": "content-aware",
+        "parameters": {
+          "crf": 22,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "initialParameters": {
+          "crf": 22,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "model": "smartpress-content-policy-v4",
+        "confidence": 90,
+        "mixedContent": false,
+        "scenarioDistribution": [
+          {
+            "profile": "general",
+            "label": "一般內容",
+            "frameCount": 12
+          }
+        ],
+        "reasons": [
+          "已從 12 幀均勻抽樣建立內容畫像：「一般內容」。",
+          "抽樣完整度 90%。",
+          "音軌採用 AAC 128 kbps，配合平衡媒體目標。"
+        ],
+        "analysisMs": 177,
+        "encodingMs": 1343.1,
+        "analysisPlusEncodingMs": 1520.1,
+        "qualityLoop": {
+          "target": {
+            "ssim": 0.97,
+            "vmaf": 90,
+            "crfStep": 2
+          },
+          "adjusted": false,
+          "attempts": 1,
+          "history": [
+            {
+              "attempt": 1,
+              "crf": 22,
+              "metrics": {
+                "originalSize": 2684692,
+                "compressedSize": 1352102,
+                "sizeReductionPercent": 49.636606359314214,
+                "ssim": 0.989944,
+                "vmaf": 96.288942,
+                "originalDuration": 8,
+                "compressedDuration": 8,
+                "originalBitrate": 2684692,
+                "compressedBitrate": 1352102,
+                "qualitySampling": {
+                  "strategy": "full-video",
+                  "segmentCount": 1,
+                  "measuredDurationSeconds": 8,
+                  "coveragePercent": 100,
+                  "segments": [
+                    {
+                      "startSeconds": 0,
+                      "endSeconds": 8,
+                      "ssim": 0.989944,
+                      "vmaf": 96.288942
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "originalSize": 2684692,
+        "compressedSize": 1352102,
+        "sizeReductionPercent": 49.636606359314214,
+        "ssim": 0.989944,
+        "vmaf": 96.288942,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 2684692,
+        "compressedBitrate": 1352102,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.989944,
+              "vmaf": 96.288942
+            }
+          ]
+        }
+      },
+      "smartpressVsBaseline": {
+        "compressedBytes": 133883,
+        "sizeReductionPoints": -4.987,
+        "ssim": 0.001044,
+        "vmaf": 0.923695
+      },
+      "smartpressVsFixedBitrate": {
+        "compressedBytes": 568257,
+        "sizeReductionPoints": -21.167,
+        "ssim": 0.007412,
+        "vmaf": 6.565145
+      }
+    },
+    {
+      "name": "Home studio",
+      "kind": "video",
+      "synthetic": false,
+      "input": "data/benchmark/holdout/clips/commons-home-studio.mp4",
+      "source": "https://commons.wikimedia.org/wiki/File:Home_studio.webm",
+      "license": "CC BY 4.0",
+      "category": "text/screens",
+      "corpus": "holdout",
+      "sourceClipId": "commons-home-studio",
+      "split": "holdout",
+      "provenance": {
+        "sourceClipId": "commons-home-studio",
+        "sourceProvider": "wikimedia-commons",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Home_studio.webm",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "licenseEvidence": "The Wikimedia Commons file page declares CC BY 4.0, which permits sharing and adaptation for any purpose, including commercially. Verified 2026-11-27.",
+        "attribution": "\"Home studio\" by Ieruca, via Wikimedia Commons, licensed under CC BY 4.0; excerpted, resized and transcoded for the benchmark.",
+        "evaluationAllowed": true,
+        "redistributionOfDerivedClipsAllowed": true,
+        "split": "holdout",
+        "transformedForBenchmark": true,
+        "transformation": {
+          "startSeconds": 4,
+          "durationSeconds": 8,
+          "width": 960,
+          "height": 540,
+          "frameRate": 30,
+          "videoCodec": "libx264",
+          "crf": 16,
+          "preset": "medium",
+          "pixelFormat": "yuv420p",
+          "audioCodec": "aac",
+          "audioBitrateKbps": 128,
+          "fit": "contain-with-black-padding"
+        }
+      },
+      "inputBytes": 664708,
+      "durationSeconds": 8,
+      "sampleCount": 12,
+      "segmentCount": 2,
+      "segments": [
+        {
+          "startSeconds": 0,
+          "endSeconds": 2.909,
+          "frameCount": 4,
+          "features": {
+            "motion": 0.06996135167029775,
+            "sceneCutRatio": 0,
+            "complexity": 0.057911655935075614,
+            "edgeRatio": 0.17163981344074625,
+            "textRisk": 0.4101515199327234,
+            "darkRatio": 0.03330295138888889,
+            "noise": 0.001971892167815649,
+            "contrast": 0.22488856830973375,
+            "entropy": 0.7191969573871299
+          }
+        },
+        {
+          "startSeconds": 2.909,
+          "endSeconds": 8,
+          "frameCount": 8,
+          "features": {
+            "motion": 0.026790723233737938,
+            "sceneCutRatio": 0,
+            "complexity": 0.04599262714060255,
+            "edgeRatio": 0.12077326690693237,
+            "textRisk": 0.31100128107212244,
+            "darkRatio": 0.05784505208333333,
+            "noise": 0.0006323750001796153,
+            "contrast": 0.20802089031032045,
+            "entropy": 0.6787325601608348
+          }
+        }
+      ],
+      "features": {
+        "motion": 0.06419619602891663,
+        "sceneCutRatio": 0.09090909090909091,
+        "complexity": 0.049965636738760234,
+        "edgeRatio": 0.13772878241820366,
+        "textRisk": 0.3440513606923228,
+        "darkRatio": 0.049664351851851855,
+        "noise": 0.00107888072272496,
+        "contrast": 0.21364344964345824,
+        "entropy": 0.6922206925695998
+      },
+      "scenario": "一般內容",
+      "baseline": {
+        "strategy": "preset-crf",
+        "parameters": {
+          "crf": 23,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "encodingMs": 500.7,
+        "originalSize": 664708,
+        "compressedSize": 316563,
+        "sizeReductionPercent": 52.3756295997641,
+        "ssim": 0.995311,
+        "vmaf": 96.132291,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 664708,
+        "compressedBitrate": 316563,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.995311,
+              "vmaf": 96.132291
+            }
+          ]
+        }
+      },
+      "fixedBitrate": {
+        "strategy": "fixed-abr",
+        "parameters": {
+          "videoBitrateKbps": 700,
+          "maxrateKbps": 700,
+          "bufferKbps": 1400,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "encodingMs": 582.3,
+        "originalSize": 664708,
+        "compressedSize": 499678,
+        "sizeReductionPercent": 24.827443027615136,
+        "ssim": 0.996138,
+        "vmaf": 96.800973,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 664708,
+        "compressedBitrate": 499678,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.996138,
+              "vmaf": 96.800973
+            }
+          ]
+        }
+      },
+      "smartpress": {
+        "strategy": "content-aware",
+        "parameters": {
+          "crf": 22,
+          "preset": "medium",
+          "audioBitrate": null
+        },
+        "initialParameters": {
+          "crf": 22,
+          "preset": "medium",
+          "audioBitrate": null
+        },
+        "model": "smartpress-content-policy-v4",
+        "confidence": 68,
+        "mixedContent": true,
+        "scenarioDistribution": [
+          {
+            "profile": "low_motion",
+            "label": "低動態內容",
+            "frameCount": 8
+          },
+          {
+            "profile": "high_motion",
+            "label": "高動態內容",
+            "frameCount": 4
+          }
+        ],
+        "reasons": [
+          "已從 12 幀均勻抽樣建立內容畫像：「一般內容」。",
+          "檢測到 2 個內容片段、2 種特徵畫像，已採用偏保守嘅特徵分位數，避免高風險片段被平均蓋過。",
+          "抽樣完整度 68%。"
+        ],
+        "analysisMs": 117.8,
+        "encodingMs": 514.6,
+        "analysisPlusEncodingMs": 632.4,
+        "qualityLoop": {
+          "target": {
+            "ssim": 0.97,
+            "vmaf": 90,
+            "crfStep": 2
+          },
+          "adjusted": false,
+          "attempts": 1,
+          "history": [
+            {
+              "attempt": 1,
+              "crf": 22,
+              "metrics": {
+                "originalSize": 664708,
+                "compressedSize": 351237,
+                "sizeReductionPercent": 47.15920374058985,
+                "ssim": 0.995952,
+                "vmaf": 96.375333,
+                "originalDuration": 8,
+                "compressedDuration": 8,
+                "originalBitrate": 664708,
+                "compressedBitrate": 351237,
+                "qualitySampling": {
+                  "strategy": "full-video",
+                  "segmentCount": 1,
+                  "measuredDurationSeconds": 8,
+                  "coveragePercent": 100,
+                  "segments": [
+                    {
+                      "startSeconds": 0,
+                      "endSeconds": 8,
+                      "ssim": 0.995952,
+                      "vmaf": 96.375333
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "originalSize": 664708,
+        "compressedSize": 351237,
+        "sizeReductionPercent": 47.15920374058985,
+        "ssim": 0.995952,
+        "vmaf": 96.375333,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 664708,
+        "compressedBitrate": 351237,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.995952,
+              "vmaf": 96.375333
+            }
+          ]
+        }
+      },
+      "smartpressVsBaseline": {
+        "compressedBytes": 34674,
+        "sizeReductionPoints": -5.216,
+        "ssim": 0.000641,
+        "vmaf": 0.243042
+      },
+      "smartpressVsFixedBitrate": {
+        "compressedBytes": -148441,
+        "sizeReductionPoints": 22.332,
+        "ssim": -0.000186,
+        "vmaf": -0.42564
+      }
+    },
+    {
+      "name": "Traffic on bridge at night",
+      "kind": "video",
+      "synthetic": false,
+      "input": "data/benchmark/holdout/clips/commons-golden-gate-night.mp4",
+      "source": "https://commons.wikimedia.org/wiki/File:Traffic_on_bridge_at_night.webm",
+      "license": "CC BY 3.0",
+      "category": "night/low-light",
+      "corpus": "holdout",
+      "sourceClipId": "commons-golden-gate-night",
+      "split": "holdout",
+      "provenance": {
+        "sourceClipId": "commons-golden-gate-night",
+        "sourceProvider": "wikimedia-commons",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Traffic_on_bridge_at_night.webm",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "licenseEvidence": "The Wikimedia Commons file page declares CC BY 3.0, which permits sharing and adaptation for any purpose, including commercially. Verified 2026-11-27.",
+        "attribution": "\"Traffic on bridge at night\" by YouTube user Editor (https://www.youtube.com/user/Editor), via Wikimedia Commons, licensed under CC BY 3.0; cropped, resized and transcoded for the benchmark.",
+        "evaluationAllowed": true,
+        "redistributionOfDerivedClipsAllowed": true,
+        "split": "holdout",
+        "transformedForBenchmark": true,
+        "transformation": {
+          "startSeconds": 8,
+          "durationSeconds": 8,
+          "width": 960,
+          "height": 540,
+          "frameRate": 30,
+          "videoCodec": "libx264",
+          "crf": 16,
+          "preset": "medium",
+          "pixelFormat": "yuv420p",
+          "audioCodec": "aac",
+          "audioBitrateKbps": 128,
+          "fit": "contain-with-black-padding"
+        }
+      },
+      "inputBytes": 1324893,
+      "durationSeconds": 8,
+      "sampleCount": 12,
+      "segmentCount": 1,
+      "segments": [
+        {
+          "startSeconds": 0,
+          "endSeconds": 8,
+          "frameCount": 12,
+          "features": {
+            "motion": 0.00791876485442662,
+            "sceneCutRatio": 0,
+            "complexity": 0.037570117911249486,
+            "edgeRatio": 0.10222922997196898,
+            "textRisk": 0.239277282223217,
+            "darkRatio": 0.8435445601851853,
+            "noise": 0.0014393657027056224,
+            "contrast": 0.12281037394149515,
+            "entropy": 0.4989654148330865
+          }
+        }
+      ],
+      "features": {
+        "motion": 0.00791876485442662,
+        "sceneCutRatio": 0,
+        "complexity": 0.037570117911249486,
+        "edgeRatio": 0.10222922997196898,
+        "textRisk": 0.239277282223217,
+        "darkRatio": 0.8435445601851853,
+        "noise": 0.0014393657027056224,
+        "contrast": 0.12281037394149515,
+        "entropy": 0.4989654148330865
+      },
+      "scenario": "暗部內容",
+      "baseline": {
+        "strategy": "preset-crf",
+        "parameters": {
+          "crf": 23,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "encodingMs": 559.4,
+        "originalSize": 1324893,
+        "compressedSize": 611930,
+        "sizeReductionPercent": 53.81287394529218,
+        "ssim": 0.992675,
+        "vmaf": 94.695421,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 1324893,
+        "compressedBitrate": 611930,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.992675,
+              "vmaf": 94.695421
+            }
+          ]
+        }
+      },
+      "fixedBitrate": {
+        "strategy": "fixed-abr",
+        "parameters": {
+          "videoBitrateKbps": 700,
+          "maxrateKbps": 700,
+          "bufferKbps": 1400,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "encodingMs": 626.8,
+        "originalSize": 1324893,
+        "compressedSize": 800918,
+        "sizeReductionPercent": 39.548476744914495,
+        "ssim": 0.994804,
+        "vmaf": 95.47513,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 1324893,
+        "compressedBitrate": 800918,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.994804,
+              "vmaf": 95.47513
+            }
+          ]
+        }
+      },
+      "smartpress": {
+        "strategy": "content-aware",
+        "parameters": {
+          "crf": 22,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "initialParameters": {
+          "crf": 22,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "model": "smartpress-content-policy-v4",
+        "confidence": 90,
+        "mixedContent": false,
+        "scenarioDistribution": [
+          {
+            "profile": "dark",
+            "label": "暗部內容",
+            "frameCount": 12
+          }
+        ],
+        "reasons": [
+          "已從 12 幀均勻抽樣建立內容畫像：「暗部內容」。",
+          "抽樣完整度 90%。",
+          "暗部比例較高，降低 CRF 以減低色帶風險。",
+          "畫面靜態且細節較少，適度提高 CRF 減少空間浪費。",
+          "音軌採用 AAC 128 kbps，配合平衡媒體目標。"
+        ],
+        "analysisMs": 134.8,
+        "encodingMs": 583,
+        "analysisPlusEncodingMs": 717.8,
+        "qualityLoop": {
+          "target": {
+            "ssim": 0.97,
+            "vmaf": 90,
+            "crfStep": 2
+          },
+          "adjusted": false,
+          "attempts": 1,
+          "history": [
+            {
+              "attempt": 1,
+              "crf": 22,
+              "metrics": {
+                "originalSize": 1324893,
+                "compressedSize": 682020,
+                "sizeReductionPercent": 48.52263541282201,
+                "ssim": 0.993646,
+                "vmaf": 95.122504,
+                "originalDuration": 8,
+                "compressedDuration": 8,
+                "originalBitrate": 1324893,
+                "compressedBitrate": 682020,
+                "qualitySampling": {
+                  "strategy": "full-video",
+                  "segmentCount": 1,
+                  "measuredDurationSeconds": 8,
+                  "coveragePercent": 100,
+                  "segments": [
+                    {
+                      "startSeconds": 0,
+                      "endSeconds": 8,
+                      "ssim": 0.993646,
+                      "vmaf": 95.122504
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "originalSize": 1324893,
+        "compressedSize": 682020,
+        "sizeReductionPercent": 48.52263541282201,
+        "ssim": 0.993646,
+        "vmaf": 95.122504,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 1324893,
+        "compressedBitrate": 682020,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.993646,
+              "vmaf": 95.122504
+            }
+          ]
+        }
+      },
+      "smartpressVsBaseline": {
+        "compressedBytes": 70090,
+        "sizeReductionPoints": -5.29,
+        "ssim": 0.000971,
+        "vmaf": 0.427083
+      },
+      "smartpressVsFixedBitrate": {
+        "compressedBytes": -118898,
+        "sizeReductionPoints": 8.974,
+        "ssim": -0.001158,
+        "vmaf": -0.352626
+      }
+    },
+    {
+      "name": "Beachfront B-Roll - Night Traffic Time Lapse",
+      "kind": "video",
+      "synthetic": false,
+      "input": "data/benchmark/holdout/clips/commons-beachfront-night-traffic.mp4",
+      "source": "https://commons.wikimedia.org/wiki/File:Beachfront_B-Roll-_Night_Traffic_Time_Lapse_(Free_to_Use_HD_Stock_Video_Footage).webm",
+      "license": "CC BY 3.0",
+      "category": "night/low-light",
+      "corpus": "holdout",
+      "sourceClipId": "commons-beachfront-night-traffic",
+      "split": "holdout",
+      "provenance": {
+        "sourceClipId": "commons-beachfront-night-traffic",
+        "sourceProvider": "wikimedia-commons",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Beachfront_B-Roll-_Night_Traffic_Time_Lapse_(Free_to_Use_HD_Stock_Video_Footage).webm",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "licenseEvidence": "The Wikimedia Commons file page declares CC BY 3.0, which permits sharing and adaptation for any purpose, including commercially. Verified 2026-11-27.",
+        "attribution": "\"Beachfront B-Roll: Night Traffic Time Lapse (Free to Use HD Stock Video Footage)\" by Beachfront B-Roll: Free Stock Footage, via Wikimedia Commons, licensed under CC BY 3.0; cropped, resized and transcoded for the benchmark.",
+        "evaluationAllowed": true,
+        "redistributionOfDerivedClipsAllowed": true,
+        "split": "holdout",
+        "transformedForBenchmark": true,
+        "transformation": {
+          "startSeconds": 2,
+          "durationSeconds": 8,
+          "width": 960,
+          "height": 540,
+          "frameRate": 30,
+          "videoCodec": "libx264",
+          "crf": 16,
+          "preset": "medium",
+          "pixelFormat": "yuv420p",
+          "audioCodec": "aac",
+          "audioBitrateKbps": 128,
+          "fit": "contain-with-black-padding"
+        }
+      },
+      "inputBytes": 3530995,
+      "durationSeconds": 8,
+      "sampleCount": 12,
+      "segmentCount": 1,
+      "segments": [
+        {
+          "startSeconds": 0,
+          "endSeconds": 8,
+          "frameCount": 12,
+          "features": {
+            "motion": 0.07989960264408795,
+            "sceneCutRatio": 0,
+            "complexity": 0.026200191168734236,
+            "edgeRatio": 0.05001560549313358,
+            "textRisk": 0.1395285199333935,
+            "darkRatio": 0.6042418981481481,
+            "noise": 0.00155348505820841,
+            "contrast": 0.11000095565722896,
+            "entropy": 0.7422754725819617
+          }
+        }
+      ],
+      "features": {
+        "motion": 0.07989960264408795,
+        "sceneCutRatio": 0,
+        "complexity": 0.026200191168734236,
+        "edgeRatio": 0.05001560549313358,
+        "textRisk": 0.1395285199333935,
+        "darkRatio": 0.6042418981481481,
+        "noise": 0.00155348505820841,
+        "contrast": 0.11000095565722896,
+        "entropy": 0.7422754725819617
+      },
+      "scenario": "高動態內容",
+      "baseline": {
+        "strategy": "preset-crf",
+        "parameters": {
+          "crf": 23,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "encodingMs": 1518.8,
+        "originalSize": 3530995,
+        "compressedSize": 1777938,
+        "sizeReductionPercent": 49.64767721279696,
+        "ssim": 0.993177,
+        "vmaf": 96.79166,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 3530995,
+        "compressedBitrate": 1777938,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.993177,
+              "vmaf": 96.79166
+            }
+          ]
+        }
+      },
+      "fixedBitrate": {
+        "strategy": "fixed-abr",
+        "parameters": {
+          "videoBitrateKbps": 700,
+          "maxrateKbps": 700,
+          "bufferKbps": 1400,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "encodingMs": 1235.3,
+        "originalSize": 3530995,
+        "compressedSize": 767820,
+        "sizeReductionPercent": 78.25485450984779,
+        "ssim": 0.980603,
+        "vmaf": 80.95836,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 3530995,
+        "compressedBitrate": 767820,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.980603,
+              "vmaf": 80.95836
+            }
+          ]
+        }
+      },
+      "smartpress": {
+        "strategy": "content-aware",
+        "parameters": {
+          "crf": 22,
+          "preset": "medium",
+          "audioBitrate": null
+        },
+        "initialParameters": {
+          "crf": 22,
+          "preset": "medium",
+          "audioBitrate": null
+        },
+        "model": "smartpress-content-policy-v4",
+        "confidence": 90,
+        "mixedContent": false,
+        "scenarioDistribution": [
+          {
+            "profile": "high_motion",
+            "label": "高動態內容",
+            "frameCount": 12
+          }
+        ],
+        "reasons": [
+          "已從 12 幀均勻抽樣建立內容畫像：「高動態內容」。",
+          "抽樣完整度 90%。"
+        ],
+        "analysisMs": 163.7,
+        "encodingMs": 1506.6,
+        "analysisPlusEncodingMs": 1670.3,
+        "qualityLoop": {
+          "target": {
+            "ssim": 0.97,
+            "vmaf": 90,
+            "crfStep": 2
+          },
+          "adjusted": false,
+          "attempts": 1,
+          "history": [
+            {
+              "attempt": 1,
+              "crf": 22,
+              "metrics": {
+                "originalSize": 3530995,
+                "compressedSize": 1963207,
+                "sizeReductionPercent": 44.40074256689687,
+                "ssim": 0.993818,
+                "vmaf": 97.052949,
+                "originalDuration": 8,
+                "compressedDuration": 8,
+                "originalBitrate": 3530995,
+                "compressedBitrate": 1963207,
+                "qualitySampling": {
+                  "strategy": "full-video",
+                  "segmentCount": 1,
+                  "measuredDurationSeconds": 8,
+                  "coveragePercent": 100,
+                  "segments": [
+                    {
+                      "startSeconds": 0,
+                      "endSeconds": 8,
+                      "ssim": 0.993818,
+                      "vmaf": 97.052949
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "originalSize": 3530995,
+        "compressedSize": 1963207,
+        "sizeReductionPercent": 44.40074256689687,
+        "ssim": 0.993818,
+        "vmaf": 97.052949,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 3530995,
+        "compressedBitrate": 1963207,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.993818,
+              "vmaf": 97.052949
+            }
+          ]
+        }
+      },
+      "smartpressVsBaseline": {
+        "compressedBytes": 185269,
+        "sizeReductionPoints": -5.247,
+        "ssim": 0.000641,
+        "vmaf": 0.261289
+      },
+      "smartpressVsFixedBitrate": {
+        "compressedBytes": 1195387,
+        "sizeReductionPoints": -33.854,
+        "ssim": 0.013215,
+        "vmaf": 16.094589
+      }
+    },
+    {
+      "name": "View of Jinan at night from outside the high-speed railway",
+      "kind": "video",
+      "synthetic": false,
+      "input": "data/benchmark/holdout/clips/commons-jinan-night-railway.mp4",
+      "source": "https://commons.wikimedia.org/wiki/File:View_of_Jinan_at_night_from_outside_the_high-speed_railway.webm",
+      "license": "CC BY 4.0",
+      "category": "night/low-light",
+      "corpus": "holdout",
+      "sourceClipId": "commons-jinan-night-railway",
+      "split": "holdout",
+      "provenance": {
+        "sourceClipId": "commons-jinan-night-railway",
+        "sourceProvider": "wikimedia-commons",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:View_of_Jinan_at_night_from_outside_the_high-speed_railway.webm",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "licenseEvidence": "The Wikimedia Commons file page declares CC BY 4.0, which permits sharing and adaptation for any purpose, including commercially. Verified 2026-11-27.",
+        "attribution": "\"View of Jinan at night from outside the high-speed railway\" by Fumikas Sagisavas, via Wikimedia Commons, licensed under CC BY 4.0; cropped, resized and transcoded for the benchmark.",
+        "evaluationAllowed": true,
+        "redistributionOfDerivedClipsAllowed": true,
+        "split": "holdout",
+        "transformedForBenchmark": true,
+        "transformation": {
+          "startSeconds": 2.5,
+          "durationSeconds": 8,
+          "width": 960,
+          "height": 540,
+          "frameRate": 30,
+          "videoCodec": "libx264",
+          "crf": 16,
+          "preset": "medium",
+          "pixelFormat": "yuv420p",
+          "audioCodec": "aac",
+          "audioBitrateKbps": 128,
+          "fit": "contain-with-black-padding"
+        }
+      },
+      "inputBytes": 2209395,
+      "durationSeconds": 8,
+      "sampleCount": 12,
+      "segmentCount": 1,
+      "segments": [
+        {
+          "startSeconds": 0,
+          "endSeconds": 8,
+          "frameCount": 12,
+          "features": {
+            "motion": 0.1083003688849277,
+            "sceneCutRatio": 0,
+            "complexity": 0.022949549051477,
+            "edgeRatio": 0.048852554589781653,
+            "textRisk": 0.16449955032328126,
+            "darkRatio": 0.25214409722222225,
+            "noise": 0.001433730436662773,
+            "contrast": 0.17014433791483174,
+            "entropy": 0.8372400507356584
+          }
+        }
+      ],
+      "features": {
+        "motion": 0.1083003688849277,
+        "sceneCutRatio": 0,
+        "complexity": 0.022949549051477,
+        "edgeRatio": 0.048852554589781653,
+        "textRisk": 0.16449955032328126,
+        "darkRatio": 0.25214409722222225,
+        "noise": 0.001433730436662773,
+        "contrast": 0.17014433791483174,
+        "entropy": 0.8372400507356584
+      },
+      "scenario": "高動態內容",
+      "baseline": {
+        "strategy": "preset-crf",
+        "parameters": {
+          "crf": 23,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "encodingMs": 1348.1,
+        "originalSize": 2209395,
+        "compressedSize": 1154109,
+        "sizeReductionPercent": 47.76357328589953,
+        "ssim": 0.994068,
+        "vmaf": 95.807002,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 2209395,
+        "compressedBitrate": 1154109,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.994068,
+              "vmaf": 95.807002
+            }
+          ]
+        }
+      },
+      "fixedBitrate": {
+        "strategy": "fixed-abr",
+        "parameters": {
+          "videoBitrateKbps": 700,
+          "maxrateKbps": 700,
+          "bufferKbps": 1400,
+          "preset": "medium",
+          "audioBitrate": 128
+        },
+        "encodingMs": 1303.4,
+        "originalSize": 2209395,
+        "compressedSize": 877008,
+        "sizeReductionPercent": 60.30551350030212,
+        "ssim": 0.991469,
+        "vmaf": 92.399645,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 2209395,
+        "compressedBitrate": 877008,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.991469,
+              "vmaf": 92.399645
+            }
+          ]
+        }
+      },
+      "smartpress": {
+        "strategy": "content-aware",
+        "parameters": {
+          "crf": 22,
+          "preset": "fast",
+          "audioBitrate": 128
+        },
+        "initialParameters": {
+          "crf": 22,
+          "preset": "fast",
+          "audioBitrate": 128
+        },
+        "model": "smartpress-content-policy-v4",
+        "confidence": 90,
+        "mixedContent": false,
+        "scenarioDistribution": [
+          {
+            "profile": "high_motion",
+            "label": "高動態內容",
+            "frameCount": 12
+          }
+        ],
+        "reasons": [
+          "已從 12 幀均勻抽樣建立內容畫像：「高動態內容」。",
+          "抽樣完整度 90%。",
+          "音軌採用 AAC 128 kbps，配合平衡媒體目標。"
+        ],
+        "analysisMs": 141.3,
+        "encodingMs": 1213.3,
+        "analysisPlusEncodingMs": 1354.6,
+        "qualityLoop": {
+          "target": {
+            "ssim": 0.97,
+            "vmaf": 90,
+            "crfStep": 2
+          },
+          "adjusted": false,
+          "attempts": 1,
+          "history": [
+            {
+              "attempt": 1,
+              "crf": 22,
+              "metrics": {
+                "originalSize": 2209395,
+                "compressedSize": 1329620,
+                "sizeReductionPercent": 39.8197244041921,
+                "ssim": 0.994787,
+                "vmaf": 96.423407,
+                "originalDuration": 8,
+                "compressedDuration": 8,
+                "originalBitrate": 2209395,
+                "compressedBitrate": 1329620,
+                "qualitySampling": {
+                  "strategy": "full-video",
+                  "segmentCount": 1,
+                  "measuredDurationSeconds": 8,
+                  "coveragePercent": 100,
+                  "segments": [
+                    {
+                      "startSeconds": 0,
+                      "endSeconds": 8,
+                      "ssim": 0.994787,
+                      "vmaf": 96.423407
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "originalSize": 2209395,
+        "compressedSize": 1329620,
+        "sizeReductionPercent": 39.8197244041921,
+        "ssim": 0.994787,
+        "vmaf": 96.423407,
+        "originalDuration": 8,
+        "compressedDuration": 8,
+        "originalBitrate": 2209395,
+        "compressedBitrate": 1329620,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "segmentCount": 1,
+          "measuredDurationSeconds": 8,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 8,
+              "ssim": 0.994787,
+              "vmaf": 96.423407
+            }
+          ]
+        }
+      },
+      "smartpressVsBaseline": {
+        "compressedBytes": 175511,
+        "sizeReductionPoints": -7.944,
+        "ssim": 0.000719,
+        "vmaf": 0.616405
+      },
+      "smartpressVsFixedBitrate": {
+        "compressedBytes": 452612,
+        "sizeReductionPoints": -20.486,
+        "ssim": 0.003318,
+        "vmaf": 4.023762
+      }
+    }
+  ]
+}

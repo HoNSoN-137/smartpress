@@ -1,0 +1,640 @@
+{
+  "generatedAt": "2026-11-28T09:20:04.754Z",
+  "experiment": "Local compression-sensitivity training dataset",
+  "sources": {
+    "manifest": "data/modelarts/development-v5-manifest.json",
+    "benchmark": "data/benchmark-results-modelarts-v5-run1.json"
+  },
+  "holdoutExclusion": {
+    "manifest": "data/benchmark/holdout-manifest.json",
+    "overlappingClips": 0
+  },
+  "qualityTarget": {
+    "ssim": 0.97,
+    "vmaf": 90
+  },
+  "candidateCrfs": [
+    16,
+    18,
+    20,
+    22,
+    24,
+    26,
+    28
+  ],
+  "codec": "libx264",
+  "preset": "medium",
+  "audioBitrate": 128,
+  "rows": [
+    {
+      "cohort": "expanded-v5",
+      "name": "commons-14786042",
+      "sourceClipId": "commons-14786042",
+      "input": "data/modelarts/development-v5/clips/commons-14786042.mp4",
+      "source": "https://commons.wikimedia.org/wiki/File:Berbera-cityscape-morning.ogv",
+      "category": "city/traffic",
+      "label": "city_motion",
+      "split": "train",
+      "durationSeconds": 6,
+      "inputBytes": 1454477,
+      "metadata": {
+        "duration": 6,
+        "size": 1454477,
+        "bitrate": 1939302,
+        "width": 1280,
+        "height": 720,
+        "frameRate": 24,
+        "videoCodec": "h264",
+        "audioCodec": null,
+        "hasAudio": false
+      },
+      "features": {
+        "motion": 0.10440463458110516,
+        "sceneCutRatio": 0,
+        "complexity": 0.07968727700252598,
+        "edgeRatio": 0.23484794949709095,
+        "textRisk": 0.49175781230473575,
+        "darkRatio": 0.02222077546296296,
+        "noise": 0.002242346142283773,
+        "contrast": 0.1534033404666045,
+        "entropy": 0.8527032622915404
+      },
+      "segments": [
+        {
+          "startSeconds": 0,
+          "endSeconds": 6,
+          "frameCount": 12,
+          "features": {
+            "motion": 0.10440463458110516,
+            "sceneCutRatio": 0,
+            "complexity": 0.07968727700252598,
+            "edgeRatio": 0.23484794949709095,
+            "textRisk": 0.49175781230473575,
+            "darkRatio": 0.02222077546296296,
+            "noise": 0.002242346142283773,
+            "contrast": 0.1534033404666045,
+            "entropy": 0.8527032622915404
+          }
+        }
+      ],
+      "inference": null,
+      "baseline": {
+        "parameters": {
+          "crf": 22,
+          "preset": "fast",
+          "audioBitrate": null
+        },
+        "encodingMs": 4054,
+        "compressedSize": 1166075,
+        "sizeReductionPercent": 19.828570682107728,
+        "ssim": 0.993322,
+        "vmaf": 99.945477,
+        "qualityPassed": true,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "profile": "full",
+          "vmafThreads": 2,
+          "vmafFrameSubsample": 1,
+          "segmentCount": 1,
+          "measuredDurationSeconds": 6,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 6,
+              "ssim": 0.993322,
+              "vmaf": 99.945477
+            }
+          ]
+        },
+        "refined": false
+      },
+      "candidates": [
+        {
+          "parameters": {
+            "crf": 16,
+            "preset": "medium",
+            "audioBitrate": null
+          },
+          "encodingMs": 4440,
+          "compressedSize": 2044315,
+          "sizeReductionPercent": 0,
+          "ssim": 0.996312,
+          "vmaf": 99.977707,
+          "qualityPassed": true,
+          "qualitySampling": {
+            "strategy": "full-video",
+            "profile": "full",
+            "vmafThreads": 2,
+            "vmafFrameSubsample": 1,
+            "segmentCount": 1,
+            "measuredDurationSeconds": 6,
+            "coveragePercent": 100,
+            "segments": [
+              {
+                "startSeconds": 0,
+                "endSeconds": 6,
+                "ssim": 0.996312,
+                "vmaf": 99.977707
+              }
+            ]
+          }
+        },
+        {
+          "parameters": {
+            "crf": 18,
+            "preset": "medium",
+            "audioBitrate": null
+          },
+          "encodingMs": 4397,
+          "compressedSize": 1729941,
+          "sizeReductionPercent": 0,
+          "ssim": 0.995622,
+          "vmaf": 99.97471,
+          "qualityPassed": true,
+          "qualitySampling": {
+            "strategy": "full-video",
+            "profile": "full",
+            "vmafThreads": 2,
+            "vmafFrameSubsample": 1,
+            "segmentCount": 1,
+            "measuredDurationSeconds": 6,
+            "coveragePercent": 100,
+            "segments": [
+              {
+                "startSeconds": 0,
+                "endSeconds": 6,
+                "ssim": 0.995622,
+                "vmaf": 99.97471
+              }
+            ]
+          }
+        },
+        {
+          "parameters": {
+            "crf": 20,
+            "preset": "medium",
+            "audioBitrate": null
+          },
+          "encodingMs": 4407,
+          "compressedSize": 1419936,
+          "sizeReductionPercent": 2.374805514284517,
+          "ssim": 0.994689,
+          "vmaf": 99.969804,
+          "qualityPassed": true,
+          "qualitySampling": {
+            "strategy": "full-video",
+            "profile": "full",
+            "vmafThreads": 2,
+            "vmafFrameSubsample": 1,
+            "segmentCount": 1,
+            "measuredDurationSeconds": 6,
+            "coveragePercent": 100,
+            "segments": [
+              {
+                "startSeconds": 0,
+                "endSeconds": 6,
+                "ssim": 0.994689,
+                "vmaf": 99.969804
+              }
+            ]
+          }
+        },
+        {
+          "parameters": {
+            "crf": 22,
+            "preset": "medium",
+            "audioBitrate": null
+          },
+          "encodingMs": 4277,
+          "compressedSize": 1150762,
+          "sizeReductionPercent": 20.881388980368886,
+          "ssim": 0.993315,
+          "vmaf": 99.964107,
+          "qualityPassed": true,
+          "qualitySampling": {
+            "strategy": "full-video",
+            "profile": "full",
+            "vmafThreads": 2,
+            "vmafFrameSubsample": 1,
+            "segmentCount": 1,
+            "measuredDurationSeconds": 6,
+            "coveragePercent": 100,
+            "segments": [
+              {
+                "startSeconds": 0,
+                "endSeconds": 6,
+                "ssim": 0.993315,
+                "vmaf": 99.964107
+              }
+            ]
+          }
+        },
+        {
+          "parameters": {
+            "crf": 24,
+            "preset": "medium",
+            "audioBitrate": null
+          },
+          "encodingMs": 4228,
+          "compressedSize": 914469,
+          "sizeReductionPercent": 37.127297303429344,
+          "ssim": 0.991322,
+          "vmaf": 99.825611,
+          "qualityPassed": true,
+          "qualitySampling": {
+            "strategy": "full-video",
+            "profile": "full",
+            "vmafThreads": 2,
+            "vmafFrameSubsample": 1,
+            "segmentCount": 1,
+            "measuredDurationSeconds": 6,
+            "coveragePercent": 100,
+            "segments": [
+              {
+                "startSeconds": 0,
+                "endSeconds": 6,
+                "ssim": 0.991322,
+                "vmaf": 99.825611
+              }
+            ]
+          }
+        },
+        {
+          "parameters": {
+            "crf": 26,
+            "preset": "medium",
+            "audioBitrate": null
+          },
+          "encodingMs": 4122,
+          "compressedSize": 716158,
+          "sizeReductionPercent": 50.76182022816449,
+          "ssim": 0.988782,
+          "vmaf": 99.180056,
+          "qualityPassed": true,
+          "qualitySampling": {
+            "strategy": "full-video",
+            "profile": "full",
+            "vmafThreads": 2,
+            "vmafFrameSubsample": 1,
+            "segmentCount": 1,
+            "measuredDurationSeconds": 6,
+            "coveragePercent": 100,
+            "segments": [
+              {
+                "startSeconds": 0,
+                "endSeconds": 6,
+                "ssim": 0.988782,
+                "vmaf": 99.180056
+              }
+            ]
+          }
+        },
+        {
+          "parameters": {
+            "crf": 28,
+            "preset": "medium",
+            "audioBitrate": null
+          },
+          "encodingMs": 3845,
+          "compressedSize": 555470,
+          "sizeReductionPercent": 61.80964016619033,
+          "ssim": 0.985586,
+          "vmaf": 97.877856,
+          "qualityPassed": true,
+          "qualitySampling": {
+            "strategy": "full-video",
+            "profile": "full",
+            "vmafThreads": 2,
+            "vmafFrameSubsample": 1,
+            "segmentCount": 1,
+            "measuredDurationSeconds": 6,
+            "coveragePercent": 100,
+            "segments": [
+              {
+                "startSeconds": 0,
+                "endSeconds": 6,
+                "ssim": 0.985586,
+                "vmaf": 97.877856
+              }
+            ]
+          }
+        }
+      ],
+      "targets": {
+        "qualityFloorCrf": 28,
+        "qualityFloorPassed": true,
+        "equalSizeCrf": 22,
+        "equalSizeMet": true,
+        "equalSizeVmaf": 99.964107,
+        "equalSizeSsim": 0.993315,
+        "baselineSize": 1166075
+      }
+    },
+    {
+      "cohort": "expanded-v5",
+      "name": "commons-10108780",
+      "sourceClipId": "commons-10108780",
+      "input": "data/modelarts/development-v5/clips/commons-10108780.mp4",
+      "source": "https://commons.wikimedia.org/wiki/File:E18-Lysaker_(01).ogv",
+      "category": "city/traffic",
+      "label": "city_motion",
+      "split": "train",
+      "durationSeconds": 6,
+      "inputBytes": 2514562,
+      "metadata": {
+        "duration": 6,
+        "size": 2514562,
+        "bitrate": 3352749,
+        "width": 1280,
+        "height": 720,
+        "frameRate": 24,
+        "videoCodec": "h264",
+        "audioCodec": null,
+        "hasAudio": false
+      },
+      "features": {
+        "motion": 0.1907283682412359,
+        "sceneCutRatio": 0,
+        "complexity": 0.09994971370877043,
+        "edgeRatio": 0.28549219136456794,
+        "textRisk": 0.6192371568258305,
+        "darkRatio": 0.1479470486111111,
+        "noise": 0.0042079036581693504,
+        "contrast": 0.23411380526579598,
+        "entropy": 0.9355990235010045
+      },
+      "segments": [
+        {
+          "startSeconds": 0,
+          "endSeconds": 6,
+          "frameCount": 12,
+          "features": {
+            "motion": 0.1907283682412359,
+            "sceneCutRatio": 0,
+            "complexity": 0.09994971370877043,
+            "edgeRatio": 0.28549219136456794,
+            "textRisk": 0.6192371568258305,
+            "darkRatio": 0.1479470486111111,
+            "noise": 0.0042079036581693504,
+            "contrast": 0.23411380526579598,
+            "entropy": 0.9355990235010045
+          }
+        }
+      ],
+      "inference": null,
+      "baseline": {
+        "parameters": {
+          "crf": 20,
+          "preset": "fast",
+          "audioBitrate": null
+        },
+        "encodingMs": 4258,
+        "compressedSize": 2279375,
+        "sizeReductionPercent": 9.353000641861286,
+        "ssim": 0.992932,
+        "vmaf": 99.97042,
+        "qualityPassed": true,
+        "qualitySampling": {
+          "strategy": "full-video",
+          "profile": "full",
+          "vmafThreads": 2,
+          "vmafFrameSubsample": 1,
+          "segmentCount": 1,
+          "measuredDurationSeconds": 6,
+          "coveragePercent": 100,
+          "segments": [
+            {
+              "startSeconds": 0,
+              "endSeconds": 6,
+              "ssim": 0.992932,
+              "vmaf": 99.97042
+            }
+          ]
+        },
+        "refined": false
+      },
+      "candidates": [
+        {
+          "parameters": {
+            "crf": 16,
+            "preset": "medium",
+            "audioBitrate": null
+          },
+          "encodingMs": 4962,
+          "compressedSize": 3269330,
+          "sizeReductionPercent": 0,
+          "ssim": 0.995116,
+          "vmaf": 99.976724,
+          "qualityPassed": true,
+          "qualitySampling": {
+            "strategy": "full-video",
+            "profile": "full",
+            "vmafThreads": 2,
+            "vmafFrameSubsample": 1,
+            "segmentCount": 1,
+            "measuredDurationSeconds": 6,
+            "coveragePercent": 100,
+            "segments": [
+              {
+                "startSeconds": 0,
+                "endSeconds": 6,
+                "ssim": 0.995116,
+                "vmaf": 99.976724
+              }
+            ]
+          }
+        },
+        {
+          "parameters": {
+            "crf": 18,
+            "preset": "medium",
+            "audioBitrate": null
+          },
+          "encodingMs": 4842,
+          "compressedSize": 2731700,
+          "sizeReductionPercent": 0,
+          "ssim": 0.994175,
+          "vmaf": 99.973545,
+          "qualityPassed": true,
+          "qualitySampling": {
+            "strategy": "full-video",
+            "profile": "full",
+            "vmafThreads": 2,
+            "vmafFrameSubsample": 1,
+            "segmentCount": 1,
+            "measuredDurationSeconds": 6,
+            "coveragePercent": 100,
+            "segments": [
+              {
+                "startSeconds": 0,
+                "endSeconds": 6,
+                "ssim": 0.994175,
+                "vmaf": 99.973545
+              }
+            ]
+          }
+        },
+        {
+          "parameters": {
+            "crf": 20,
+            "preset": "medium",
+            "audioBitrate": null
+          },
+          "encodingMs": 4594,
+          "compressedSize": 2232582,
+          "sizeReductionPercent": 11.213881383716128,
+          "ssim": 0.992787,
+          "vmaf": 99.970082,
+          "qualityPassed": true,
+          "qualitySampling": {
+            "strategy": "full-video",
+            "profile": "full",
+            "vmafThreads": 2,
+            "vmafFrameSubsample": 1,
+            "segmentCount": 1,
+            "measuredDurationSeconds": 6,
+            "coveragePercent": 100,
+            "segments": [
+              {
+                "startSeconds": 0,
+                "endSeconds": 6,
+                "ssim": 0.992787,
+                "vmaf": 99.970082
+              }
+            ]
+          }
+        },
+        {
+          "parameters": {
+            "crf": 22,
+            "preset": "medium",
+            "audioBitrate": null
+          },
+          "encodingMs": 4734,
+          "compressedSize": 1796039,
+          "sizeReductionPercent": 28.574479372550766,
+          "ssim": 0.990558,
+          "vmaf": 99.966709,
+          "qualityPassed": true,
+          "qualitySampling": {
+            "strategy": "full-video",
+            "profile": "full",
+            "vmafThreads": 2,
+            "vmafFrameSubsample": 1,
+            "segmentCount": 1,
+            "measuredDurationSeconds": 6,
+            "coveragePercent": 100,
+            "segments": [
+              {
+                "startSeconds": 0,
+                "endSeconds": 6,
+                "ssim": 0.990558,
+                "vmaf": 99.966709
+              }
+            ]
+          }
+        },
+        {
+          "parameters": {
+            "crf": 24,
+            "preset": "medium",
+            "audioBitrate": null
+          },
+          "encodingMs": 4577,
+          "compressedSize": 1423378,
+          "sizeReductionPercent": 43.394595162099804,
+          "ssim": 0.987522,
+          "vmaf": 99.956904,
+          "qualityPassed": true,
+          "qualitySampling": {
+            "strategy": "full-video",
+            "profile": "full",
+            "vmafThreads": 2,
+            "vmafFrameSubsample": 1,
+            "segmentCount": 1,
+            "measuredDurationSeconds": 6,
+            "coveragePercent": 100,
+            "segments": [
+              {
+                "startSeconds": 0,
+                "endSeconds": 6,
+                "ssim": 0.987522,
+                "vmaf": 99.956904
+              }
+            ]
+          }
+        },
+        {
+          "parameters": {
+            "crf": 26,
+            "preset": "medium",
+            "audioBitrate": null
+          },
+          "encodingMs": 4653,
+          "compressedSize": 1125551,
+          "sizeReductionPercent": 55.23868570351418,
+          "ssim": 0.98382,
+          "vmaf": 99.946383,
+          "qualityPassed": true,
+          "qualitySampling": {
+            "strategy": "full-video",
+            "profile": "full",
+            "vmafThreads": 2,
+            "vmafFrameSubsample": 1,
+            "segmentCount": 1,
+            "measuredDurationSeconds": 6,
+            "coveragePercent": 100,
+            "segments": [
+              {
+                "startSeconds": 0,
+                "endSeconds": 6,
+                "ssim": 0.98382,
+                "vmaf": 99.946383
+              }
+            ]
+          }
+        },
+        {
+          "parameters": {
+            "crf": 28,
+            "preset": "medium",
+            "audioBitrate": null
+          },
+          "encodingMs": 3742,
+          "compressedSize": 895506,
+          "sizeReductionPercent": 64.38719745227996,
+          "ssim": 0.979252,
+          "vmaf": 99.911199,
+          "qualityPassed": true,
+          "qualitySampling": {
+            "strategy": "full-video",
+            "profile": "full",
+            "vmafThreads": 2,
+            "vmafFrameSubsample": 1,
+            "segmentCount": 1,
+            "measuredDurationSeconds": 6,
+            "coveragePercent": 100,
+            "segments": [
+              {
+                "startSeconds": 0,
+                "endSeconds": 6,
+                "ssim": 0.979252,
+                "vmaf": 99.911199
+              }
+            ]
+          }
+        }
+      ],
+      "targets": {
+        "qualityFloorCrf": 28,
+        "qualityFloorPassed": true,
+        "equalSizeCrf": 20,
+        "equalSizeMet": true,
+        "equalSizeVmaf": 99.970082,
+        "equalSizeSsim": 0.992787,
+        "baselineSize": 2279375
+      }
+    }
+  ]
+}

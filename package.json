@@ -1,0 +1,35 @@
+{
+  "name": "smartpress",
+  "version": "0.10.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs",
+    "test": "node --test",
+    "benchmark": "node benchmark.mjs",
+    "benchmark:modelarts": "node --env-file=.env benchmark.mjs --with-modelarts",
+    "benchmark:modelarts-mock": "node benchmark.mjs --mock-modelarts",
+    "benchmark:holdout": "node benchmark.mjs --corpus=holdout",
+    "benchmark:holdout-modelarts": "node --env-file=.env benchmark.mjs --corpus=holdout --with-modelarts",
+    "benchmark:holdout-modelarts-mock": "node benchmark.mjs --corpus=holdout --mock-modelarts",
+    "benchmark:target-size": "node target-size-benchmark.mjs",
+    "benchmark:target-size:full": "node target-size-benchmark.mjs --full",
+    "benchmark:ecs": "node scripts/run-ecs-benchmark.mjs",
+    "prepare:holdout": "node scripts/prepare-holdout-corpus.mjs",
+    "summarize:semantic-rescue": "node scripts/summarize-semantic-rescue.mjs",
+    "summarize:semantic-rescue:holdout": "node scripts/summarize-semantic-rescue.mjs --input=data/benchmark-holdout-modelarts.json --output=data/semantic-rescue-holdout-summary.json --markdown=data/semantic-rescue-holdout-summary.md",
+    "demo": "node scripts/demo.mjs",
+    "prepare:modelarts-data": "node scripts/prepare-modelarts-dataset.mjs",
+    "prepare:modelarts-data:v5": "node scripts/prepare-modelarts-dataset.mjs --manifest data/modelarts/development-v5-manifest.json --output-dir data/modelarts/dataset-v5 --manifest-output data/modelarts/dataset-v5-manifest.json --frames-per-clip 12 --validation-clips-per-class 2 --min-clips-per-class 10 --require-balanced --require-source-clip-id",
+    "analyze:semantic-errors": "node scripts/analyze-semantic-errors.mjs",
+    "build:sensitivity-data": "node scripts/build-sensitivity-dataset.mjs --concurrency=2",
+    "train:semantic-calibration": "node scripts/train-semantic-calibration.mjs",
+    "train:sensitivity": "node scripts/train-sensitivity-policy.mjs",
+    "benchmark:sensitivity-holdout": "node scripts/benchmark-sensitivity-holdout.mjs --concurrency=2",
+    "summarize:sensitivity": "node scripts/summarize-sensitivity-results.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

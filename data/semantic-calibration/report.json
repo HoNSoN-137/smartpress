@@ -1,0 +1,3209 @@
+{
+  "generatedAt": "2026-11-28T10:17:05.775Z",
+  "experiment": "Source-clip out-of-fold measured-feature semantic calibration with saved ModelArts score fusion",
+  "modelId": "smartpress-semantic-calibration-v1",
+  "protocol": {
+    "uniqueDevelopmentRows": 70,
+    "savedInferenceRowsJoinedWithoutDuplication": 20,
+    "sourceClipFolds": 5,
+    "holdoutRows": 21,
+    "developmentHoldoutOverlap": 0,
+    "holdoutUsedForTrainingOrTuning": false,
+    "finalRefit": "All 70 unique development clips after out-of-fold selection"
+  },
+  "selection": {
+    "regularizationCandidates": [
+      {
+        "l2": 0.01,
+        "accuracy": 0.4142857142857143,
+        "macroF1": 0.40542283899205617,
+        "presentClassMacroF1": 0.40542283899205617
+      },
+      {
+        "l2": 0.001,
+        "accuracy": 0.4,
+        "macroF1": 0.39421478597679965,
+        "presentClassMacroF1": 0.39421478597679965
+      },
+      {
+        "l2": 0.1,
+        "accuracy": 0.4142857142857143,
+        "macroF1": 0.38280335225415324,
+        "presentClassMacroF1": 0.38280335225415324
+      },
+      {
+        "l2": 1,
+        "accuracy": 0.37142857142857144,
+        "macroF1": 0.314936291778397,
+        "presentClassMacroF1": 0.314936291778397
+      }
+    ],
+    "selectedL2": 0.01,
+    "fusionCandidates": [
+      {
+        "fusionWeight": 0,
+        "accuracy": 0.9,
+        "macroF1": 0.8795918367346939,
+        "presentClassMacroF1": 0.8795918367346939
+      },
+      {
+        "fusionWeight": 0.1,
+        "accuracy": 0.85,
+        "macroF1": 0.8306122448979592,
+        "presentClassMacroF1": 0.8306122448979592
+      },
+      {
+        "fusionWeight": 0.2,
+        "accuracy": 0.85,
+        "macroF1": 0.8306122448979592,
+        "presentClassMacroF1": 0.8306122448979592
+      },
+      {
+        "fusionWeight": 0.35,
+        "accuracy": 0.85,
+        "macroF1": 0.8306122448979592,
+        "presentClassMacroF1": 0.8306122448979592
+      },
+      {
+        "fusionWeight": 0.5,
+        "accuracy": 0.85,
+        "macroF1": 0.8306122448979592,
+        "presentClassMacroF1": 0.8306122448979592
+      },
+      {
+        "fusionWeight": 0.65,
+        "accuracy": 0.65,
+        "macroF1": 0.5874149659863946,
+        "presentClassMacroF1": 0.5874149659863946
+      },
+      {
+        "fusionWeight": 0.8,
+        "accuracy": 0.35,
+        "macroF1": 0.3197278911564626,
+        "presentClassMacroF1": 0.3197278911564626
+      },
+      {
+        "fusionWeight": 1,
+        "accuracy": 0.2,
+        "macroF1": 0.1836734693877551,
+        "presentClassMacroF1": 0.1836734693877551
+      }
+    ],
+    "selectedFusionWeight": 0
+  },
+  "developmentOutOfFold": {
+    "measuredFeatureOnlyAll70": {
+      "sampleCount": 70,
+      "accuracy": 0.4142857142857143,
+      "macroF1": 0.40542283899205617,
+      "presentClassMacroF1": 0.40542283899205617,
+      "presentLabels": [
+        "city_motion",
+        "crowd_motion",
+        "high_motion",
+        "low_light",
+        "nature_detail",
+        "portrait",
+        "text_screen"
+      ],
+      "absentLabels": [],
+      "perClass": {
+        "city_motion": {
+          "precision": 0.1111111111111111,
+          "recall": 0.1,
+          "f1": 0.10526315789473685,
+          "support": 10
+        },
+        "crowd_motion": {
+          "precision": 0.4,
+          "recall": 0.4,
+          "f1": 0.4000000000000001,
+          "support": 10
+        },
+        "high_motion": {
+          "precision": 0.2857142857142857,
+          "recall": 0.2,
+          "f1": 0.23529411764705882,
+          "support": 10
+        },
+        "low_light": {
+          "precision": 0.8181818181818182,
+          "recall": 0.9,
+          "f1": 0.8571428571428572,
+          "support": 10
+        },
+        "nature_detail": {
+          "precision": 0.2727272727272727,
+          "recall": 0.3,
+          "f1": 0.28571428571428564,
+          "support": 10
+        },
+        "portrait": {
+          "precision": 0.5,
+          "recall": 0.5,
+          "f1": 0.5,
+          "support": 10
+        },
+        "text_screen": {
+          "precision": 0.4166666666666667,
+          "recall": 0.5,
+          "f1": 0.45454545454545453,
+          "support": 10
+        }
+      },
+      "confusionMatrix": {
+        "city_motion": {
+          "city_motion": 1,
+          "crowd_motion": 2,
+          "high_motion": 2,
+          "low_light": 0,
+          "nature_detail": 2,
+          "portrait": 1,
+          "text_screen": 2
+        },
+        "crowd_motion": {
+          "city_motion": 2,
+          "crowd_motion": 4,
+          "high_motion": 1,
+          "low_light": 0,
+          "nature_detail": 2,
+          "portrait": 0,
+          "text_screen": 1
+        },
+        "high_motion": {
+          "city_motion": 2,
+          "crowd_motion": 2,
+          "high_motion": 2,
+          "low_light": 0,
+          "nature_detail": 2,
+          "portrait": 1,
+          "text_screen": 1
+        },
+        "low_light": {
+          "city_motion": 0,
+          "crowd_motion": 0,
+          "high_motion": 0,
+          "low_light": 9,
+          "nature_detail": 1,
+          "portrait": 0,
+          "text_screen": 0
+        },
+        "nature_detail": {
+          "city_motion": 2,
+          "crowd_motion": 1,
+          "high_motion": 2,
+          "low_light": 0,
+          "nature_detail": 3,
+          "portrait": 1,
+          "text_screen": 1
+        },
+        "portrait": {
+          "city_motion": 1,
+          "crowd_motion": 1,
+          "high_motion": 0,
+          "low_light": 1,
+          "nature_detail": 0,
+          "portrait": 5,
+          "text_screen": 2
+        },
+        "text_screen": {
+          "city_motion": 1,
+          "crowd_motion": 0,
+          "high_motion": 0,
+          "low_light": 1,
+          "nature_detail": 1,
+          "portrait": 2,
+          "text_screen": 5
+        }
+      },
+      "predictions": [
+        {
+          "name": "commons-14786042",
+          "sourceClipId": "commons-14786042",
+          "target": "city_motion",
+          "prediction": "high_motion",
+          "confidence": 0.4076317999149543
+        },
+        {
+          "name": "commons-10108780",
+          "sourceClipId": "commons-10108780",
+          "target": "city_motion",
+          "prediction": "crowd_motion",
+          "confidence": 0.676909000764432
+        },
+        {
+          "name": "commons-47051977",
+          "sourceClipId": "commons-47051977",
+          "target": "city_motion",
+          "prediction": "high_motion",
+          "confidence": 0.3254313327231873
+        },
+        {
+          "name": "commons-7457877",
+          "sourceClipId": "commons-7457877",
+          "target": "city_motion",
+          "prediction": "text_screen",
+          "confidence": 0.4342373344351575
+        },
+        {
+          "name": "commons-75667501",
+          "sourceClipId": "commons-75667501",
+          "target": "city_motion",
+          "prediction": "portrait",
+          "confidence": 0.2745541595232889
+        },
+        {
+          "name": "commons-8804999",
+          "sourceClipId": "commons-8804999",
+          "target": "city_motion",
+          "prediction": "city_motion",
+          "confidence": 0.44181146416407496
+        },
+        {
+          "name": "city_traffic_las_vegas_4251",
+          "sourceClipId": "mixkit-city_traffic_las_vegas_4251",
+          "target": "city_motion",
+          "prediction": "nature_detail",
+          "confidence": 0.3418591347680308
+        },
+        {
+          "name": "city_traffic_sunset_cars_1599",
+          "sourceClipId": "mixkit-city_traffic_sunset_cars_1599",
+          "target": "city_motion",
+          "prediction": "text_screen",
+          "confidence": 0.6284030667549961
+        },
+        {
+          "name": "city_traffic_times_square_day_4442",
+          "sourceClipId": "mixkit-city_traffic_times_square_day_4442",
+          "target": "city_motion",
+          "prediction": "crowd_motion",
+          "confidence": 0.38744402028486224
+        },
+        {
+          "name": "commons-129020424",
+          "sourceClipId": "commons-129020424",
+          "target": "city_motion",
+          "prediction": "nature_detail",
+          "confidence": 0.7317979981728941
+        },
+        {
+          "name": "commons-153619522",
+          "sourceClipId": "commons-153619522",
+          "target": "crowd_motion",
+          "prediction": "crowd_motion",
+          "confidence": 0.39244679064023696
+        },
+        {
+          "name": "commons-153637260",
+          "sourceClipId": "commons-153637260",
+          "target": "crowd_motion",
+          "prediction": "crowd_motion",
+          "confidence": 0.47074248542729374
+        },
+        {
+          "name": "commons-153679047",
+          "sourceClipId": "commons-153679047",
+          "target": "crowd_motion",
+          "prediction": "nature_detail",
+          "confidence": 0.4065778302690646
+        },
+        {
+          "name": "commons-20176067",
+          "sourceClipId": "commons-20176067",
+          "target": "crowd_motion",
+          "prediction": "crowd_motion",
+          "confidence": 0.5391337369425473
+        },
+        {
+          "name": "commons-21276699",
+          "sourceClipId": "commons-21276699",
+          "target": "crowd_motion",
+          "prediction": "city_motion",
+          "confidence": 0.27864026197568215
+        },
+        {
+          "name": "commons-22055291",
+          "sourceClipId": "commons-22055291",
+          "target": "crowd_motion",
+          "prediction": "text_screen",
+          "confidence": 0.38726873477115614
+        },
+        {
+          "name": "water_crowds_concert_4185",
+          "sourceClipId": "mixkit-water_crowds_concert_4185",
+          "target": "crowd_motion",
+          "prediction": "high_motion",
+          "confidence": 0.8849367117995164
+        },
+        {
+          "name": "commons-62250450",
+          "sourceClipId": "commons-62250450",
+          "target": "crowd_motion",
+          "prediction": "crowd_motion",
+          "confidence": 0.4910078806910977
+        },
+        {
+          "name": "water_crowds_street_junction_4401",
+          "sourceClipId": "mixkit-water_crowds_street_junction_4401",
+          "target": "crowd_motion",
+          "prediction": "nature_detail",
+          "confidence": 0.4832395016604861
+        },
+        {
+          "name": "commons-167907451",
+          "sourceClipId": "commons-167907451",
+          "target": "crowd_motion",
+          "prediction": "city_motion",
+          "confidence": 0.6037545092772786
+        },
+        {
+          "name": "commons-11868088",
+          "sourceClipId": "commons-11868088",
+          "target": "high_motion",
+          "prediction": "text_screen",
+          "confidence": 0.35638619940304583
+        },
+        {
+          "name": "commons-15326140",
+          "sourceClipId": "commons-15326140",
+          "target": "high_motion",
+          "prediction": "city_motion",
+          "confidence": 0.36360940918378154
+        },
+        {
+          "name": "commons-25327210",
+          "sourceClipId": "commons-25327210",
+          "target": "high_motion",
+          "prediction": "crowd_motion",
+          "confidence": 0.5058508419605373
+        },
+        {
+          "name": "commons-40111897",
+          "sourceClipId": "commons-40111897",
+          "target": "high_motion",
+          "prediction": "portrait",
+          "confidence": 0.999833470126222
+        },
+        {
+          "name": "commons-40558631",
+          "sourceClipId": "commons-40558631",
+          "target": "high_motion",
+          "prediction": "crowd_motion",
+          "confidence": 0.6714268427229524
+        },
+        {
+          "name": "sports_basketball_training_44448",
+          "sourceClipId": "mixkit-sports_basketball_training_44448",
+          "target": "high_motion",
+          "prediction": "nature_detail",
+          "confidence": 0.392634492634097
+        },
+        {
+          "name": "sports_runner_track_609",
+          "sourceClipId": "mixkit-sports_runner_track_609",
+          "target": "high_motion",
+          "prediction": "nature_detail",
+          "confidence": 0.42942278251535876
+        },
+        {
+          "name": "commons-4374959",
+          "sourceClipId": "commons-4374959",
+          "target": "high_motion",
+          "prediction": "high_motion",
+          "confidence": 0.3065971087581318
+        },
+        {
+          "name": "sports_soccer_one_on_one_43483",
+          "sourceClipId": "mixkit-sports_soccer_one_on_one_43483",
+          "target": "high_motion",
+          "prediction": "high_motion",
+          "confidence": 0.34504326574846583
+        },
+        {
+          "name": "commons-48856259",
+          "sourceClipId": "commons-48856259",
+          "target": "high_motion",
+          "prediction": "city_motion",
+          "confidence": 0.37721721158501936
+        },
+        {
+          "name": "commons-127757265",
+          "sourceClipId": "commons-127757265",
+          "target": "low_light",
+          "prediction": "low_light",
+          "confidence": 0.8050370017220698
+        },
+        {
+          "name": "commons-177546614",
+          "sourceClipId": "commons-177546614",
+          "target": "low_light",
+          "prediction": "low_light",
+          "confidence": 0.47171006723410613
+        },
+        {
+          "name": "commons-178367596",
+          "sourceClipId": "commons-178367596",
+          "target": "low_light",
+          "prediction": "low_light",
+          "confidence": 0.7815696014354715
+        },
+        {
+          "name": "commons-179965415",
+          "sourceClipId": "commons-179965415",
+          "target": "low_light",
+          "prediction": "low_light",
+          "confidence": 0.4992460648011887
+        },
+        {
+          "name": "commons-24404320",
+          "sourceClipId": "commons-24404320",
+          "target": "low_light",
+          "prediction": "low_light",
+          "confidence": 0.9294228013866842
+        },
+        {
+          "name": "night_full_moon_haze_4433",
+          "sourceClipId": "mixkit-night_full_moon_haze_4433",
+          "target": "low_light",
+          "prediction": "low_light",
+          "confidence": 0.3982546906723842
+        },
+        {
+          "name": "commons-49791414",
+          "sourceClipId": "commons-49791414",
+          "target": "low_light",
+          "prediction": "low_light",
+          "confidence": 0.7752829161948501
+        },
+        {
+          "name": "night_times_square_rain_4332",
+          "sourceClipId": "mixkit-night_times_square_rain_4332",
+          "target": "low_light",
+          "prediction": "low_light",
+          "confidence": 0.3668114724204119
+        },
+        {
+          "name": "night_tokyo_street_4451",
+          "sourceClipId": "mixkit-night_tokyo_street_4451",
+          "target": "low_light",
+          "prediction": "nature_detail",
+          "confidence": 0.4897338573491252
+        },
+        {
+          "name": "commons-24403804",
+          "sourceClipId": "commons-24403804",
+          "target": "low_light",
+          "prediction": "low_light",
+          "confidence": 0.8341160438310733
+        },
+        {
+          "name": "commons-135268695",
+          "sourceClipId": "commons-135268695",
+          "target": "nature_detail",
+          "prediction": "crowd_motion",
+          "confidence": 0.8158660534209285
+        },
+        {
+          "name": "commons-146233353",
+          "sourceClipId": "commons-146233353",
+          "target": "nature_detail",
+          "prediction": "nature_detail",
+          "confidence": 0.8127557366920769
+        },
+        {
+          "name": "commons-169009875",
+          "sourceClipId": "commons-169009875",
+          "target": "nature_detail",
+          "prediction": "city_motion",
+          "confidence": 0.3440662710874073
+        },
+        {
+          "name": "commons-200080601",
+          "sourceClipId": "commons-200080601",
+          "target": "nature_detail",
+          "prediction": "city_motion",
+          "confidence": 0.46690486843778994
+        },
+        {
+          "name": "commons-46688879",
+          "sourceClipId": "commons-46688879",
+          "target": "nature_detail",
+          "prediction": "nature_detail",
+          "confidence": 0.8369019474609474
+        },
+        {
+          "name": "nature_detail_coffee_beans_4982",
+          "sourceClipId": "mixkit-nature_detail_coffee_beans_4982",
+          "target": "nature_detail",
+          "prediction": "high_motion",
+          "confidence": 0.34404979276437925
+        },
+        {
+          "name": "commons-65240361",
+          "sourceClipId": "commons-65240361",
+          "target": "nature_detail",
+          "prediction": "nature_detail",
+          "confidence": 0.23795912884157994
+        },
+        {
+          "name": "nature_detail_flowers_1186",
+          "sourceClipId": "mixkit-nature_detail_flowers_1186",
+          "target": "nature_detail",
+          "prediction": "text_screen",
+          "confidence": 0.6755097274850708
+        },
+        {
+          "name": "nature_detail_waterfall_2213",
+          "sourceClipId": "mixkit-nature_detail_waterfall_2213",
+          "target": "nature_detail",
+          "prediction": "portrait",
+          "confidence": 0.48364538437793103
+        },
+        {
+          "name": "commons-81722599",
+          "sourceClipId": "commons-81722599",
+          "target": "nature_detail",
+          "prediction": "high_motion",
+          "confidence": 0.2512780939530407
+        },
+        {
+          "name": "commons-156778732",
+          "sourceClipId": "commons-156778732",
+          "target": "portrait",
+          "prediction": "text_screen",
+          "confidence": 0.3908360468795905
+        },
+        {
+          "name": "commons-31324968",
+          "sourceClipId": "commons-31324968",
+          "target": "portrait",
+          "prediction": "portrait",
+          "confidence": 0.4226543307208886
+        },
+        {
+          "name": "commons-31735425",
+          "sourceClipId": "commons-31735425",
+          "target": "portrait",
+          "prediction": "portrait",
+          "confidence": 0.718618644345187
+        },
+        {
+          "name": "commons-31735426",
+          "sourceClipId": "commons-31735426",
+          "target": "portrait",
+          "prediction": "portrait",
+          "confidence": 0.48556434747710014
+        },
+        {
+          "name": "commons-33564200",
+          "sourceClipId": "commons-33564200",
+          "target": "portrait",
+          "prediction": "crowd_motion",
+          "confidence": 0.49323512527586677
+        },
+        {
+          "name": "people_interviewer_listening_52190",
+          "sourceClipId": "mixkit-people_interviewer_listening_52190",
+          "target": "portrait",
+          "prediction": "city_motion",
+          "confidence": 0.3294300009989254
+        },
+        {
+          "name": "people_podcast_listener_52195",
+          "sourceClipId": "mixkit-people_podcast_listener_52195",
+          "target": "portrait",
+          "prediction": "portrait",
+          "confidence": 0.4197064785054841
+        },
+        {
+          "name": "commons-33564696",
+          "sourceClipId": "commons-33564696",
+          "target": "portrait",
+          "prediction": "portrait",
+          "confidence": 0.4709369407361052
+        },
+        {
+          "name": "people_podcast_woman_52184",
+          "sourceClipId": "mixkit-people_podcast_woman_52184",
+          "target": "portrait",
+          "prediction": "low_light",
+          "confidence": 0.5907916739999415
+        },
+        {
+          "name": "commons-33596171",
+          "sourceClipId": "commons-33596171",
+          "target": "portrait",
+          "prediction": "text_screen",
+          "confidence": 0.42781140042328925
+        },
+        {
+          "name": "commons-132051579",
+          "sourceClipId": "commons-132051579",
+          "target": "text_screen",
+          "prediction": "city_motion",
+          "confidence": 0.3795540967625525
+        },
+        {
+          "name": "commons-152468396",
+          "sourceClipId": "commons-152468396",
+          "target": "text_screen",
+          "prediction": "text_screen",
+          "confidence": 0.6530756514317337
+        },
+        {
+          "name": "commons-152877562",
+          "sourceClipId": "commons-152877562",
+          "target": "text_screen",
+          "prediction": "text_screen",
+          "confidence": 0.5711511806759985
+        },
+        {
+          "name": "commons-181137030",
+          "sourceClipId": "commons-181137030",
+          "target": "text_screen",
+          "prediction": "text_screen",
+          "confidence": 0.5654253453246784
+        },
+        {
+          "name": "commons-182563408",
+          "sourceClipId": "commons-182563408",
+          "target": "text_screen",
+          "prediction": "text_screen",
+          "confidence": 0.7436158324246301
+        },
+        {
+          "name": "text_screens_laptop_spreadsheet_308",
+          "sourceClipId": "mixkit-text_screens_laptop_spreadsheet_308",
+          "target": "text_screen",
+          "prediction": "portrait",
+          "confidence": 0.6214743231490945
+        },
+        {
+          "name": "commons-49634296",
+          "sourceClipId": "commons-49634296",
+          "target": "text_screen",
+          "prediction": "text_screen",
+          "confidence": 0.5479339692544445
+        },
+        {
+          "name": "text_screens_signing_contract_241",
+          "sourceClipId": "mixkit-text_screens_signing_contract_241",
+          "target": "text_screen",
+          "prediction": "nature_detail",
+          "confidence": 0.2977913087023199
+        },
+        {
+          "name": "text_screens_smartphone_4915",
+          "sourceClipId": "mixkit-text_screens_smartphone_4915",
+          "target": "text_screen",
+          "prediction": "portrait",
+          "confidence": 0.5442147760364978
+        },
+        {
+          "name": "commons-189439363",
+          "sourceClipId": "commons-189439363",
+          "target": "text_screen",
+          "prediction": "low_light",
+          "confidence": 0.8489465893496474
+        }
+      ]
+    },
+    "rawModelArtsOn20JoinedClips": {
+      "sampleCount": 20,
+      "accuracy": 0.9,
+      "macroF1": 0.8795918367346939,
+      "presentClassMacroF1": 0.8795918367346939,
+      "presentLabels": [
+        "city_motion",
+        "crowd_motion",
+        "high_motion",
+        "low_light",
+        "nature_detail",
+        "portrait",
+        "text_screen"
+      ],
+      "absentLabels": [],
+      "perClass": {
+        "city_motion": {
+          "precision": 0.75,
+          "recall": 1,
+          "f1": 0.8571428571428571,
+          "support": 3
+        },
+        "crowd_motion": {
+          "precision": 0.5,
+          "recall": 0.5,
+          "f1": 0.5,
+          "support": 2
+        },
+        "high_motion": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 3
+        },
+        "low_light": {
+          "precision": 1,
+          "recall": 0.6666666666666666,
+          "f1": 0.8,
+          "support": 3
+        },
+        "nature_detail": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 3
+        },
+        "portrait": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 3
+        },
+        "text_screen": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 3
+        }
+      },
+      "confusionMatrix": {
+        "city_motion": {
+          "city_motion": 3,
+          "crowd_motion": 0,
+          "high_motion": 0,
+          "low_light": 0,
+          "nature_detail": 0,
+          "portrait": 0,
+          "text_screen": 0
+        },
+        "crowd_motion": {
+          "city_motion": 1,
+          "crowd_motion": 1,
+          "high_motion": 0,
+          "low_light": 0,
+          "nature_detail": 0,
+          "portrait": 0,
+          "text_screen": 0
+        },
+        "high_motion": {
+          "city_motion": 0,
+          "crowd_motion": 0,
+          "high_motion": 3,
+          "low_light": 0,
+          "nature_detail": 0,
+          "portrait": 0,
+          "text_screen": 0
+        },
+        "low_light": {
+          "city_motion": 0,
+          "crowd_motion": 1,
+          "high_motion": 0,
+          "low_light": 2,
+          "nature_detail": 0,
+          "portrait": 0,
+          "text_screen": 0
+        },
+        "nature_detail": {
+          "city_motion": 0,
+          "crowd_motion": 0,
+          "high_motion": 0,
+          "low_light": 0,
+          "nature_detail": 3,
+          "portrait": 0,
+          "text_screen": 0
+        },
+        "portrait": {
+          "city_motion": 0,
+          "crowd_motion": 0,
+          "high_motion": 0,
+          "low_light": 0,
+          "nature_detail": 0,
+          "portrait": 3,
+          "text_screen": 0
+        },
+        "text_screen": {
+          "city_motion": 0,
+          "crowd_motion": 0,
+          "high_motion": 0,
+          "low_light": 0,
+          "nature_detail": 0,
+          "portrait": 0,
+          "text_screen": 3
+        }
+      },
+      "predictions": [
+        {
+          "name": "city_traffic_las_vegas_4251",
+          "sourceClipId": "mixkit-city_traffic_las_vegas_4251",
+          "target": "city_motion",
+          "prediction": "city_motion",
+          "confidence": 0.9658628598527997
+        },
+        {
+          "name": "city_traffic_sunset_cars_1599",
+          "sourceClipId": "mixkit-city_traffic_sunset_cars_1599",
+          "target": "city_motion",
+          "prediction": "city_motion",
+          "confidence": 0.8426279279348078
+        },
+        {
+          "name": "city_traffic_times_square_day_4442",
+          "sourceClipId": "mixkit-city_traffic_times_square_day_4442",
+          "target": "city_motion",
+          "prediction": "city_motion",
+          "confidence": 0.7514340016188665
+        },
+        {
+          "name": "water_crowds_concert_4185",
+          "sourceClipId": "mixkit-water_crowds_concert_4185",
+          "target": "crowd_motion",
+          "prediction": "crowd_motion",
+          "confidence": 0.9218315977628762
+        },
+        {
+          "name": "water_crowds_street_junction_4401",
+          "sourceClipId": "mixkit-water_crowds_street_junction_4401",
+          "target": "crowd_motion",
+          "prediction": "city_motion",
+          "confidence": 0.43762408062706804
+        },
+        {
+          "name": "sports_basketball_training_44448",
+          "sourceClipId": "mixkit-sports_basketball_training_44448",
+          "target": "high_motion",
+          "prediction": "high_motion",
+          "confidence": 0.9370145625194174
+        },
+        {
+          "name": "sports_runner_track_609",
+          "sourceClipId": "mixkit-sports_runner_track_609",
+          "target": "high_motion",
+          "prediction": "high_motion",
+          "confidence": 0.891008377029972
+        },
+        {
+          "name": "sports_soccer_one_on_one_43483",
+          "sourceClipId": "mixkit-sports_soccer_one_on_one_43483",
+          "target": "high_motion",
+          "prediction": "high_motion",
+          "confidence": 0.7657688787987262
+        },
+        {
+          "name": "night_full_moon_haze_4433",
+          "sourceClipId": "mixkit-night_full_moon_haze_4433",
+          "target": "low_light",
+          "prediction": "low_light",
+          "confidence": 0.9067282727115219
+        },
+        {
+          "name": "night_times_square_rain_4332",
+          "sourceClipId": "mixkit-night_times_square_rain_4332",
+          "target": "low_light",
+          "prediction": "low_light",
+          "confidence": 0.8446289159228514
+        },
+        {
+          "name": "night_tokyo_street_4451",
+          "sourceClipId": "mixkit-night_tokyo_street_4451",
+          "target": "low_light",
+          "prediction": "crowd_motion",
+          "confidence": 0.37940410608851605
+        },
+        {
+          "name": "nature_detail_coffee_beans_4982",
+          "sourceClipId": "mixkit-nature_detail_coffee_beans_4982",
+          "target": "nature_detail",
+          "prediction": "nature_detail",
+          "confidence": 0.8937250051045835
+        },
+        {
+          "name": "nature_detail_flowers_1186",
+          "sourceClipId": "mixkit-nature_detail_flowers_1186",
+          "target": "nature_detail",
+          "prediction": "nature_detail",
+          "confidence": 0.8721233258141554
+        },
+        {
+          "name": "nature_detail_waterfall_2213",
+          "sourceClipId": "mixkit-nature_detail_waterfall_2213",
+          "target": "nature_detail",
+          "prediction": "nature_detail",
+          "confidence": 0.7718374456149589
+        },
+        {
+          "name": "people_interviewer_listening_52190",
+          "sourceClipId": "mixkit-people_interviewer_listening_52190",
+          "target": "portrait",
+          "prediction": "portrait",
+          "confidence": 0.7896711468388142
+        },
+        {
+          "name": "people_podcast_listener_52195",
+          "sourceClipId": "mixkit-people_podcast_listener_52195",
+          "target": "portrait",
+          "prediction": "portrait",
+          "confidence": 0.8545293627874496
+        },
+        {
+          "name": "people_podcast_woman_52184",
+          "sourceClipId": "mixkit-people_podcast_woman_52184",
+          "target": "portrait",
+          "prediction": "portrait",
+          "confidence": 0.8563141405176262
+        },
+        {
+          "name": "text_screens_laptop_spreadsheet_308",
+          "sourceClipId": "mixkit-text_screens_laptop_spreadsheet_308",
+          "target": "text_screen",
+          "prediction": "text_screen",
+          "confidence": 0.9479582994795829
+        },
+        {
+          "name": "text_screens_signing_contract_241",
+          "sourceClipId": "mixkit-text_screens_signing_contract_241",
+          "target": "text_screen",
+          "prediction": "text_screen",
+          "confidence": 0.8618577412714085
+        },
+        {
+          "name": "text_screens_smartphone_4915",
+          "sourceClipId": "mixkit-text_screens_smartphone_4915",
+          "target": "text_screen",
+          "prediction": "text_screen",
+          "confidence": 0.30423460536156405
+        }
+      ]
+    },
+    "calibratedOn20JoinedClips": {
+      "sampleCount": 20,
+      "accuracy": 0.9,
+      "macroF1": 0.8795918367346939,
+      "presentClassMacroF1": 0.8795918367346939,
+      "presentLabels": [
+        "city_motion",
+        "crowd_motion",
+        "high_motion",
+        "low_light",
+        "nature_detail",
+        "portrait",
+        "text_screen"
+      ],
+      "absentLabels": [],
+      "perClass": {
+        "city_motion": {
+          "precision": 0.75,
+          "recall": 1,
+          "f1": 0.8571428571428571,
+          "support": 3
+        },
+        "crowd_motion": {
+          "precision": 0.5,
+          "recall": 0.5,
+          "f1": 0.5,
+          "support": 2
+        },
+        "high_motion": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 3
+        },
+        "low_light": {
+          "precision": 1,
+          "recall": 0.6666666666666666,
+          "f1": 0.8,
+          "support": 3
+        },
+        "nature_detail": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 3
+        },
+        "portrait": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 3
+        },
+        "text_screen": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 3
+        }
+      },
+      "confusionMatrix": {
+        "city_motion": {
+          "city_motion": 3,
+          "crowd_motion": 0,
+          "high_motion": 0,
+          "low_light": 0,
+          "nature_detail": 0,
+          "portrait": 0,
+          "text_screen": 0
+        },
+        "crowd_motion": {
+          "city_motion": 1,
+          "crowd_motion": 1,
+          "high_motion": 0,
+          "low_light": 0,
+          "nature_detail": 0,
+          "portrait": 0,
+          "text_screen": 0
+        },
+        "high_motion": {
+          "city_motion": 0,
+          "crowd_motion": 0,
+          "high_motion": 3,
+          "low_light": 0,
+          "nature_detail": 0,
+          "portrait": 0,
+          "text_screen": 0
+        },
+        "low_light": {
+          "city_motion": 0,
+          "crowd_motion": 1,
+          "high_motion": 0,
+          "low_light": 2,
+          "nature_detail": 0,
+          "portrait": 0,
+          "text_screen": 0
+        },
+        "nature_detail": {
+          "city_motion": 0,
+          "crowd_motion": 0,
+          "high_motion": 0,
+          "low_light": 0,
+          "nature_detail": 3,
+          "portrait": 0,
+          "text_screen": 0
+        },
+        "portrait": {
+          "city_motion": 0,
+          "crowd_motion": 0,
+          "high_motion": 0,
+          "low_light": 0,
+          "nature_detail": 0,
+          "portrait": 3,
+          "text_screen": 0
+        },
+        "text_screen": {
+          "city_motion": 0,
+          "crowd_motion": 0,
+          "high_motion": 0,
+          "low_light": 0,
+          "nature_detail": 0,
+          "portrait": 0,
+          "text_screen": 3
+        }
+      },
+      "predictions": [
+        {
+          "name": "city_traffic_las_vegas_4251",
+          "sourceClipId": "mixkit-city_traffic_las_vegas_4251",
+          "target": "city_motion",
+          "prediction": "city_motion",
+          "confidence": 0.9658628598527997
+        },
+        {
+          "name": "city_traffic_sunset_cars_1599",
+          "sourceClipId": "mixkit-city_traffic_sunset_cars_1599",
+          "target": "city_motion",
+          "prediction": "city_motion",
+          "confidence": 0.8426279279348079
+        },
+        {
+          "name": "city_traffic_times_square_day_4442",
+          "sourceClipId": "mixkit-city_traffic_times_square_day_4442",
+          "target": "city_motion",
+          "prediction": "city_motion",
+          "confidence": 0.7514340016188668
+        },
+        {
+          "name": "water_crowds_concert_4185",
+          "sourceClipId": "mixkit-water_crowds_concert_4185",
+          "target": "crowd_motion",
+          "prediction": "crowd_motion",
+          "confidence": 0.9218315977628762
+        },
+        {
+          "name": "water_crowds_street_junction_4401",
+          "sourceClipId": "mixkit-water_crowds_street_junction_4401",
+          "target": "crowd_motion",
+          "prediction": "city_motion",
+          "confidence": 0.4376240806270681
+        },
+        {
+          "name": "sports_basketball_training_44448",
+          "sourceClipId": "mixkit-sports_basketball_training_44448",
+          "target": "high_motion",
+          "prediction": "high_motion",
+          "confidence": 0.9370145625194174
+        },
+        {
+          "name": "sports_runner_track_609",
+          "sourceClipId": "mixkit-sports_runner_track_609",
+          "target": "high_motion",
+          "prediction": "high_motion",
+          "confidence": 0.891008377029972
+        },
+        {
+          "name": "sports_soccer_one_on_one_43483",
+          "sourceClipId": "mixkit-sports_soccer_one_on_one_43483",
+          "target": "high_motion",
+          "prediction": "high_motion",
+          "confidence": 0.7657688787987262
+        },
+        {
+          "name": "night_full_moon_haze_4433",
+          "sourceClipId": "mixkit-night_full_moon_haze_4433",
+          "target": "low_light",
+          "prediction": "low_light",
+          "confidence": 0.9067282727115219
+        },
+        {
+          "name": "night_times_square_rain_4332",
+          "sourceClipId": "mixkit-night_times_square_rain_4332",
+          "target": "low_light",
+          "prediction": "low_light",
+          "confidence": 0.8446289159228514
+        },
+        {
+          "name": "night_tokyo_street_4451",
+          "sourceClipId": "mixkit-night_tokyo_street_4451",
+          "target": "low_light",
+          "prediction": "crowd_motion",
+          "confidence": 0.37940410608851616
+        },
+        {
+          "name": "nature_detail_coffee_beans_4982",
+          "sourceClipId": "mixkit-nature_detail_coffee_beans_4982",
+          "target": "nature_detail",
+          "prediction": "nature_detail",
+          "confidence": 0.8937250051045833
+        },
+        {
+          "name": "nature_detail_flowers_1186",
+          "sourceClipId": "mixkit-nature_detail_flowers_1186",
+          "target": "nature_detail",
+          "prediction": "nature_detail",
+          "confidence": 0.8721233258141555
+        },
+        {
+          "name": "nature_detail_waterfall_2213",
+          "sourceClipId": "mixkit-nature_detail_waterfall_2213",
+          "target": "nature_detail",
+          "prediction": "nature_detail",
+          "confidence": 0.7718374456149589
+        },
+        {
+          "name": "people_interviewer_listening_52190",
+          "sourceClipId": "mixkit-people_interviewer_listening_52190",
+          "target": "portrait",
+          "prediction": "portrait",
+          "confidence": 0.7896711468388142
+        },
+        {
+          "name": "people_podcast_listener_52195",
+          "sourceClipId": "mixkit-people_podcast_listener_52195",
+          "target": "portrait",
+          "prediction": "portrait",
+          "confidence": 0.8545293627874497
+        },
+        {
+          "name": "people_podcast_woman_52184",
+          "sourceClipId": "mixkit-people_podcast_woman_52184",
+          "target": "portrait",
+          "prediction": "portrait",
+          "confidence": 0.8563141405176263
+        },
+        {
+          "name": "text_screens_laptop_spreadsheet_308",
+          "sourceClipId": "mixkit-text_screens_laptop_spreadsheet_308",
+          "target": "text_screen",
+          "prediction": "text_screen",
+          "confidence": 0.947958299479583
+        },
+        {
+          "name": "text_screens_signing_contract_241",
+          "sourceClipId": "mixkit-text_screens_signing_contract_241",
+          "target": "text_screen",
+          "prediction": "text_screen",
+          "confidence": 0.8618577412714087
+        },
+        {
+          "name": "text_screens_smartphone_4915",
+          "sourceClipId": "mixkit-text_screens_smartphone_4915",
+          "target": "text_screen",
+          "prediction": "text_screen",
+          "confidence": 0.30423460536156405
+        }
+      ]
+    },
+    "foldMetrics": [
+      {
+        "sampleCount": 14,
+        "accuracy": 0.42857142857142855,
+        "macroF1": 0.4333333333333333,
+        "presentClassMacroF1": 0.4333333333333333,
+        "presentLabels": [
+          "city_motion",
+          "crowd_motion",
+          "high_motion",
+          "low_light",
+          "nature_detail",
+          "portrait",
+          "text_screen"
+        ],
+        "absentLabels": [],
+        "perClass": {
+          "city_motion": {
+            "precision": 0,
+            "recall": 0,
+            "f1": 0,
+            "support": 2
+          },
+          "crowd_motion": {
+            "precision": 0.3333333333333333,
+            "recall": 0.5,
+            "f1": 0.4,
+            "support": 2
+          },
+          "high_motion": {
+            "precision": 1,
+            "recall": 0.5,
+            "f1": 0.6666666666666666,
+            "support": 2
+          },
+          "low_light": {
+            "precision": 0.6666666666666666,
+            "recall": 1,
+            "f1": 0.8,
+            "support": 2
+          },
+          "nature_detail": {
+            "precision": 1,
+            "recall": 0.5,
+            "f1": 0.6666666666666666,
+            "support": 2
+          },
+          "portrait": {
+            "precision": 0.5,
+            "recall": 0.5,
+            "f1": 0.5,
+            "support": 2
+          },
+          "text_screen": {
+            "precision": 0,
+            "recall": 0,
+            "f1": 0,
+            "support": 2
+          }
+        },
+        "confusionMatrix": {
+          "city_motion": {
+            "city_motion": 0,
+            "crowd_motion": 1,
+            "high_motion": 0,
+            "low_light": 0,
+            "nature_detail": 0,
+            "portrait": 1,
+            "text_screen": 0
+          },
+          "crowd_motion": {
+            "city_motion": 1,
+            "crowd_motion": 1,
+            "high_motion": 0,
+            "low_light": 0,
+            "nature_detail": 0,
+            "portrait": 0,
+            "text_screen": 0
+          },
+          "high_motion": {
+            "city_motion": 0,
+            "crowd_motion": 0,
+            "high_motion": 1,
+            "low_light": 0,
+            "nature_detail": 0,
+            "portrait": 0,
+            "text_screen": 1
+          },
+          "low_light": {
+            "city_motion": 0,
+            "crowd_motion": 0,
+            "high_motion": 0,
+            "low_light": 2,
+            "nature_detail": 0,
+            "portrait": 0,
+            "text_screen": 0
+          },
+          "nature_detail": {
+            "city_motion": 0,
+            "crowd_motion": 1,
+            "high_motion": 0,
+            "low_light": 0,
+            "nature_detail": 1,
+            "portrait": 0,
+            "text_screen": 0
+          },
+          "portrait": {
+            "city_motion": 0,
+            "crowd_motion": 0,
+            "high_motion": 0,
+            "low_light": 0,
+            "nature_detail": 0,
+            "portrait": 1,
+            "text_screen": 1
+          },
+          "text_screen": {
+            "city_motion": 1,
+            "crowd_motion": 0,
+            "high_motion": 0,
+            "low_light": 1,
+            "nature_detail": 0,
+            "portrait": 0,
+            "text_screen": 0
+          }
+        },
+        "predictions": [
+          {
+            "name": "commons-10108780",
+            "sourceClipId": "commons-10108780",
+            "target": "city_motion",
+            "prediction": "crowd_motion",
+            "confidence": 0.676909000764432
+          },
+          {
+            "name": "commons-75667501",
+            "sourceClipId": "commons-75667501",
+            "target": "city_motion",
+            "prediction": "portrait",
+            "confidence": 0.2745541595232889
+          },
+          {
+            "name": "commons-153619522",
+            "sourceClipId": "commons-153619522",
+            "target": "crowd_motion",
+            "prediction": "crowd_motion",
+            "confidence": 0.39244679064023696
+          },
+          {
+            "name": "commons-21276699",
+            "sourceClipId": "commons-21276699",
+            "target": "crowd_motion",
+            "prediction": "city_motion",
+            "confidence": 0.27864026197568215
+          },
+          {
+            "name": "commons-11868088",
+            "sourceClipId": "commons-11868088",
+            "target": "high_motion",
+            "prediction": "text_screen",
+            "confidence": 0.35638619940304583
+          },
+          {
+            "name": "commons-4374959",
+            "sourceClipId": "commons-4374959",
+            "target": "high_motion",
+            "prediction": "high_motion",
+            "confidence": 0.3065971087581318
+          },
+          {
+            "name": "commons-127757265",
+            "sourceClipId": "commons-127757265",
+            "target": "low_light",
+            "prediction": "low_light",
+            "confidence": 0.8050370017220698
+          },
+          {
+            "name": "commons-24404320",
+            "sourceClipId": "commons-24404320",
+            "target": "low_light",
+            "prediction": "low_light",
+            "confidence": 0.9294228013866842
+          },
+          {
+            "name": "commons-135268695",
+            "sourceClipId": "commons-135268695",
+            "target": "nature_detail",
+            "prediction": "crowd_motion",
+            "confidence": 0.8158660534209285
+          },
+          {
+            "name": "commons-65240361",
+            "sourceClipId": "commons-65240361",
+            "target": "nature_detail",
+            "prediction": "nature_detail",
+            "confidence": 0.23795912884157994
+          },
+          {
+            "name": "commons-156778732",
+            "sourceClipId": "commons-156778732",
+            "target": "portrait",
+            "prediction": "text_screen",
+            "confidence": 0.3908360468795905
+          },
+          {
+            "name": "commons-33564696",
+            "sourceClipId": "commons-33564696",
+            "target": "portrait",
+            "prediction": "portrait",
+            "confidence": 0.4709369407361052
+          },
+          {
+            "name": "commons-132051579",
+            "sourceClipId": "commons-132051579",
+            "target": "text_screen",
+            "prediction": "city_motion",
+            "confidence": 0.3795540967625525
+          },
+          {
+            "name": "commons-189439363",
+            "sourceClipId": "commons-189439363",
+            "target": "text_screen",
+            "prediction": "low_light",
+            "confidence": 0.8489465893496474
+          }
+        ]
+      },
+      {
+        "sampleCount": 14,
+        "accuracy": 0.5714285714285714,
+        "macroF1": 0.557142857142857,
+        "presentClassMacroF1": 0.557142857142857,
+        "presentLabels": [
+          "city_motion",
+          "crowd_motion",
+          "high_motion",
+          "low_light",
+          "nature_detail",
+          "portrait",
+          "text_screen"
+        ],
+        "absentLabels": [],
+        "perClass": {
+          "city_motion": {
+            "precision": 0.3333333333333333,
+            "recall": 0.5,
+            "f1": 0.4,
+            "support": 2
+          },
+          "crowd_motion": {
+            "precision": 1,
+            "recall": 0.5,
+            "f1": 0.6666666666666666,
+            "support": 2
+          },
+          "high_motion": {
+            "precision": 0,
+            "recall": 0,
+            "f1": 0,
+            "support": 2
+          },
+          "low_light": {
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "support": 2
+          },
+          "nature_detail": {
+            "precision": 0.5,
+            "recall": 0.5,
+            "f1": 0.5,
+            "support": 2
+          },
+          "portrait": {
+            "precision": 1,
+            "recall": 0.5,
+            "f1": 0.6666666666666666,
+            "support": 2
+          },
+          "text_screen": {
+            "precision": 0.5,
+            "recall": 1,
+            "f1": 0.6666666666666666,
+            "support": 2
+          }
+        },
+        "confusionMatrix": {
+          "city_motion": {
+            "city_motion": 1,
+            "crowd_motion": 0,
+            "high_motion": 0,
+            "low_light": 0,
+            "nature_detail": 1,
+            "portrait": 0,
+            "text_screen": 0
+          },
+          "crowd_motion": {
+            "city_motion": 0,
+            "crowd_motion": 1,
+            "high_motion": 0,
+            "low_light": 0,
+            "nature_detail": 0,
+            "portrait": 0,
+            "text_screen": 1
+          },
+          "high_motion": {
+            "city_motion": 2,
+            "crowd_motion": 0,
+            "high_motion": 0,
+            "low_light": 0,
+            "nature_detail": 0,
+            "portrait": 0,
+            "text_screen": 0
+          },
+          "low_light": {
+            "city_motion": 0,
+            "crowd_motion": 0,
+            "high_motion": 0,
+            "low_light": 2,
+            "nature_detail": 0,
+            "portrait": 0,
+            "text_screen": 0
+          },
+          "nature_detail": {
+            "city_motion": 0,
+            "crowd_motion": 0,
+            "high_motion": 1,
+            "low_light": 0,
+            "nature_detail": 1,
+            "portrait": 0,
+            "text_screen": 0
+          },
+          "portrait": {
+            "city_motion": 0,
+            "crowd_motion": 0,
+            "high_motion": 0,
+            "low_light": 0,
+            "nature_detail": 0,
+            "portrait": 1,
+            "text_screen": 1
+          },
+          "text_screen": {
+            "city_motion": 0,
+            "crowd_motion": 0,
+            "high_motion": 0,
+            "low_light": 0,
+            "nature_detail": 0,
+            "portrait": 0,
+            "text_screen": 2
+          }
+        },
+        "predictions": [
+          {
+            "name": "commons-129020424",
+            "sourceClipId": "commons-129020424",
+            "target": "city_motion",
+            "prediction": "nature_detail",
+            "confidence": 0.7317979981728941
+          },
+          {
+            "name": "commons-8804999",
+            "sourceClipId": "commons-8804999",
+            "target": "city_motion",
+            "prediction": "city_motion",
+            "confidence": 0.44181146416407496
+          },
+          {
+            "name": "commons-153637260",
+            "sourceClipId": "commons-153637260",
+            "target": "crowd_motion",
+            "prediction": "crowd_motion",
+            "confidence": 0.47074248542729374
+          },
+          {
+            "name": "commons-22055291",
+            "sourceClipId": "commons-22055291",
+            "target": "crowd_motion",
+            "prediction": "text_screen",
+            "confidence": 0.38726873477115614
+          },
+          {
+            "name": "commons-15326140",
+            "sourceClipId": "commons-15326140",
+            "target": "high_motion",
+            "prediction": "city_motion",
+            "confidence": 0.36360940918378154
+          },
+          {
+            "name": "commons-48856259",
+            "sourceClipId": "commons-48856259",
+            "target": "high_motion",
+            "prediction": "city_motion",
+            "confidence": 0.37721721158501936
+          },
+          {
+            "name": "commons-177546614",
+            "sourceClipId": "commons-177546614",
+            "target": "low_light",
+            "prediction": "low_light",
+            "confidence": 0.47171006723410613
+          },
+          {
+            "name": "commons-49791414",
+            "sourceClipId": "commons-49791414",
+            "target": "low_light",
+            "prediction": "low_light",
+            "confidence": 0.7752829161948501
+          },
+          {
+            "name": "commons-146233353",
+            "sourceClipId": "commons-146233353",
+            "target": "nature_detail",
+            "prediction": "nature_detail",
+            "confidence": 0.8127557366920769
+          },
+          {
+            "name": "commons-81722599",
+            "sourceClipId": "commons-81722599",
+            "target": "nature_detail",
+            "prediction": "high_motion",
+            "confidence": 0.2512780939530407
+          },
+          {
+            "name": "commons-31324968",
+            "sourceClipId": "commons-31324968",
+            "target": "portrait",
+            "prediction": "portrait",
+            "confidence": 0.4226543307208886
+          },
+          {
+            "name": "commons-33596171",
+            "sourceClipId": "commons-33596171",
+            "target": "portrait",
+            "prediction": "text_screen",
+            "confidence": 0.42781140042328925
+          },
+          {
+            "name": "commons-152468396",
+            "sourceClipId": "commons-152468396",
+            "target": "text_screen",
+            "prediction": "text_screen",
+            "confidence": 0.6530756514317337
+          },
+          {
+            "name": "commons-49634296",
+            "sourceClipId": "commons-49634296",
+            "target": "text_screen",
+            "prediction": "text_screen",
+            "confidence": 0.5479339692544445
+          }
+        ]
+      },
+      {
+        "sampleCount": 14,
+        "accuracy": 0.35714285714285715,
+        "macroF1": 0.38095238095238093,
+        "presentClassMacroF1": 0.38095238095238093,
+        "presentLabels": [
+          "city_motion",
+          "crowd_motion",
+          "high_motion",
+          "low_light",
+          "nature_detail",
+          "portrait",
+          "text_screen"
+        ],
+        "absentLabels": [],
+        "perClass": {
+          "city_motion": {
+            "precision": 0,
+            "recall": 0,
+            "f1": 0,
+            "support": 2
+          },
+          "crowd_motion": {
+            "precision": 0.5,
+            "recall": 0.5,
+            "f1": 0.5,
+            "support": 2
+          },
+          "high_motion": {
+            "precision": 0,
+            "recall": 0,
+            "f1": 0,
+            "support": 2
+          },
+          "low_light": {
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "support": 2
+          },
+          "nature_detail": {
+            "precision": 0,
+            "recall": 0,
+            "f1": 0,
+            "support": 2
+          },
+          "portrait": {
+            "precision": 0.5,
+            "recall": 0.5,
+            "f1": 0.5,
+            "support": 2
+          },
+          "text_screen": {
+            "precision": 1,
+            "recall": 0.5,
+            "f1": 0.6666666666666666,
+            "support": 2
+          }
+        },
+        "confusionMatrix": {
+          "city_motion": {
+            "city_motion": 0,
+            "crowd_motion": 0,
+            "high_motion": 1,
+            "low_light": 0,
+            "nature_detail": 1,
+            "portrait": 0,
+            "text_screen": 0
+          },
+          "crowd_motion": {
+            "city_motion": 0,
+            "crowd_motion": 1,
+            "high_motion": 0,
+            "low_light": 0,
+            "nature_detail": 1,
+            "portrait": 0,
+            "text_screen": 0
+          },
+          "high_motion": {
+            "city_motion": 0,
+            "crowd_motion": 1,
+            "high_motion": 0,
+            "low_light": 0,
+            "nature_detail": 1,
+            "portrait": 0,
+            "text_screen": 0
+          },
+          "low_light": {
+            "city_motion": 0,
+            "crowd_motion": 0,
+            "high_motion": 0,
+            "low_light": 2,
+            "nature_detail": 0,
+            "portrait": 0,
+            "text_screen": 0
+          },
+          "nature_detail": {
+            "city_motion": 1,
+            "crowd_motion": 0,
+            "high_motion": 1,
+            "low_light": 0,
+            "nature_detail": 0,
+            "portrait": 0,
+            "text_screen": 0
+          },
+          "portrait": {
+            "city_motion": 1,
+            "crowd_motion": 0,
+            "high_motion": 0,
+            "low_light": 0,
+            "nature_detail": 0,
+            "portrait": 1,
+            "text_screen": 0
+          },
+          "text_screen": {
+            "city_motion": 0,
+            "crowd_motion": 0,
+            "high_motion": 0,
+            "low_light": 0,
+            "nature_detail": 0,
+            "portrait": 1,
+            "text_screen": 1
+          }
+        },
+        "predictions": [
+          {
+            "name": "commons-14786042",
+            "sourceClipId": "commons-14786042",
+            "target": "city_motion",
+            "prediction": "high_motion",
+            "confidence": 0.4076317999149543
+          },
+          {
+            "name": "city_traffic_las_vegas_4251",
+            "sourceClipId": "mixkit-city_traffic_las_vegas_4251",
+            "target": "city_motion",
+            "prediction": "nature_detail",
+            "confidence": 0.3418591347680308
+          },
+          {
+            "name": "commons-153679047",
+            "sourceClipId": "commons-153679047",
+            "target": "crowd_motion",
+            "prediction": "nature_detail",
+            "confidence": 0.4065778302690646
+          },
+          {
+            "name": "commons-62250450",
+            "sourceClipId": "commons-62250450",
+            "target": "crowd_motion",
+            "prediction": "crowd_motion",
+            "confidence": 0.4910078806910977
+          },
+          {
+            "name": "commons-25327210",
+            "sourceClipId": "commons-25327210",
+            "target": "high_motion",
+            "prediction": "crowd_motion",
+            "confidence": 0.5058508419605373
+          },
+          {
+            "name": "sports_basketball_training_44448",
+            "sourceClipId": "mixkit-sports_basketball_training_44448",
+            "target": "high_motion",
+            "prediction": "nature_detail",
+            "confidence": 0.392634492634097
+          },
+          {
+            "name": "commons-178367596",
+            "sourceClipId": "commons-178367596",
+            "target": "low_light",
+            "prediction": "low_light",
+            "confidence": 0.7815696014354715
+          },
+          {
+            "name": "night_full_moon_haze_4433",
+            "sourceClipId": "mixkit-night_full_moon_haze_4433",
+            "target": "low_light",
+            "prediction": "low_light",
+            "confidence": 0.3982546906723842
+          },
+          {
+            "name": "commons-169009875",
+            "sourceClipId": "commons-169009875",
+            "target": "nature_detail",
+            "prediction": "city_motion",
+            "confidence": 0.3440662710874073
+          },
+          {
+            "name": "nature_detail_coffee_beans_4982",
+            "sourceClipId": "mixkit-nature_detail_coffee_beans_4982",
+            "target": "nature_detail",
+            "prediction": "high_motion",
+            "confidence": 0.34404979276437925
+          },
+          {
+            "name": "commons-31735425",
+            "sourceClipId": "commons-31735425",
+            "target": "portrait",
+            "prediction": "portrait",
+            "confidence": 0.718618644345187
+          },
+          {
+            "name": "people_interviewer_listening_52190",
+            "sourceClipId": "mixkit-people_interviewer_listening_52190",
+            "target": "portrait",
+            "prediction": "city_motion",
+            "confidence": 0.3294300009989254
+          },
+          {
+            "name": "commons-152877562",
+            "sourceClipId": "commons-152877562",
+            "target": "text_screen",
+            "prediction": "text_screen",
+            "confidence": 0.5711511806759985
+          },
+          {
+            "name": "text_screens_laptop_spreadsheet_308",
+            "sourceClipId": "mixkit-text_screens_laptop_spreadsheet_308",
+            "target": "text_screen",
+            "prediction": "portrait",
+            "confidence": 0.6214743231490945
+          }
+        ]
+      },
+      {
+        "sampleCount": 14,
+        "accuracy": 0.35714285714285715,
+        "macroF1": 0.31428571428571433,
+        "presentClassMacroF1": 0.31428571428571433,
+        "presentLabels": [
+          "city_motion",
+          "crowd_motion",
+          "high_motion",
+          "low_light",
+          "nature_detail",
+          "portrait",
+          "text_screen"
+        ],
+        "absentLabels": [],
+        "perClass": {
+          "city_motion": {
+            "precision": 0,
+            "recall": 0,
+            "f1": 0,
+            "support": 2
+          },
+          "crowd_motion": {
+            "precision": 0,
+            "recall": 0,
+            "f1": 0,
+            "support": 2
+          },
+          "high_motion": {
+            "precision": 0,
+            "recall": 0,
+            "f1": 0,
+            "support": 2
+          },
+          "low_light": {
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "support": 2
+          },
+          "nature_detail": {
+            "precision": 0,
+            "recall": 0,
+            "f1": 0,
+            "support": 2
+          },
+          "portrait": {
+            "precision": 0.6666666666666666,
+            "recall": 1,
+            "f1": 0.8,
+            "support": 2
+          },
+          "text_screen": {
+            "precision": 0.3333333333333333,
+            "recall": 0.5,
+            "f1": 0.4,
+            "support": 2
+          }
+        },
+        "confusionMatrix": {
+          "city_motion": {
+            "city_motion": 0,
+            "crowd_motion": 0,
+            "high_motion": 1,
+            "low_light": 0,
+            "nature_detail": 0,
+            "portrait": 0,
+            "text_screen": 1
+          },
+          "crowd_motion": {
+            "city_motion": 1,
+            "crowd_motion": 0,
+            "high_motion": 1,
+            "low_light": 0,
+            "nature_detail": 0,
+            "portrait": 0,
+            "text_screen": 0
+          },
+          "high_motion": {
+            "city_motion": 0,
+            "crowd_motion": 0,
+            "high_motion": 0,
+            "low_light": 0,
+            "nature_detail": 1,
+            "portrait": 1,
+            "text_screen": 0
+          },
+          "low_light": {
+            "city_motion": 0,
+            "crowd_motion": 0,
+            "high_motion": 0,
+            "low_light": 2,
+            "nature_detail": 0,
+            "portrait": 0,
+            "text_screen": 0
+          },
+          "nature_detail": {
+            "city_motion": 1,
+            "crowd_motion": 0,
+            "high_motion": 0,
+            "low_light": 0,
+            "nature_detail": 0,
+            "portrait": 0,
+            "text_screen": 1
+          },
+          "portrait": {
+            "city_motion": 0,
+            "crowd_motion": 0,
+            "high_motion": 0,
+            "low_light": 0,
+            "nature_detail": 0,
+            "portrait": 2,
+            "text_screen": 0
+          },
+          "text_screen": {
+            "city_motion": 0,
+            "crowd_motion": 0,
+            "high_motion": 0,
+            "low_light": 0,
+            "nature_detail": 1,
+            "portrait": 0,
+            "text_screen": 1
+          }
+        },
+        "predictions": [
+          {
+            "name": "commons-47051977",
+            "sourceClipId": "commons-47051977",
+            "target": "city_motion",
+            "prediction": "high_motion",
+            "confidence": 0.3254313327231873
+          },
+          {
+            "name": "city_traffic_sunset_cars_1599",
+            "sourceClipId": "mixkit-city_traffic_sunset_cars_1599",
+            "target": "city_motion",
+            "prediction": "text_screen",
+            "confidence": 0.6284030667549961
+          },
+          {
+            "name": "commons-167907451",
+            "sourceClipId": "commons-167907451",
+            "target": "crowd_motion",
+            "prediction": "city_motion",
+            "confidence": 0.6037545092772786
+          },
+          {
+            "name": "water_crowds_concert_4185",
+            "sourceClipId": "mixkit-water_crowds_concert_4185",
+            "target": "crowd_motion",
+            "prediction": "high_motion",
+            "confidence": 0.8849367117995164
+          },
+          {
+            "name": "commons-40111897",
+            "sourceClipId": "commons-40111897",
+            "target": "high_motion",
+            "prediction": "portrait",
+            "confidence": 0.999833470126222
+          },
+          {
+            "name": "sports_runner_track_609",
+            "sourceClipId": "mixkit-sports_runner_track_609",
+            "target": "high_motion",
+            "prediction": "nature_detail",
+            "confidence": 0.42942278251535876
+          },
+          {
+            "name": "commons-179965415",
+            "sourceClipId": "commons-179965415",
+            "target": "low_light",
+            "prediction": "low_light",
+            "confidence": 0.4992460648011887
+          },
+          {
+            "name": "night_times_square_rain_4332",
+            "sourceClipId": "mixkit-night_times_square_rain_4332",
+            "target": "low_light",
+            "prediction": "low_light",
+            "confidence": 0.3668114724204119
+          },
+          {
+            "name": "commons-200080601",
+            "sourceClipId": "commons-200080601",
+            "target": "nature_detail",
+            "prediction": "city_motion",
+            "confidence": 0.46690486843778994
+          },
+          {
+            "name": "nature_detail_flowers_1186",
+            "sourceClipId": "mixkit-nature_detail_flowers_1186",
+            "target": "nature_detail",
+            "prediction": "text_screen",
+            "confidence": 0.6755097274850708
+          },
+          {
+            "name": "commons-31735426",
+            "sourceClipId": "commons-31735426",
+            "target": "portrait",
+            "prediction": "portrait",
+            "confidence": 0.48556434747710014
+          },
+          {
+            "name": "people_podcast_listener_52195",
+            "sourceClipId": "mixkit-people_podcast_listener_52195",
+            "target": "portrait",
+            "prediction": "portrait",
+            "confidence": 0.4197064785054841
+          },
+          {
+            "name": "commons-181137030",
+            "sourceClipId": "commons-181137030",
+            "target": "text_screen",
+            "prediction": "text_screen",
+            "confidence": 0.5654253453246784
+          },
+          {
+            "name": "text_screens_signing_contract_241",
+            "sourceClipId": "mixkit-text_screens_signing_contract_241",
+            "target": "text_screen",
+            "prediction": "nature_detail",
+            "confidence": 0.2977913087023199
+          }
+        ]
+      },
+      {
+        "sampleCount": 14,
+        "accuracy": 0.35714285714285715,
+        "macroF1": 0.34285714285714286,
+        "presentClassMacroF1": 0.34285714285714286,
+        "presentLabels": [
+          "city_motion",
+          "crowd_motion",
+          "high_motion",
+          "low_light",
+          "nature_detail",
+          "portrait",
+          "text_screen"
+        ],
+        "absentLabels": [],
+        "perClass": {
+          "city_motion": {
+            "precision": 0,
+            "recall": 0,
+            "f1": 0,
+            "support": 2
+          },
+          "crowd_motion": {
+            "precision": 0.25,
+            "recall": 0.5,
+            "f1": 0.3333333333333333,
+            "support": 2
+          },
+          "high_motion": {
+            "precision": 1,
+            "recall": 0.5,
+            "f1": 0.6666666666666666,
+            "support": 2
+          },
+          "low_light": {
+            "precision": 0.5,
+            "recall": 0.5,
+            "f1": 0.5,
+            "support": 2
+          },
+          "nature_detail": {
+            "precision": 0.3333333333333333,
+            "recall": 0.5,
+            "f1": 0.4,
+            "support": 2
+          },
+          "portrait": {
+            "precision": 0,
+            "recall": 0,
+            "f1": 0,
+            "support": 2
+          },
+          "text_screen": {
+            "precision": 0.5,
+            "recall": 0.5,
+            "f1": 0.5,
+            "support": 2
+          }
+        },
+        "confusionMatrix": {
+          "city_motion": {
+            "city_motion": 0,
+            "crowd_motion": 1,
+            "high_motion": 0,
+            "low_light": 0,
+            "nature_detail": 0,
+            "portrait": 0,
+            "text_screen": 1
+          },
+          "crowd_motion": {
+            "city_motion": 0,
+            "crowd_motion": 1,
+            "high_motion": 0,
+            "low_light": 0,
+            "nature_detail": 1,
+            "portrait": 0,
+            "text_screen": 0
+          },
+          "high_motion": {
+            "city_motion": 0,
+            "crowd_motion": 1,
+            "high_motion": 1,
+            "low_light": 0,
+            "nature_detail": 0,
+            "portrait": 0,
+            "text_screen": 0
+          },
+          "low_light": {
+            "city_motion": 0,
+            "crowd_motion": 0,
+            "high_motion": 0,
+            "low_light": 1,
+            "nature_detail": 1,
+            "portrait": 0,
+            "text_screen": 0
+          },
+          "nature_detail": {
+            "city_motion": 0,
+            "crowd_motion": 0,
+            "high_motion": 0,
+            "low_light": 0,
+            "nature_detail": 1,
+            "portrait": 1,
+            "text_screen": 0
+          },
+          "portrait": {
+            "city_motion": 0,
+            "crowd_motion": 1,
+            "high_motion": 0,
+            "low_light": 1,
+            "nature_detail": 0,
+            "portrait": 0,
+            "text_screen": 0
+          },
+          "text_screen": {
+            "city_motion": 0,
+            "crowd_motion": 0,
+            "high_motion": 0,
+            "low_light": 0,
+            "nature_detail": 0,
+            "portrait": 1,
+            "text_screen": 1
+          }
+        },
+        "predictions": [
+          {
+            "name": "commons-7457877",
+            "sourceClipId": "commons-7457877",
+            "target": "city_motion",
+            "prediction": "text_screen",
+            "confidence": 0.4342373344351575
+          },
+          {
+            "name": "city_traffic_times_square_day_4442",
+            "sourceClipId": "mixkit-city_traffic_times_square_day_4442",
+            "target": "city_motion",
+            "prediction": "crowd_motion",
+            "confidence": 0.38744402028486224
+          },
+          {
+            "name": "commons-20176067",
+            "sourceClipId": "commons-20176067",
+            "target": "crowd_motion",
+            "prediction": "crowd_motion",
+            "confidence": 0.5391337369425473
+          },
+          {
+            "name": "water_crowds_street_junction_4401",
+            "sourceClipId": "mixkit-water_crowds_street_junction_4401",
+            "target": "crowd_motion",
+            "prediction": "nature_detail",
+            "confidence": 0.4832395016604861
+          },
+          {
+            "name": "commons-40558631",
+            "sourceClipId": "commons-40558631",
+            "target": "high_motion",
+            "prediction": "crowd_motion",
+            "confidence": 0.6714268427229524
+          },
+          {
+            "name": "sports_soccer_one_on_one_43483",
+            "sourceClipId": "mixkit-sports_soccer_one_on_one_43483",
+            "target": "high_motion",
+            "prediction": "high_motion",
+            "confidence": 0.34504326574846583
+          },
+          {
+            "name": "commons-24403804",
+            "sourceClipId": "commons-24403804",
+            "target": "low_light",
+            "prediction": "low_light",
+            "confidence": 0.8341160438310733
+          },
+          {
+            "name": "night_tokyo_street_4451",
+            "sourceClipId": "mixkit-night_tokyo_street_4451",
+            "target": "low_light",
+            "prediction": "nature_detail",
+            "confidence": 0.4897338573491252
+          },
+          {
+            "name": "commons-46688879",
+            "sourceClipId": "commons-46688879",
+            "target": "nature_detail",
+            "prediction": "nature_detail",
+            "confidence": 0.8369019474609474
+          },
+          {
+            "name": "nature_detail_waterfall_2213",
+            "sourceClipId": "mixkit-nature_detail_waterfall_2213",
+            "target": "nature_detail",
+            "prediction": "portrait",
+            "confidence": 0.48364538437793103
+          },
+          {
+            "name": "commons-33564200",
+            "sourceClipId": "commons-33564200",
+            "target": "portrait",
+            "prediction": "crowd_motion",
+            "confidence": 0.49323512527586677
+          },
+          {
+            "name": "people_podcast_woman_52184",
+            "sourceClipId": "mixkit-people_podcast_woman_52184",
+            "target": "portrait",
+            "prediction": "low_light",
+            "confidence": 0.5907916739999415
+          },
+          {
+            "name": "commons-182563408",
+            "sourceClipId": "commons-182563408",
+            "target": "text_screen",
+            "prediction": "text_screen",
+            "confidence": 0.7436158324246301
+          },
+          {
+            "name": "text_screens_smartphone_4915",
+            "sourceClipId": "mixkit-text_screens_smartphone_4915",
+            "target": "text_screen",
+            "prediction": "portrait",
+            "confidence": 0.5442147760364978
+          }
+        ]
+      }
+    ]
+  },
+  "finalHoldout": {
+    "rawModelArts": {
+      "sampleCount": 21,
+      "accuracy": 0.5238095238095238,
+      "macroF1": 0.45751391465677177,
+      "presentClassMacroF1": 0.5337662337662338,
+      "presentLabels": [
+        "city_motion",
+        "crowd_motion",
+        "high_motion",
+        "low_light",
+        "nature_detail",
+        "text_screen"
+      ],
+      "absentLabels": [
+        "portrait"
+      ],
+      "perClass": {
+        "city_motion": {
+          "precision": 0.3333333333333333,
+          "recall": 0.25,
+          "f1": 0.28571428571428575,
+          "support": 4
+        },
+        "crowd_motion": {
+          "precision": 0.42857142857142855,
+          "recall": 0.75,
+          "f1": 0.5454545454545454,
+          "support": 4
+        },
+        "high_motion": {
+          "precision": 0.4,
+          "recall": 1,
+          "f1": 0.5714285714285715,
+          "support": 2
+        },
+        "low_light": {
+          "precision": 1,
+          "recall": 0.6666666666666666,
+          "f1": 0.8,
+          "support": 3
+        },
+        "nature_detail": {
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "support": 5
+        },
+        "portrait": {
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "support": 0
+        },
+        "text_screen": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 3
+        }
+      },
+      "confusionMatrix": {
+        "city_motion": {
+          "city_motion": 1,
+          "crowd_motion": 0,
+          "high_motion": 3,
+          "low_light": 0,
+          "nature_detail": 0,
+          "portrait": 0,
+          "text_screen": 0
+        },
+        "crowd_motion": {
+          "city_motion": 0,
+          "crowd_motion": 3,
+          "high_motion": 0,
+          "low_light": 0,
+          "nature_detail": 0,
+          "portrait": 1,
+          "text_screen": 0
+        },
+        "high_motion": {
+          "city_motion": 0,
+          "crowd_motion": 0,
+          "high_motion": 2,
+          "low_light": 0,
+          "nature_detail": 0,
+          "portrait": 0,
+          "text_screen": 0
+        },
+        "low_light": {
+          "city_motion": 1,
+          "crowd_motion": 0,
+          "high_motion": 0,
+          "low_light": 2,
+          "nature_detail": 0,
+          "portrait": 0,
+          "text_screen": 0
+        },
+        "nature_detail": {
+          "city_motion": 1,
+          "crowd_motion": 4,
+          "high_motion": 0,
+          "low_light": 0,
+          "nature_detail": 0,
+          "portrait": 0,
+          "text_screen": 0
+        },
+        "portrait": {
+          "city_motion": 0,
+          "crowd_motion": 0,
+          "high_motion": 0,
+          "low_light": 0,
+          "nature_detail": 0,
+          "portrait": 0,
+          "text_screen": 0
+        },
+        "text_screen": {
+          "city_motion": 0,
+          "crowd_motion": 0,
+          "high_motion": 0,
+          "low_light": 0,
+          "nature_detail": 0,
+          "portrait": 0,
+          "text_screen": 3
+        }
+      },
+      "predictions": [
+        {
+          "name": "Cascade de Syratu",
+          "sourceClipId": "commons-cascade-de-syratu",
+          "target": "nature_detail",
+          "prediction": "crowd_motion",
+          "confidence": 0.9695276265650922
+        },
+        {
+          "name": "Waterfall in Huascaran National Park - Peru",
+          "sourceClipId": "commons-waterfall-huascaran-peru",
+          "target": "nature_detail",
+          "prediction": "crowd_motion",
+          "confidence": 0.9925828099011043
+        },
+        {
+          "name": "Front view video of Kawaida Waterfall",
+          "sourceClipId": "commons-kawaida-waterfall",
+          "target": "nature_detail",
+          "prediction": "city_motion",
+          "confidence": 0.5374695859602595
+        },
+        {
+          "name": "Erawan National Park Waterfall Video by Don Ramey Logan",
+          "sourceClipId": "commons-erawan-waterfall-logan",
+          "target": "nature_detail",
+          "prediction": "crowd_motion",
+          "confidence": 0.5979179014443786
+        },
+        {
+          "name": "Fast-flowing Grande Ronde rapids in Washington",
+          "sourceClipId": "commons-grande-ronde-rapids",
+          "target": "nature_detail",
+          "prediction": "crowd_motion",
+          "confidence": 0.5481183231102164
+        },
+        {
+          "name": "Jijiga traffic",
+          "sourceClipId": "commons-jijiga-traffic",
+          "target": "city_motion",
+          "prediction": "high_motion",
+          "confidence": 0.3862676351502351
+        },
+        {
+          "name": "Roundabout 14 61",
+          "sourceClipId": "commons-roundabout-14-61",
+          "target": "city_motion",
+          "prediction": "high_motion",
+          "confidence": 0.6705046235252311
+        },
+        {
+          "name": "Traffic chaos",
+          "sourceClipId": "commons-traffic-chaos",
+          "target": "city_motion",
+          "prediction": "city_motion",
+          "confidence": 0.7310772060225613
+        },
+        {
+          "name": "Miami International Airport June 2024 VID (0)",
+          "sourceClipId": "commons-miami-airport-2024",
+          "target": "city_motion",
+          "prediction": "high_motion",
+          "confidence": 0.8234639776498942
+        },
+        {
+          "name": "Jogging near Arakawa river, Tokyo",
+          "sourceClipId": "commons-jogging-arakawa-tokyo",
+          "target": "high_motion",
+          "prediction": "high_motion",
+          "confidence": 0.954927614262806
+        },
+        {
+          "name": "SPAR Budapest Marathon Festival 2026 (2)",
+          "sourceClipId": "commons-spar-budapest-marathon-2026",
+          "target": "high_motion",
+          "prediction": "high_motion",
+          "confidence": 0.37591004964703684
+        },
+        {
+          "name": "Spectators during a football match",
+          "sourceClipId": "commons-football-spectators",
+          "target": "crowd_motion",
+          "prediction": "crowd_motion",
+          "confidence": 0.5389885825764003
+        },
+        {
+          "name": "Wikimania 2026 Volunteer Union Solidarity - No Captions",
+          "sourceClipId": "commons-wikimania-2026-volunteers",
+          "target": "crowd_motion",
+          "prediction": "crowd_motion",
+          "confidence": 0.7114138447427589
+        },
+        {
+          "name": "Plac Kosciuszki, Tomaszow Mazowiecki, Poland",
+          "sourceClipId": "commons-plac-kosciuszki-2026",
+          "target": "crowd_motion",
+          "prediction": "crowd_motion",
+          "confidence": 0.6513701460548059
+        },
+        {
+          "name": "New Yam Festival in Ntezi, Ebonyi state, Nigeria",
+          "sourceClipId": "commons-new-yam-festival-ntezi",
+          "target": "crowd_motion",
+          "prediction": "portrait",
+          "confidence": 0.3761963758413092
+        },
+        {
+          "name": "Hunt and peck typing - Monkeytype benchmark",
+          "sourceClipId": "commons-monkeytype-typing",
+          "target": "text_screen",
+          "prediction": "text_screen",
+          "confidence": 0.9997717933287691
+        },
+        {
+          "name": "Speed typing with dvorak",
+          "sourceClipId": "commons-speed-typing-dvorak",
+          "target": "text_screen",
+          "prediction": "text_screen",
+          "confidence": 0.8888275066648251
+        },
+        {
+          "name": "Home studio",
+          "sourceClipId": "commons-home-studio",
+          "target": "text_screen",
+          "prediction": "text_screen",
+          "confidence": 0.33655312894255224
+        },
+        {
+          "name": "Traffic on bridge at night",
+          "sourceClipId": "commons-golden-gate-night",
+          "target": "low_light",
+          "prediction": "city_motion",
+          "confidence": 0.7168664339557647
+        },
+        {
+          "name": "Beachfront B-Roll - Night Traffic Time Lapse",
+          "sourceClipId": "commons-beachfront-night-traffic",
+          "target": "low_light",
+          "prediction": "low_light",
+          "confidence": 0.940597964488592
+        },
+        {
+          "name": "View of Jinan at night from outside the high-speed railway",
+          "sourceClipId": "commons-jinan-night-railway",
+          "target": "low_light",
+          "prediction": "low_light",
+          "confidence": 0.9170792239026406
+        }
+      ]
+    },
+    "measuredFeatureOnly": {
+      "sampleCount": 21,
+      "accuracy": 0.2857142857142857,
+      "macroF1": 0.2619047619047619,
+      "presentClassMacroF1": 0.3055555555555555,
+      "presentLabels": [
+        "city_motion",
+        "crowd_motion",
+        "high_motion",
+        "low_light",
+        "nature_detail",
+        "text_screen"
+      ],
+      "absentLabels": [
+        "portrait"
+      ],
+      "perClass": {
+        "city_motion": {
+          "precision": 0.5,
+          "recall": 0.25,
+          "f1": 0.3333333333333333,
+          "support": 4
+        },
+        "crowd_motion": {
+          "precision": 0.5,
+          "recall": 0.5,
+          "f1": 0.5,
+          "support": 4
+        },
+        "high_motion": {
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "support": 2
+        },
+        "low_light": {
+          "precision": 1,
+          "recall": 0.6666666666666666,
+          "f1": 0.8,
+          "support": 3
+        },
+        "nature_detail": {
+          "precision": 0.2,
+          "recall": 0.2,
+          "f1": 0.20000000000000004,
+          "support": 5
+        },
+        "portrait": {
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "support": 0
+        },
+        "text_screen": {
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "support": 3
+        }
+      },
+      "confusionMatrix": {
+        "city_motion": {
+          "city_motion": 1,
+          "crowd_motion": 1,
+          "high_motion": 0,
+          "low_light": 0,
+          "nature_detail": 2,
+          "portrait": 0,
+          "text_screen": 0
+        },
+        "crowd_motion": {
+          "city_motion": 1,
+          "crowd_motion": 2,
+          "high_motion": 1,
+          "low_light": 0,
+          "nature_detail": 0,
+          "portrait": 0,
+          "text_screen": 0
+        },
+        "high_motion": {
+          "city_motion": 0,
+          "crowd_motion": 0,
+          "high_motion": 0,
+          "low_light": 0,
+          "nature_detail": 2,
+          "portrait": 0,
+          "text_screen": 0
+        },
+        "low_light": {
+          "city_motion": 0,
+          "crowd_motion": 0,
+          "high_motion": 1,
+          "low_light": 2,
+          "nature_detail": 0,
+          "portrait": 0,
+          "text_screen": 0
+        },
+        "nature_detail": {
+          "city_motion": 0,
+          "crowd_motion": 1,
+          "high_motion": 0,
+          "low_light": 0,
+          "nature_detail": 1,
+          "portrait": 0,
+          "text_screen": 3
+        },
+        "portrait": {
+          "city_motion": 0,
+          "crowd_motion": 0,
+          "high_motion": 0,
+          "low_light": 0,
+          "nature_detail": 0,
+          "portrait": 0,
+          "text_screen": 0
+        },
+        "text_screen": {
+          "city_motion": 0,
+          "crowd_motion": 0,
+          "high_motion": 1,
+          "low_light": 0,
+          "nature_detail": 0,
+          "portrait": 2,
+          "text_screen": 0
+        }
+      },
+      "predictions": [
+        {
+          "name": "Cascade de Syratu",
+          "sourceClipId": "commons-cascade-de-syratu",
+          "target": "nature_detail",
+          "prediction": "text_screen",
+          "confidence": 0.3224102014522777
+        },
+        {
+          "name": "Waterfall in Huascaran National Park - Peru",
+          "sourceClipId": "commons-waterfall-huascaran-peru",
+          "target": "nature_detail",
+          "prediction": "text_screen",
+          "confidence": 0.29796691518292784
+        },
+        {
+          "name": "Front view video of Kawaida Waterfall",
+          "sourceClipId": "commons-kawaida-waterfall",
+          "target": "nature_detail",
+          "prediction": "text_screen",
+          "confidence": 0.34576548806663376
+        },
+        {
+          "name": "Erawan National Park Waterfall Video by Don Ramey Logan",
+          "sourceClipId": "commons-erawan-waterfall-logan",
+          "target": "nature_detail",
+          "prediction": "nature_detail",
+          "confidence": 0.9345912196434837
+        },
+        {
+          "name": "Fast-flowing Grande Ronde rapids in Washington",
+          "sourceClipId": "commons-grande-ronde-rapids",
+          "target": "nature_detail",
+          "prediction": "crowd_motion",
+          "confidence": 0.6648793379444464
+        },
+        {
+          "name": "Jijiga traffic",
+          "sourceClipId": "commons-jijiga-traffic",
+          "target": "city_motion",
+          "prediction": "crowd_motion",
+          "confidence": 0.3864111328905909
+        },
+        {
+          "name": "Roundabout 14 61",
+          "sourceClipId": "commons-roundabout-14-61",
+          "target": "city_motion",
+          "prediction": "nature_detail",
+          "confidence": 0.6083025011398655
+        },
+        {
+          "name": "Traffic chaos",
+          "sourceClipId": "commons-traffic-chaos",
+          "target": "city_motion",
+          "prediction": "nature_detail",
+          "confidence": 0.48818874247312993
+        },
+        {
+          "name": "Miami International Airport June 2024 VID (0)",
+          "sourceClipId": "commons-miami-airport-2024",
+          "target": "city_motion",
+          "prediction": "city_motion",
+          "confidence": 0.297098166591707
+        },
+        {
+          "name": "Jogging near Arakawa river, Tokyo",
+          "sourceClipId": "commons-jogging-arakawa-tokyo",
+          "target": "high_motion",
+          "prediction": "nature_detail",
+          "confidence": 0.36692018909497237
+        },
+        {
+          "name": "SPAR Budapest Marathon Festival 2026 (2)",
+          "sourceClipId": "commons-spar-budapest-marathon-2026",
+          "target": "high_motion",
+          "prediction": "nature_detail",
+          "confidence": 0.23708866865479689
+        },
+        {
+          "name": "Spectators during a football match",
+          "sourceClipId": "commons-football-spectators",
+          "target": "crowd_motion",
+          "prediction": "city_motion",
+          "confidence": 0.3527058329995832
+        },
+        {
+          "name": "Wikimania 2026 Volunteer Union Solidarity - No Captions",
+          "sourceClipId": "commons-wikimania-2026-volunteers",
+          "target": "crowd_motion",
+          "prediction": "crowd_motion",
+          "confidence": 0.5805974415402316
+        },
+        {
+          "name": "Plac Kosciuszki, Tomaszow Mazowiecki, Poland",
+          "sourceClipId": "commons-plac-kosciuszki-2026",
+          "target": "crowd_motion",
+          "prediction": "high_motion",
+          "confidence": 0.2120798289969672
+        },
+        {
+          "name": "New Yam Festival in Ntezi, Ebonyi state, Nigeria",
+          "sourceClipId": "commons-new-yam-festival-ntezi",
+          "target": "crowd_motion",
+          "prediction": "crowd_motion",
+          "confidence": 0.5640878019133367
+        },
+        {
+          "name": "Hunt and peck typing - Monkeytype benchmark",
+          "sourceClipId": "commons-monkeytype-typing",
+          "target": "text_screen",
+          "prediction": "portrait",
+          "confidence": 0.3488011704663952
+        },
+        {
+          "name": "Speed typing with dvorak",
+          "sourceClipId": "commons-speed-typing-dvorak",
+          "target": "text_screen",
+          "prediction": "portrait",
+          "confidence": 0.4152669908730753
+        },
+        {
+          "name": "Home studio",
+          "sourceClipId": "commons-home-studio",
+          "target": "text_screen",
+          "prediction": "high_motion",
+          "confidence": 0.8131804972391518
+        },
+        {
+          "name": "Traffic on bridge at night",
+          "sourceClipId": "commons-golden-gate-night",
+          "target": "low_light",
+          "prediction": "low_light",
+          "confidence": 0.6304288890193467
+        },
+        {
+          "name": "Beachfront B-Roll - Night Traffic Time Lapse",
+          "sourceClipId": "commons-beachfront-night-traffic",
+          "target": "low_light",
+          "prediction": "low_light",
+          "confidence": 0.4074364829005783
+        },
+        {
+          "name": "View of Jinan at night from outside the high-speed railway",
+          "sourceClipId": "commons-jinan-night-railway",
+          "target": "low_light",
+          "prediction": "high_motion",
+          "confidence": 0.50906413818495
+        }
+      ]
+    },
+    "calibrated": {
+      "sampleCount": 21,
+      "accuracy": 0.5238095238095238,
+      "macroF1": 0.45751391465677177,
+      "presentClassMacroF1": 0.5337662337662338,
+      "presentLabels": [
+        "city_motion",
+        "crowd_motion",
+        "high_motion",
+        "low_light",
+        "nature_detail",
+        "text_screen"
+      ],
+      "absentLabels": [
+        "portrait"
+      ],
+      "perClass": {
+        "city_motion": {
+          "precision": 0.3333333333333333,
+          "recall": 0.25,
+          "f1": 0.28571428571428575,
+          "support": 4
+        },
+        "crowd_motion": {
+          "precision": 0.42857142857142855,
+          "recall": 0.75,
+          "f1": 0.5454545454545454,
+          "support": 4
+        },
+        "high_motion": {
+          "precision": 0.4,
+          "recall": 1,
+          "f1": 0.5714285714285715,
+          "support": 2
+        },
+        "low_light": {
+          "precision": 1,
+          "recall": 0.6666666666666666,
+          "f1": 0.8,
+          "support": 3
+        },
+        "nature_detail": {
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "support": 5
+        },
+        "portrait": {
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "support": 0
+        },
+        "text_screen": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 3
+        }
+      },
+      "confusionMatrix": {
+        "city_motion": {
+          "city_motion": 1,
+          "crowd_motion": 0,
+          "high_motion": 3,
+          "low_light": 0,
+          "nature_detail": 0,
+          "portrait": 0,
+          "text_screen": 0
+        },
+        "crowd_motion": {
+          "city_motion": 0,
+          "crowd_motion": 3,
+          "high_motion": 0,
+          "low_light": 0,
+          "nature_detail": 0,
+          "portrait": 1,
+          "text_screen": 0
+        },
+        "high_motion": {
+          "city_motion": 0,
+          "crowd_motion": 0,
+          "high_motion": 2,
+          "low_light": 0,
+          "nature_detail": 0,
+          "portrait": 0,
+          "text_screen": 0
+        },
+        "low_light": {
+          "city_motion": 1,
+          "crowd_motion": 0,
+          "high_motion": 0,
+          "low_light": 2,
+          "nature_detail": 0,
+          "portrait": 0,
+          "text_screen": 0
+        },
+        "nature_detail": {
+          "city_motion": 1,
+          "crowd_motion": 4,
+          "high_motion": 0,
+          "low_light": 0,
+          "nature_detail": 0,
+          "portrait": 0,
+          "text_screen": 0
+        },
+        "portrait": {
+          "city_motion": 0,
+          "crowd_motion": 0,
+          "high_motion": 0,
+          "low_light": 0,
+          "nature_detail": 0,
+          "portrait": 0,
+          "text_screen": 0
+        },
+        "text_screen": {
+          "city_motion": 0,
+          "crowd_motion": 0,
+          "high_motion": 0,
+          "low_light": 0,
+          "nature_detail": 0,
+          "portrait": 0,
+          "text_screen": 3
+        }
+      },
+      "predictions": [
+        {
+          "name": "Cascade de Syratu",
+          "sourceClipId": "commons-cascade-de-syratu",
+          "target": "nature_detail",
+          "prediction": "crowd_motion",
+          "confidence": 0.969527626565092
+        },
+        {
+          "name": "Waterfall in Huascaran National Park - Peru",
+          "sourceClipId": "commons-waterfall-huascaran-peru",
+          "target": "nature_detail",
+          "prediction": "crowd_motion",
+          "confidence": 0.992582809901104
+        },
+        {
+          "name": "Front view video of Kawaida Waterfall",
+          "sourceClipId": "commons-kawaida-waterfall",
+          "target": "nature_detail",
+          "prediction": "city_motion",
+          "confidence": 0.5374695859602595
+        },
+        {
+          "name": "Erawan National Park Waterfall Video by Don Ramey Logan",
+          "sourceClipId": "commons-erawan-waterfall-logan",
+          "target": "nature_detail",
+          "prediction": "crowd_motion",
+          "confidence": 0.5979179014443786
+        },
+        {
+          "name": "Fast-flowing Grande Ronde rapids in Washington",
+          "sourceClipId": "commons-grande-ronde-rapids",
+          "target": "nature_detail",
+          "prediction": "crowd_motion",
+          "confidence": 0.5481183231102162
+        },
+        {
+          "name": "Jijiga traffic",
+          "sourceClipId": "commons-jijiga-traffic",
+          "target": "city_motion",
+          "prediction": "high_motion",
+          "confidence": 0.38626763515023516
+        },
+        {
+          "name": "Roundabout 14 61",
+          "sourceClipId": "commons-roundabout-14-61",
+          "target": "city_motion",
+          "prediction": "high_motion",
+          "confidence": 0.6705046235252311
+        },
+        {
+          "name": "Traffic chaos",
+          "sourceClipId": "commons-traffic-chaos",
+          "target": "city_motion",
+          "prediction": "city_motion",
+          "confidence": 0.7310772060225613
+        },
+        {
+          "name": "Miami International Airport June 2024 VID (0)",
+          "sourceClipId": "commons-miami-airport-2024",
+          "target": "city_motion",
+          "prediction": "high_motion",
+          "confidence": 0.8234639776498941
+        },
+        {
+          "name": "Jogging near Arakawa river, Tokyo",
+          "sourceClipId": "commons-jogging-arakawa-tokyo",
+          "target": "high_motion",
+          "prediction": "high_motion",
+          "confidence": 0.9549276142628061
+        },
+        {
+          "name": "SPAR Budapest Marathon Festival 2026 (2)",
+          "sourceClipId": "commons-spar-budapest-marathon-2026",
+          "target": "high_motion",
+          "prediction": "high_motion",
+          "confidence": 0.3759100496470369
+        },
+        {
+          "name": "Spectators during a football match",
+          "sourceClipId": "commons-football-spectators",
+          "target": "crowd_motion",
+          "prediction": "crowd_motion",
+          "confidence": 0.5389885825764003
+        },
+        {
+          "name": "Wikimania 2026 Volunteer Union Solidarity - No Captions",
+          "sourceClipId": "commons-wikimania-2026-volunteers",
+          "target": "crowd_motion",
+          "prediction": "crowd_motion",
+          "confidence": 0.7114138447427589
+        },
+        {
+          "name": "Plac Kosciuszki, Tomaszow Mazowiecki, Poland",
+          "sourceClipId": "commons-plac-kosciuszki-2026",
+          "target": "crowd_motion",
+          "prediction": "crowd_motion",
+          "confidence": 0.6513701460548059
+        },
+        {
+          "name": "New Yam Festival in Ntezi, Ebonyi state, Nigeria",
+          "sourceClipId": "commons-new-yam-festival-ntezi",
+          "target": "crowd_motion",
+          "prediction": "portrait",
+          "confidence": 0.3761963758413092
+        },
+        {
+          "name": "Hunt and peck typing - Monkeytype benchmark",
+          "sourceClipId": "commons-monkeytype-typing",
+          "target": "text_screen",
+          "prediction": "text_screen",
+          "confidence": 0.9997717933287692
+        },
+        {
+          "name": "Speed typing with dvorak",
+          "sourceClipId": "commons-speed-typing-dvorak",
+          "target": "text_screen",
+          "prediction": "text_screen",
+          "confidence": 0.8888275066648252
+        },
+        {
+          "name": "Home studio",
+          "sourceClipId": "commons-home-studio",
+          "target": "text_screen",
+          "prediction": "text_screen",
+          "confidence": 0.3365531289425522
+        },
+        {
+          "name": "Traffic on bridge at night",
+          "sourceClipId": "commons-golden-gate-night",
+          "target": "low_light",
+          "prediction": "city_motion",
+          "confidence": 0.7168664339557647
+        },
+        {
+          "name": "Beachfront B-Roll - Night Traffic Time Lapse",
+          "sourceClipId": "commons-beachfront-night-traffic",
+          "target": "low_light",
+          "prediction": "low_light",
+          "confidence": 0.940597964488592
+        },
+        {
+          "name": "View of Jinan at night from outside the high-speed railway",
+          "sourceClipId": "commons-jinan-night-railway",
+          "target": "low_light",
+          "prediction": "low_light",
+          "confidence": 0.9170792239026408
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "Category-derived labels are proxy supervision, not frame-level human annotation.",
+    "Only 20 of 70 unique development clips have saved real ModelArts scores; fusion is tuned on those clips without duplicating them.",
+    "Repeated processes are not independent source clips.",
+    "Holdout contains no portrait examples; fixed seven-class Macro-F1 assigns absent classes zero, so presentClassMacroF1 is also reported.",
+    "Classification gains do not by themselves establish downstream compression gains.",
+    "The holdout was evaluated once after final refitting and must not be reused for tuning."
+  ]
+}

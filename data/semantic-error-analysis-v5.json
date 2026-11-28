@@ -1,0 +1,971 @@
+{
+  "generatedAt": "2026-11-28T09:51:19.724Z",
+  "experiment": "ModelArts v5 semantic error analysis",
+  "sourceReports": [
+    "data/benchmark-results-modelarts-v5-run1.json",
+    "data/benchmark-results-modelarts-v5-run2.json",
+    "data/benchmark-results-modelarts-v5-run3.json"
+  ],
+  "scope": "development; no holdout rows used for training or model selection",
+  "runCount": 3,
+  "labelsStableAcrossRuns": true,
+  "metrics": {
+    "sampleCount": 21,
+    "accuracy": 0.8571428571428571,
+    "macroF1": 0.8448979591836735,
+    "presentClassMacroF1": 0.8448979591836735,
+    "presentLabels": [
+      "city_motion",
+      "crowd_motion",
+      "high_motion",
+      "low_light",
+      "nature_detail",
+      "portrait",
+      "text_screen"
+    ],
+    "absentLabels": [],
+    "perClass": {
+      "city_motion": {
+        "precision": 0.75,
+        "recall": 1,
+        "f1": 0.8571428571428571,
+        "support": 3
+      },
+      "crowd_motion": {
+        "precision": 0.5,
+        "recall": 0.3333333333333333,
+        "f1": 0.4,
+        "support": 3
+      },
+      "high_motion": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 3
+      },
+      "low_light": {
+        "precision": 1,
+        "recall": 0.6666666666666666,
+        "f1": 0.8,
+        "support": 3
+      },
+      "nature_detail": {
+        "precision": 0.75,
+        "recall": 1,
+        "f1": 0.8571428571428571,
+        "support": 3
+      },
+      "portrait": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 3
+      },
+      "text_screen": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 3
+      }
+    },
+    "confusionMatrix": {
+      "city_motion": {
+        "city_motion": 3,
+        "crowd_motion": 0,
+        "high_motion": 0,
+        "low_light": 0,
+        "nature_detail": 0,
+        "portrait": 0,
+        "text_screen": 0
+      },
+      "crowd_motion": {
+        "city_motion": 1,
+        "crowd_motion": 1,
+        "high_motion": 0,
+        "low_light": 0,
+        "nature_detail": 1,
+        "portrait": 0,
+        "text_screen": 0
+      },
+      "high_motion": {
+        "city_motion": 0,
+        "crowd_motion": 0,
+        "high_motion": 3,
+        "low_light": 0,
+        "nature_detail": 0,
+        "portrait": 0,
+        "text_screen": 0
+      },
+      "low_light": {
+        "city_motion": 0,
+        "crowd_motion": 1,
+        "high_motion": 0,
+        "low_light": 2,
+        "nature_detail": 0,
+        "portrait": 0,
+        "text_screen": 0
+      },
+      "nature_detail": {
+        "city_motion": 0,
+        "crowd_motion": 0,
+        "high_motion": 0,
+        "low_light": 0,
+        "nature_detail": 3,
+        "portrait": 0,
+        "text_screen": 0
+      },
+      "portrait": {
+        "city_motion": 0,
+        "crowd_motion": 0,
+        "high_motion": 0,
+        "low_light": 0,
+        "nature_detail": 0,
+        "portrait": 3,
+        "text_screen": 0
+      },
+      "text_screen": {
+        "city_motion": 0,
+        "crowd_motion": 0,
+        "high_motion": 0,
+        "low_light": 0,
+        "nature_detail": 0,
+        "portrait": 0,
+        "text_screen": 3
+      }
+    }
+  },
+  "errors": [
+    {
+      "name": "night_tokyo_street_4451",
+      "sourceClipId": null,
+      "category": "night/low-light",
+      "target": "low_light",
+      "prediction": "crowd_motion",
+      "confidence": 0.37940410608851605,
+      "frameAgreement": 0.6666666666666666,
+      "scores": [
+        {
+          "label": "crowd_motion",
+          "score": 0.37940412
+        },
+        {
+          "label": "portrait",
+          "score": 0.3611484866666667
+        },
+        {
+          "label": "low_light",
+          "score": 0.10348514666666668
+        },
+        {
+          "label": "city_motion",
+          "score": 0.08885998
+        },
+        {
+          "label": "high_motion",
+          "score": 0.028077043333333333
+        },
+        {
+          "label": "text_screen",
+          "score": 0.024216656666666666
+        },
+        {
+          "label": "nature_detail",
+          "score": 0.014808603333333331
+        }
+      ],
+      "v4": {
+        "crf": 19,
+        "preset": "medium",
+        "compressedSize": 804372,
+        "ssim": 0.991418,
+        "vmaf": 98.457149
+      },
+      "modelArtsOnly": {
+        "crf": 22,
+        "preset": "fast",
+        "compressedSize": 565884,
+        "ssim": 0.984773,
+        "vmaf": 97.257145
+      },
+      "measuredAttributes": {
+        "textDetail": {
+          "value": "high",
+          "confidence": 0.9512968972873832,
+          "source": "measured-features",
+          "evidence": [
+            "实测文字／锐边风险 95.1%"
+          ]
+        },
+        "fineTexture": {
+          "value": "high",
+          "confidence": 0.9512968972873832,
+          "source": "measured-features",
+          "evidence": [
+            "实测细节指标 95.1%"
+          ]
+        },
+        "motion": {
+          "value": "moderate",
+          "confidence": 0.05307677262824322,
+          "source": "measured-features",
+          "evidence": [
+            "实测运动指标 5.3%"
+          ]
+        },
+        "cameraShake": {
+          "value": "unknown",
+          "confidence": 0,
+          "source": "unobserved",
+          "evidence": [
+            "普通运动指标不能区分镜头抖动与主体运动"
+          ]
+        },
+        "sceneCuts": {
+          "value": "low",
+          "confidence": 0,
+          "source": "measured-features",
+          "evidence": [
+            "实测场景切换比例 0.0%"
+          ]
+        },
+        "flicker": {
+          "value": "unknown",
+          "confidence": 0,
+          "source": "unobserved",
+          "evidence": [
+            "当前特征不含独立闪烁测量"
+          ]
+        },
+        "darkGradients": {
+          "value": "low",
+          "confidence": 0.1703703703703704,
+          "source": "measured-features",
+          "evidence": [
+            "实测暗部比例 17.0%"
+          ]
+        },
+        "noiseGrain": {
+          "value": "low",
+          "confidence": 0.010179568593460255,
+          "source": "measured-features",
+          "evidence": [
+            "实测颗粒指标 1.0%"
+          ]
+        },
+        "faces": {
+          "value": "unknown",
+          "confidence": 0,
+          "source": "unobserved",
+          "evidence": [
+            "需要语义提供者或人脸检测证据"
+          ]
+        },
+        "crowd": {
+          "value": "unknown",
+          "confidence": 0,
+          "source": "unobserved",
+          "evidence": [
+            "需要语义提供者证据；运动高不等于人群密集"
+          ]
+        },
+        "foliage": {
+          "value": "unknown",
+          "confidence": 0,
+          "source": "unobserved",
+          "evidence": [
+            "需要语义提供者证据"
+          ]
+        },
+        "water": {
+          "value": "unknown",
+          "confidence": 0,
+          "source": "unobserved",
+          "evidence": [
+            "需要语义提供者证据"
+          ]
+        },
+        "screenContent": {
+          "value": "unknown",
+          "confidence": 0,
+          "source": "unobserved",
+          "evidence": [
+            "文字风险不等同于屏幕内容检测"
+          ]
+        },
+        "bandingRisk": {
+          "value": "moderate",
+          "confidence": 0.1288819995843578,
+          "source": "measured-features",
+          "evidence": [
+            "暗部与低对比组合指标 12.9%"
+          ]
+        },
+        "blockingRisk": {
+          "value": "high",
+          "confidence": 0.050491769119275685,
+          "source": "measured-features",
+          "evidence": [
+            "运动与细节组合指标 5.0%"
+          ]
+        }
+      },
+      "features": {
+        "motion": 0.05307677262824322,
+        "sceneCutRatio": 0,
+        "complexity": 0.1599368598168309,
+        "edgeRatio": 0.46761860174781517,
+        "textRisk": 0.9512968972873832,
+        "darkRatio": 0.1703703703703704,
+        "noise": 0.010179568593460255,
+        "contrast": 0.243518698091813,
+        "entropy": 0.9762370916797719
+      }
+    },
+    {
+      "name": "water_crowds_rocky_coast_51502",
+      "sourceClipId": null,
+      "category": "water/crowds",
+      "target": "crowd_motion",
+      "prediction": "nature_detail",
+      "confidence": 0.5017477150291286,
+      "frameAgreement": 1,
+      "scores": [
+        {
+          "label": "nature_detail",
+          "score": 0.5017477066666667
+        },
+        {
+          "label": "high_motion",
+          "score": 0.16684815666666666
+        },
+        {
+          "label": "low_light",
+          "score": 0.14060124666666668
+        },
+        {
+          "label": "text_screen",
+          "score": 0.07019067333333334
+        },
+        {
+          "label": "crowd_motion",
+          "score": 0.05173141999999999
+        },
+        {
+          "label": "city_motion",
+          "score": 0.04317811666666666
+        },
+        {
+          "label": "portrait",
+          "score": 0.025702663333333334
+        }
+      ],
+      "v4": {
+        "crf": 22,
+        "preset": "medium",
+        "compressedSize": 256319,
+        "ssim": 0.994176,
+        "vmaf": 93.971685
+      },
+      "modelArtsOnly": {
+        "crf": 21,
+        "preset": "medium",
+        "compressedSize": 295355,
+        "ssim": 0.995171,
+        "vmaf": 94.656458
+      },
+      "measuredAttributes": {
+        "textDetail": {
+          "value": "low",
+          "confidence": 0.21573073280035357,
+          "source": "measured-features",
+          "evidence": [
+            "实测文字／锐边风险 21.6%"
+          ]
+        },
+        "fineTexture": {
+          "value": "moderate",
+          "confidence": 0.21573073280035357,
+          "source": "measured-features",
+          "evidence": [
+            "实测细节指标 21.6%"
+          ]
+        },
+        "motion": {
+          "value": "low",
+          "confidence": 0.009163807189542485,
+          "source": "measured-features",
+          "evidence": [
+            "实测运动指标 0.9%"
+          ]
+        },
+        "cameraShake": {
+          "value": "unknown",
+          "confidence": 0,
+          "source": "unobserved",
+          "evidence": [
+            "普通运动指标不能区分镜头抖动与主体运动"
+          ]
+        },
+        "sceneCuts": {
+          "value": "low",
+          "confidence": 0,
+          "source": "measured-features",
+          "evidence": [
+            "实测场景切换比例 0.0%"
+          ]
+        },
+        "flicker": {
+          "value": "unknown",
+          "confidence": 0,
+          "source": "unobserved",
+          "evidence": [
+            "当前特征不含独立闪烁测量"
+          ]
+        },
+        "darkGradients": {
+          "value": "high",
+          "confidence": 0.7072280092592592,
+          "source": "measured-features",
+          "evidence": [
+            "实测暗部比例 70.7%"
+          ]
+        },
+        "noiseGrain": {
+          "value": "low",
+          "confidence": 0.0007203367892515896,
+          "source": "measured-features",
+          "evidence": [
+            "实测颗粒指标 0.1%"
+          ]
+        },
+        "faces": {
+          "value": "unknown",
+          "confidence": 0,
+          "source": "unobserved",
+          "evidence": [
+            "需要语义提供者或人脸检测证据"
+          ]
+        },
+        "crowd": {
+          "value": "unknown",
+          "confidence": 0,
+          "source": "unobserved",
+          "evidence": [
+            "需要语义提供者证据；运动高不等于人群密集"
+          ]
+        },
+        "foliage": {
+          "value": "unknown",
+          "confidence": 0,
+          "source": "unobserved",
+          "evidence": [
+            "需要语义提供者证据"
+          ]
+        },
+        "water": {
+          "value": "unknown",
+          "confidence": 0,
+          "source": "unobserved",
+          "evidence": [
+            "需要语义提供者证据"
+          ]
+        },
+        "screenContent": {
+          "value": "unknown",
+          "confidence": 0,
+          "source": "unobserved",
+          "evidence": [
+            "文字风险不等同于屏幕内容检测"
+          ]
+        },
+        "bandingRisk": {
+          "value": "high",
+          "confidence": 0.5831005671585993,
+          "source": "measured-features",
+          "evidence": [
+            "暗部与低对比组合指标 58.3%"
+          ]
+        },
+        "blockingRisk": {
+          "value": "low",
+          "confidence": 0.001976914840241149,
+          "source": "measured-features",
+          "evidence": [
+            "运动与细节组合指标 0.2%"
+          ]
+        }
+      },
+      "features": {
+        "motion": 0.009163807189542485,
+        "sceneCutRatio": 0,
+        "complexity": 0.024831341742171154,
+        "edgeRatio": 0.07597225166654888,
+        "textRisk": 0.21573073280035357,
+        "darkRatio": 0.7072280092592592,
+        "noise": 0.0007203367892515896,
+        "contrast": 0.17551262177903462,
+        "entropy": 0.3808912990772207
+      }
+    },
+    {
+      "name": "water_crowds_street_junction_4401",
+      "sourceClipId": null,
+      "category": "water/crowds",
+      "target": "crowd_motion",
+      "prediction": "city_motion",
+      "confidence": 0.43762408062706804,
+      "frameAgreement": 0.6666666666666666,
+      "scores": [
+        {
+          "label": "city_motion",
+          "score": 0.43762407333333336
+        },
+        {
+          "label": "high_motion",
+          "score": 0.27046808000000006
+        },
+        {
+          "label": "crowd_motion",
+          "score": 0.16627253666666666
+        },
+        {
+          "label": "low_light",
+          "score": 0.05302726333333333
+        },
+        {
+          "label": "text_screen",
+          "score": 0.03386977
+        },
+        {
+          "label": "nature_detail",
+          "score": 0.022554919999999996
+        },
+        {
+          "label": "portrait",
+          "score": 0.01618334
+        }
+      ],
+      "v4": {
+        "crf": 19,
+        "preset": "fast",
+        "compressedSize": 2373548,
+        "ssim": 0.987205,
+        "vmaf": 99.6418
+      },
+      "modelArtsOnly": {
+        "crf": 22,
+        "preset": "fast",
+        "compressedSize": 1776327,
+        "ssim": 0.977529,
+        "vmaf": 99.10121
+      },
+      "measuredAttributes": {
+        "textDetail": {
+          "value": "high",
+          "confidence": 1,
+          "source": "measured-features",
+          "evidence": [
+            "实测文字／锐边风险 100.0%"
+          ]
+        },
+        "fineTexture": {
+          "value": "high",
+          "confidence": 1,
+          "source": "measured-features",
+          "evidence": [
+            "实测细节指标 100.0%"
+          ]
+        },
+        "motion": {
+          "value": "high",
+          "confidence": 0.09000134308774016,
+          "source": "measured-features",
+          "evidence": [
+            "实测运动指标 9.0%"
+          ]
+        },
+        "cameraShake": {
+          "value": "unknown",
+          "confidence": 0,
+          "source": "unobserved",
+          "evidence": [
+            "普通运动指标不能区分镜头抖动与主体运动"
+          ]
+        },
+        "sceneCuts": {
+          "value": "low",
+          "confidence": 0,
+          "source": "measured-features",
+          "evidence": [
+            "实测场景切换比例 0.0%"
+          ]
+        },
+        "flicker": {
+          "value": "unknown",
+          "confidence": 0,
+          "source": "unobserved",
+          "evidence": [
+            "当前特征不含独立闪烁测量"
+          ]
+        },
+        "darkGradients": {
+          "value": "low",
+          "confidence": 0.16632812500000002,
+          "source": "measured-features",
+          "evidence": [
+            "实测暗部比例 16.6%"
+          ]
+        },
+        "noiseGrain": {
+          "value": "low",
+          "confidence": 0.010698968850045953,
+          "source": "measured-features",
+          "evidence": [
+            "实测颗粒指标 1.1%"
+          ]
+        },
+        "faces": {
+          "value": "unknown",
+          "confidence": 0,
+          "source": "unobserved",
+          "evidence": [
+            "需要语义提供者或人脸检测证据"
+          ]
+        },
+        "crowd": {
+          "value": "unknown",
+          "confidence": 0,
+          "source": "unobserved",
+          "evidence": [
+            "需要语义提供者证据；运动高不等于人群密集"
+          ]
+        },
+        "foliage": {
+          "value": "unknown",
+          "confidence": 0,
+          "source": "unobserved",
+          "evidence": [
+            "需要语义提供者证据"
+          ]
+        },
+        "water": {
+          "value": "unknown",
+          "confidence": 0,
+          "source": "unobserved",
+          "evidence": [
+            "需要语义提供者证据"
+          ]
+        },
+        "screenContent": {
+          "value": "unknown",
+          "confidence": 0,
+          "source": "unobserved",
+          "evidence": [
+            "文字风险不等同于屏幕内容检测"
+          ]
+        },
+        "bandingRisk": {
+          "value": "moderate",
+          "confidence": 0.12826734013819538,
+          "source": "measured-features",
+          "evidence": [
+            "暗部与低对比组合指标 12.8%"
+          ]
+        },
+        "blockingRisk": {
+          "value": "high",
+          "confidence": 0.09000134308774016,
+          "source": "measured-features",
+          "evidence": [
+            "运动与细节组合指标 9.0%"
+          ]
+        }
+      },
+      "features": {
+        "motion": 0.09000134308774016,
+        "sceneCutRatio": 0,
+        "complexity": 0.17378845255860806,
+        "edgeRatio": 0.5343291404612159,
+        "textRisk": 1,
+        "darkRatio": 0.16632812500000002,
+        "noise": 0.010698968850045953,
+        "contrast": 0.2288295191315638,
+        "entropy": 0.9603317992446105
+      }
+    }
+  ],
+  "recommendations": [
+    {
+      "id": "crowd-multilabel-hard-negatives",
+      "priority": "high",
+      "evidence": [
+        {
+          "name": "water_crowds_rocky_coast_51502",
+          "prediction": "nature_detail",
+          "confidence": 0.5017477150291286
+        },
+        {
+          "name": "water_crowds_street_junction_4401",
+          "prediction": "city_motion",
+          "confidence": 0.43762408062706804
+        }
+      ],
+      "action": "保留 crowd_motion 主类别，同时标注 crowd、water、city_motion、motion 多个属性；把 city/nature 外观但含人群的片段作为困难负样本。"
+    },
+    {
+      "id": "low-light-multilabel",
+      "priority": "high",
+      "evidence": [
+        {
+          "name": "night_tokyo_street_4451",
+          "prediction": "crowd_motion",
+          "confidence": 0.37940410608851605
+        }
+      ],
+      "action": "夜景允许同时标注 low_light、city_motion、crowd_motion；不要再用七选一标签覆盖压缩风险。"
+    },
+    {
+      "id": "downstream-compression-target",
+      "priority": "high",
+      "evidence": [
+        {
+          "name": "night_tokyo_street_4451",
+          "target": "low_light",
+          "prediction": "crowd_motion",
+          "modelArtsSizeDelta": -238488,
+          "modelArtsVmafDelta": -1.200004000000007
+        },
+        {
+          "name": "water_crowds_rocky_coast_51502",
+          "target": "crowd_motion",
+          "prediction": "nature_detail",
+          "modelArtsSizeDelta": 39036,
+          "modelArtsVmafDelta": 0.684773000000007
+        },
+        {
+          "name": "water_crowds_street_junction_4401",
+          "target": "crowd_motion",
+          "prediction": "city_motion",
+          "modelArtsSizeDelta": -597221,
+          "modelArtsVmafDelta": -0.5405900000000088
+        }
+      ],
+      "action": "分类 Macro-F1 只作为诊断指标；模型选择必须同时比较固定画质门槛下的字节数、固定大小上限下的 VMAF/SSIM，以及 Pareto 改善数。"
+    },
+    {
+      "id": "measured-attribute-provenance",
+      "priority": "medium",
+      "evidence": [
+        "v4 features already measure motion, scene cuts, detail, darkness, grain and contrast."
+      ],
+      "action": "将这些属性标记为 measured-features；faces/crowd/water/foliage 没有独立测量时保持 unknown，不由类别先验冒充观测。"
+    }
+  ],
+  "holdout": {
+    "source": "data/benchmark-holdout-modelarts.json",
+    "metrics": {
+      "sampleCount": 21,
+      "accuracy": 0.5238095238095238,
+      "macroF1": 0.45751391465677177,
+      "presentClassMacroF1": 0.5337662337662338,
+      "presentLabels": [
+        "city_motion",
+        "crowd_motion",
+        "high_motion",
+        "low_light",
+        "nature_detail",
+        "text_screen"
+      ],
+      "absentLabels": [
+        "portrait"
+      ],
+      "perClass": {
+        "city_motion": {
+          "precision": 0.3333333333333333,
+          "recall": 0.25,
+          "f1": 0.28571428571428575,
+          "support": 4
+        },
+        "crowd_motion": {
+          "precision": 0.42857142857142855,
+          "recall": 0.75,
+          "f1": 0.5454545454545454,
+          "support": 4
+        },
+        "high_motion": {
+          "precision": 0.4,
+          "recall": 1,
+          "f1": 0.5714285714285715,
+          "support": 2
+        },
+        "low_light": {
+          "precision": 1,
+          "recall": 0.6666666666666666,
+          "f1": 0.8,
+          "support": 3
+        },
+        "nature_detail": {
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "support": 5
+        },
+        "portrait": {
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "support": 0
+        },
+        "text_screen": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 3
+        }
+      },
+      "confusionMatrix": {
+        "city_motion": {
+          "city_motion": 1,
+          "crowd_motion": 0,
+          "high_motion": 3,
+          "low_light": 0,
+          "nature_detail": 0,
+          "portrait": 0,
+          "text_screen": 0
+        },
+        "crowd_motion": {
+          "city_motion": 0,
+          "crowd_motion": 3,
+          "high_motion": 0,
+          "low_light": 0,
+          "nature_detail": 0,
+          "portrait": 1,
+          "text_screen": 0
+        },
+        "high_motion": {
+          "city_motion": 0,
+          "crowd_motion": 0,
+          "high_motion": 2,
+          "low_light": 0,
+          "nature_detail": 0,
+          "portrait": 0,
+          "text_screen": 0
+        },
+        "low_light": {
+          "city_motion": 1,
+          "crowd_motion": 0,
+          "high_motion": 0,
+          "low_light": 2,
+          "nature_detail": 0,
+          "portrait": 0,
+          "text_screen": 0
+        },
+        "nature_detail": {
+          "city_motion": 1,
+          "crowd_motion": 4,
+          "high_motion": 0,
+          "low_light": 0,
+          "nature_detail": 0,
+          "portrait": 0,
+          "text_screen": 0
+        },
+        "portrait": {
+          "city_motion": 0,
+          "crowd_motion": 0,
+          "high_motion": 0,
+          "low_light": 0,
+          "nature_detail": 0,
+          "portrait": 0,
+          "text_screen": 0
+        },
+        "text_screen": {
+          "city_motion": 0,
+          "crowd_motion": 0,
+          "high_motion": 0,
+          "low_light": 0,
+          "nature_detail": 0,
+          "portrait": 0,
+          "text_screen": 3
+        }
+      }
+    },
+    "errors": [
+      {
+        "name": "Cascade de Syratu",
+        "target": "nature_detail",
+        "prediction": "crowd_motion",
+        "confidence": 0.9695276265650922,
+        "frameAgreement": 1
+      },
+      {
+        "name": "Waterfall in Huascaran National Park - Peru",
+        "target": "nature_detail",
+        "prediction": "crowd_motion",
+        "confidence": 0.9925828099011043,
+        "frameAgreement": 1
+      },
+      {
+        "name": "Front view video of Kawaida Waterfall",
+        "target": "nature_detail",
+        "prediction": "city_motion",
+        "confidence": 0.5374695859602595,
+        "frameAgreement": 0.6666666666666666
+      },
+      {
+        "name": "Erawan National Park Waterfall Video by Don Ramey Logan",
+        "target": "nature_detail",
+        "prediction": "crowd_motion",
+        "confidence": 0.5979179014443786,
+        "frameAgreement": 1
+      },
+      {
+        "name": "Fast-flowing Grande Ronde rapids in Washington",
+        "target": "nature_detail",
+        "prediction": "crowd_motion",
+        "confidence": 0.5481183231102164,
+        "frameAgreement": 1
+      },
+      {
+        "name": "Jijiga traffic",
+        "target": "city_motion",
+        "prediction": "high_motion",
+        "confidence": 0.3862676351502351,
+        "frameAgreement": 0.3333333333333333
+      },
+      {
+        "name": "Roundabout 14 61",
+        "target": "city_motion",
+        "prediction": "high_motion",
+        "confidence": 0.6705046235252311,
+        "frameAgreement": 1
+      },
+      {
+        "name": "Miami International Airport June 2024 VID (0)",
+        "target": "city_motion",
+        "prediction": "high_motion",
+        "confidence": 0.8234639776498942,
+        "frameAgreement": 1
+      },
+      {
+        "name": "New Yam Festival in Ntezi, Ebonyi state, Nigeria",
+        "target": "crowd_motion",
+        "prediction": "portrait",
+        "confidence": 0.3761963758413092,
+        "frameAgreement": 0.3333333333333333
+      },
+      {
+        "name": "Traffic on bridge at night",
+        "target": "low_light",
+        "prediction": "city_motion",
+        "confidence": 0.7168664339557647,
+        "frameAgreement": 1
+      }
+    ],
+    "note": "Category-derived proxy labels; not human frame-level ground truth. Holdout is evaluation only."
+  },
+  "limitations": [
+    "Only 21 development clips have category-derived proxy labels.",
+    "Three repeated processes do not create 63 independent source clips.",
+    "The historical v4 95.2% result was not a paired rerun and is not used as a significance baseline."
+  ]
+}

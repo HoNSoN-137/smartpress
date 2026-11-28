@@ -1,0 +1,677 @@
+import { spawn } from 'node:child_process';
+import { mkdtemp, rename, rm } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { analyzeMedia, detectEncoders, probeMedia } from './analyzer.mjs';
+import { buildGroundedExplanation } from './explanations.mjs';
+import { calculateMetrics } from './metrics.mjs';
+import { recommendHybridParameters } from './hybrid-recommender.mjs';
+import { inferMediaWithModelArts } from './modelarts.mjs';
+import { inferMediaWithEduVlm, shouldTriggerEduVlm } from './edu-vlm.mjs';
+import { recommendModelArtsParameters } from './modelarts-recommender.mjs';
+import { recommendParameters } from './recommender.mjs';
+import { adjustTargetSizeRecommendation, recommendTargetSizeParameters, targetSizeResult } from './target-size.mjs';
+import { applyCodecPolicy, selectCodecPolicy } from './codec-policy.mjs';
+
+export const QUALITY_TARGETS = {
+  smallest: { ssim: 0.94, vmaf: 78, crfStep: 1 },
+  balanced: { ssim: 0.97, vmaf: 90, crfStep: 2 },
+  quality: { ssim: 0.985, vmaf: 95, crfStep: 2 }
+};
+
+export function needsQualityRefinement(metrics, goal, targets = QUALITY_TARGETS) {
+  const target = targets[goal];
+  if (!target || !metrics) return false;
+  return metrics.ssim === null || metrics.ssim < target.ssim ||
+    (metrics.vmaf !== null && metrics.vmaf < target.vmaf);
+}
+
+export function refineVideoRecommendation(recommendation, goal, targets = QUALITY_TARGETS) {
+  const target = targets[goal];
+  const goalLabel = goal === 'quality' ? '高' : goal === 'smallest' ? '精簡' : '平衡';
+  const refined = {
+    ...recommendation,
+    crf: Math.max(16, recommendation.crf - target.crfStep),
+    reasons: [
+      ...recommendation.reasons,
+      `首次編碼未達${goalLabel}畫質門檻，CRF 由 ${recommendation.crf} 降至 ${Math.max(16, recommendation.crf - target.crfStep)} 後重編。`
+    ]
+  };
+  return refined;
+}
+
+function imageArguments(job, recommendation, outputPath = job.outputPath) {
+  const codecArguments = recommendation.format === 'webp'
+    ? ['-c:v', 'libwebp', '-quality', String(recommendation.quality), '-method', String(recommendation.method), '-compression_level', '6']
+    : ['-c:v', 'mjpeg', '-q:v', String(Math.round(31 - recommendation.quality * 0.3))];
+  return [
+    '-i', job.inputPath,
+    '-map', '0:v:0',
+    '-frames:v', '1',
+    ...(recommendation.scale ? ['-vf', recommendation.scale] : []),
+    ...codecArguments,
+    outputPath
+  ];
+}
+
+function videoArguments(job, recommendation, outputPath = job.outputPath) {
+  const args = [
+    '-i', job.inputPath,
+    '-map', '0:v:0'
+  ];
+  if (job.analysis.metadata.hasAudio) args.push('-map', '0:a:0?');
+  args.push(
+    '-c:v', recommendation.codec,
+    '-crf', String(recommendation.crf),
+    '-preset', recommendation.preset,
+    '-pix_fmt', recommendation.pixelFormat
+  );
+  if (recommendation.codec === 'libx265') args.push('-tag:v', 'hvc1');
+  if (recommendation.scale) args.push('-vf', recommendation.scale);
+  if (recommendation.audioBitrate) args.push('-c:a', 'aac', '-b:a', `${recommendation.audioBitrate}k`);
+  args.push('-movflags', '+faststart', '-progress', 'pipe:1', '-nostats', outputPath);
+  return args;
+}
+
+function targetVideoArguments(job, recommendation, { pass, passLog, outputPath }) {
+  const args = [
+    '-i', job.inputPath,
+    '-map', '0:v:0',
+    '-c:v', recommendation.codec,
+    '-b:v', `${recommendation.bitrateKbps}k`,
+    ...(recommendation.vbvSupported !== false ? [
+      '-maxrate', `${recommendation.maxrateKbps}k`,
+      '-bufsize', `${recommendation.bufsizeKbps}k`
+    ] : []),
+    '-preset', String(recommendation.preset),
+    '-pix_fmt', recommendation.pixelFormat
+  ];
+  if (recommendation.codec === 'libx265') args.push('-tag:v', 'hvc1');
+  if (recommendation.rateControl === 'two-pass-abr') {
+    args.push('-pass', String(pass), '-passlogfile', passLog);
+  }
+  if (recommendation.scale) args.push('-vf', recommendation.scale);
+  if (pass === 1) {
+    args.push('-an', '-f', 'null', '-');
+    return args;
+  }
+  if (job.analysis.metadata.hasAudio) args.push('-map', '0:a:0?');
+  if (recommendation.audioBitrate) args.push('-c:a', 'aac', '-b:a', `${recommendation.audioBitrate}k`);
+  args.push('-shortest', '-movflags', '+faststart', '-progress', 'pipe:1', '-nostats', outputPath);
+  return args;
+}
+
+function encode(file, args, { onProgress, onStart, shouldCancel }) {
+  return new Promise((resolve, reject) => {
+    const child = spawn('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...args], {
+      stdio: ['ignore', 'pipe', 'pipe']
+    });
+    onStart(child);
+    const stderr = [];
+    let buffer = '';
+    child.stdout.on('data', (chunk) => {
+      buffer += chunk.toString('utf8');
+      const lines = buffer.split('\n');
+      buffer = lines.pop() || '';
+      for (const line of lines) {
+        const match = line.match(/^out_time_us=(\d+)/);
+        if (match) onProgress(Number(match[1]));
+      }
+    });
+    child.stderr.on('data', (chunk) => stderr.push(chunk));
+    child.on('error', reject);
+    child.on('close', (code) => {
+      if (code === 0) resolve();
+      else if (shouldCancel()) reject(new Error('CANCELLED'));
+      else reject(new Error(Buffer.concat(stderr).toString('utf8').trim() || `FFmpeg exited with code ${code}`));
+    });
+  });
+}
+
+async function encodeTargetVideo(job, recommendation, outputPath, { onProgress, onStart, shouldCancel }) {
+  const directory = await mkdtemp(path.join(os.tmpdir(), 'smartpress-target-2pass-'));
+  const passLog = path.join(directory, 'ffmpeg2pass');
+  try {
+    await encode(job.inputPath, targetVideoArguments(job, recommendation, { pass: 1, passLog }), {
+      onProgress: (elapsedMicroseconds) => onProgress(1, elapsedMicroseconds),
+      onStart,
+      shouldCancel
+    });
+    await encode(job.inputPath, targetVideoArguments(job, recommendation, { pass: 2, passLog, outputPath }), {
+      onProgress: (elapsedMicroseconds) => onProgress(2, elapsedMicroseconds),
+      onStart,
+      shouldCancel
+    });
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+}
+
+export class CompressionQueue {
+  constructor({
+    store,
+    maxConcurrent = 1,
+    enableVmaf = true,
+    qualityMode = 'fast',
+    vmafThreads = 2,
+    qualityTargets = QUALITY_TARGETS,
+    modelArtsClient = null,
+    modelArtsOptions = {},
+    eduVlmClient = null,
+    eduVlmOptions = {}
+  }) {
+    this.store = store;
+    this.maxConcurrent = maxConcurrent;
+    this.enableVmaf = enableVmaf;
+    this.qualityMode = qualityMode === 'full' ? 'full' : 'fast';
+    this.vmafThreads = Number.isFinite(Number(vmafThreads)) && Number(vmafThreads) >= 1
+      ? Math.min(8, Math.trunc(Number(vmafThreads)))
+      : 2;
+    this.qualityTargets = qualityTargets;
+    this.modelArtsClient = modelArtsClient;
+    this.modelArtsOptions = modelArtsOptions;
+    this.eduVlmClient = eduVlmClient;
+    this.eduVlmOptions = eduVlmOptions;
+    this.pending = [];
+    this.active = new Map();
+    this.inferenceControllers = new Map();
+    this.runningCount = 0;
+  }
+
+  enqueue(job) {
+    this.pending.push(job);
+    void this.pump();
+  }
+
+  cancel(id) {
+    const job = this.store.get(id);
+    if (!job) return false;
+    if (job.status === 'queued') {
+      this.pending = this.pending.filter((item) => item.id !== id);
+      void this.store.update(id, { status: 'cancelled', stage: 'cancelled', progress: 0 });
+      return true;
+    }
+    if (this.inferenceControllers.has(id)) {
+      job.cancelRequested = true;
+      this.inferenceControllers.get(id).abort();
+      return true;
+    }
+    if (this.active.has(id)) {
+      job.cancelRequested = true;
+      this.active.get(id).kill('SIGTERM');
+      return true;
+    }
+    return false;
+  }
+
+  async pump() {
+    while (this.runningCount < this.maxConcurrent && this.pending.length) {
+      const job = this.pending.shift();
+      this.runningCount += 1;
+      void this.process(job).finally(() => {
+        this.runningCount -= 1;
+        void this.pump();
+      });
+    }
+  }
+
+  async process(job) {
+    const startedAt = Date.now();
+    try {
+      await this.store.update(job.id, { status: 'analyzing', stage: 'analyzing', progress: 5 });
+      const strategy = job.strategy || 'features';
+      const qualityMode = (job.qualityMode || this.qualityMode) === 'full' ? 'full' : 'fast';
+      const targetSizeMode = job.goal === 'target';
+      if (!['features', 'modelarts-only', 'v4-modelarts', 'modelarts-edu', 'edu-only'].includes(strategy)) throw new Error('不支援嘅分析策略。');
+      if (targetSizeMode && job.kind !== 'video') throw new Error('指定檔案大小模式目前只支援影片。');
+      if (targetSizeMode && (!Number.isFinite(Number(job.targetSizeBytes)) || Number(job.targetSizeBytes) <= 0)) {
+        throw new Error('目標檔案大小不正確。');
+      }
+      if (strategy === 'modelarts-only' || strategy === 'edu-only') {
+        const metadata = await probeMedia(job.inputPath);
+        job.analysis = {
+          metadata,
+          sampleCount: 0,
+          sampleIntervalSeconds: 0,
+          segmentCount: 0,
+          segments: [],
+          features: null,
+          strategy
+        };
+      } else {
+        job.analysis = await analyzeMedia(job.inputPath, job.kind);
+        job.analysis.strategy = strategy;
+      }
+      if (targetSizeMode && job.analysis.metadata.size && Number(job.targetSizeBytes) >= job.analysis.metadata.size) {
+        throw new Error('目標大小必須細過原片；原片已經符合指定上限。');
+      }
+      await this.store.update(job.id, { analysis: job.analysis, progress: 18 });
+
+      if (strategy !== 'features' && strategy !== 'edu-only') {
+        await this.store.update(job.id, { status: 'inferencing', stage: 'inferencing', progress: 22 });
+        const controller = new AbortController();
+        this.inferenceControllers.set(job.id, controller);
+        try {
+          job.modelArts = await inferMediaWithModelArts({
+            file: job.inputPath,
+            kind: job.kind,
+            metadata: job.analysis.metadata,
+            client: this.modelArtsClient,
+            signal: controller.signal,
+            ...this.modelArtsOptions
+          });
+        } finally {
+          this.inferenceControllers.delete(job.id);
+        }
+        await this.store.update(job.id, { modelArts: job.modelArts, progress: 29 });
+      }
+
+      if (strategy === 'edu-only') {
+        if (!this.eduVlmClient) throw new Error('Edu VLM 策略未設定 EDU_API。');
+        await this.store.update(job.id, { status: 'inferencing', stage: 'inferencing', progress: 29 });
+        const controller = new AbortController();
+        this.inferenceControllers.set(job.id, controller);
+        try {
+          const eduResult = await inferMediaWithEduVlm({
+            file: job.inputPath,
+            kind: job.kind,
+            metadata: job.analysis.metadata,
+            client: this.eduVlmClient,
+            signal: controller.signal,
+            sampleCount: this.eduVlmOptions.sampleCount || 3
+          });
+          job.eduVlm = {
+            triggered: true,
+            status: 'completed',
+            reason: '用戶選擇 Edu VLM 語意策略；本次按需呼叫外部 API。',
+            ...eduResult
+          };
+        } finally {
+          this.inferenceControllers.delete(job.id);
+        }
+        await this.store.update(job.id, { eduVlm: job.eduVlm, progress: 30 });
+      }
+
+      if (strategy === 'modelarts-edu') {
+        const trigger = shouldTriggerEduVlm(job.modelArts, {
+          force: Boolean(job.deepAnalysis),
+          triggerConfidence: this.eduVlmOptions.triggerConfidence,
+          triggerAgreement: this.eduVlmOptions.triggerAgreement
+        });
+        if (!trigger.triggered) {
+          job.eduVlm = {
+            triggered: false,
+            status: 'skipped',
+            reason: trigger.reason,
+            provider: 'edu-qwen-vlm',
+            modelId: this.eduVlmOptions.modelId || null
+          };
+        } else if (!this.eduVlmClient) {
+          job.eduVlm = {
+            triggered: true,
+            status: 'unavailable',
+            reason: trigger.reason,
+            error: '未設定 EDU_API，已沿用 ModelArts 結果。',
+            provider: 'edu-qwen-vlm',
+            modelId: this.eduVlmOptions.modelId || null
+          };
+        } else {
+          const controller = new AbortController();
+          this.inferenceControllers.set(job.id, controller);
+          try {
+            const eduResult = await inferMediaWithEduVlm({
+              file: job.inputPath,
+              kind: job.kind,
+              metadata: job.analysis.metadata,
+              client: this.eduVlmClient,
+              signal: controller.signal,
+              sampleCount: this.eduVlmOptions.sampleCount || this.modelArtsOptions.sampleCount || 3
+            });
+            job.eduVlm = {
+              triggered: true,
+              status: 'completed',
+              reason: trigger.reason,
+              ...eduResult
+            };
+          } catch (error) {
+            job.eduVlm = {
+              triggered: true,
+              status: error.message === 'CANCELLED' ? 'cancelled' : 'fallback',
+              reason: trigger.reason,
+              error: error.message === 'CANCELLED' ? null : error.message,
+              provider: 'edu-qwen-vlm',
+              modelId: this.eduVlmOptions.modelId || null
+            };
+            if (error.message === 'CANCELLED') throw error;
+          } finally {
+            this.inferenceControllers.delete(job.id);
+          }
+        }
+        await this.store.update(job.id, { eduVlm: job.eduVlm, progress: 30 });
+      }
+
+      await this.store.update(job.id, { status: 'recommending', stage: 'recommending', progress: 31 });
+      const policyGoal = targetSizeMode ? 'balanced' : job.goal;
+      const recommendationInference = job.eduVlm?.status === 'completed'
+        ? strategy === 'edu-only'
+          ? job.eduVlm
+          : {
+              ...job.modelArts,
+              label: job.eduVlm.label,
+              scenarioLabel: job.eduVlm.scenarioLabel,
+              confidence: job.eduVlm.confidence,
+              semanticProfile: job.eduVlm.semanticProfile,
+              provider: 'huawei-modelarts+edu-qwen-vlm'
+            }
+        : job.modelArts;
+      if (strategy === 'modelarts-only' || strategy === 'modelarts-edu' || strategy === 'edu-only') {
+        job.recommendation = recommendModelArtsParameters({
+          kind: job.kind,
+          inference: recommendationInference,
+          metadata: job.analysis.metadata,
+          goal: policyGoal,
+          resolution: job.resolution,
+          strategy,
+          providerLabel: strategy === 'edu-only'
+            ? 'Edu VLM'
+            : strategy === 'modelarts-edu' && job.eduVlm?.status === 'completed'
+              ? 'ModelArts＋Edu VLM'
+              : 'ModelArts',
+          model: strategy === 'edu-only'
+            ? 'smartpress-edu-vlm-v1'
+            : strategy === 'modelarts-edu'
+              ? 'smartpress-modelarts-edu-v1'
+              : 'smartpress-modelarts-only-v2'
+        });
+      } else if (strategy === 'v4-modelarts') {
+        job.recommendation = recommendHybridParameters({
+          kind: job.kind,
+          features: job.analysis.features,
+          metadata: job.analysis.metadata,
+          goal: policyGoal,
+          resolution: job.resolution,
+          segments: job.analysis.segments,
+          inference: job.modelArts
+        });
+      } else {
+        job.recommendation = recommendParameters({
+          kind: job.kind,
+          features: job.analysis.features,
+          metadata: job.analysis.metadata,
+          goal: policyGoal,
+          resolution: job.resolution,
+          segments: job.analysis.segments
+        });
+      }
+      if (job.kind === 'video') {
+        const codecPolicy = selectCodecPolicy({
+          profile: job.codecProfile || 'compatibility',
+          requestedCodec: job.codecChoice || 'auto',
+          metadata: job.analysis.metadata,
+          features: job.analysis.features,
+          targetSizeMode,
+          availableEncoders: await detectEncoders()
+        });
+        job.recommendation = targetSizeMode
+          ? recommendTargetSizeParameters({
+              baseRecommendation: job.recommendation,
+              metadata: job.analysis.metadata,
+              targetSizeBytes: Number(job.targetSizeBytes),
+              codecPolicy
+            })
+          : applyCodecPolicy(job.recommendation, codecPolicy);
+      }
+      if (job.kind === 'image') {
+        const encoders = await detectEncoders();
+        if (job.recommendation.format === 'webp' && !encoders.has('libwebp')) {
+          job.recommendation.format = 'jpeg';
+          job.recommendation.reasons.push('目前 FFmpeg 未啟用 WebP 編碼器，已自動改用 JPEG。');
+        }
+      }
+      const outputExtension = job.kind === 'image' ? job.recommendation.format : job.recommendation.container;
+      job.outputPath = path.join(this.store.directories.outputs, `${job.id}.${outputExtension}`);
+      await this.store.update(job.id, { recommendation: job.recommendation, outputPath: job.outputPath, progress: 32 });
+
+      const encodeOutput = async (recommendation, outputPath, progressStart, progressSpan) => {
+        const durationMicroseconds = job.analysis.metadata.duration * 1_000_000;
+        const progressFor = (elapsedMicroseconds, start, span) => {
+          const ratio = durationMicroseconds ? Math.min(1, elapsedMicroseconds / durationMicroseconds) : 0.5;
+          void this.store.update(job.id, { progress: Math.round(start + ratio * span) });
+        };
+        try {
+          if (job.kind === 'video' && recommendation.rateControl === 'two-pass-abr') {
+            const passOneSpan = progressSpan * 0.45;
+            const passTwoStart = progressStart + passOneSpan;
+            const passTwoSpan = progressSpan - passOneSpan;
+            await encodeTargetVideo(job, recommendation, outputPath, {
+              onStart: (child) => this.active.set(job.id, child),
+              onProgress: (pass, elapsedMicroseconds) => progressFor(
+                elapsedMicroseconds,
+                pass === 1 ? progressStart : passTwoStart,
+                pass === 1 ? passOneSpan : passTwoSpan
+              ),
+              shouldCancel: () => Boolean(job.cancelRequested)
+            });
+          } else if (job.kind === 'video' && recommendation.rateControl === 'single-pass-abr') {
+            await encode(job.inputPath, targetVideoArguments(job, recommendation, { pass: null, outputPath }), {
+              onStart: (child) => this.active.set(job.id, child),
+              onProgress: (elapsedMicroseconds) => progressFor(elapsedMicroseconds, progressStart, progressSpan),
+              shouldCancel: () => Boolean(job.cancelRequested)
+            });
+          } else {
+            const args = job.kind === 'image'
+              ? imageArguments(job, recommendation, outputPath)
+              : videoArguments(job, recommendation, outputPath);
+            await encode(job.inputPath, args, {
+              onStart: (child) => this.active.set(job.id, child),
+              onProgress: (elapsedMicroseconds) => progressFor(elapsedMicroseconds, progressStart, progressSpan),
+              shouldCancel: () => Boolean(job.cancelRequested)
+            });
+          }
+        } finally {
+          this.active.delete(job.id);
+        }
+      };
+
+      const verifyOutput = async (outputPath) => {
+        const compressedProbe = await probeMedia(outputPath);
+        return calculateMetrics({
+          original: job.inputPath,
+          compressed: outputPath,
+          originalProbe: job.analysis.metadata,
+          compressedProbe,
+          mediaKind: job.kind,
+          enableVmaf: this.enableVmaf,
+          qualityMode,
+          vmafThreads: this.vmafThreads
+        });
+      };
+
+      const qualityLoop = {
+        mode: qualityMode,
+        target: targetSizeMode
+          ? this.qualityTargets.balanced || null
+          : this.qualityTargets[job.goal] || null,
+        attempts: 0,
+        adjusted: false,
+        history: []
+      };
+      const sizeLoop = targetSizeMode
+        ? {
+            targetBytes: Number(job.targetSizeBytes),
+            attempts: 0,
+            adjusted: false,
+            met: false,
+            qualityPassed: false,
+            history: []
+          }
+        : null;
+      let totalEncodingSeconds = 0;
+
+      await this.store.update(job.id, {
+        status: 'encoding',
+        stage: 'encoding',
+        progress: 35,
+        qualityLoop,
+        ...(sizeLoop ? { sizeLoop } : {})
+      });
+      const encodingStartedAt = Date.now();
+      await encodeOutput(job.recommendation, job.outputPath, 35, 50);
+      totalEncodingSeconds += (Date.now() - encodingStartedAt) / 1000;
+
+      await this.store.update(job.id, { status: 'verifying', stage: 'verifying', progress: 90 });
+      job.metrics = await verifyOutput(job.outputPath);
+      job.metrics.encodingSeconds = totalEncodingSeconds;
+      qualityLoop.attempts = 1;
+      qualityLoop.history.push({
+        attempt: 1,
+        crf: job.recommendation.crf ?? null,
+        bitrateKbps: job.recommendation.bitrateKbps ?? null,
+        metrics: { ...job.metrics }
+      });
+
+      if (targetSizeMode) {
+        const firstSizeResult = targetSizeResult(job.metrics, sizeLoop.targetBytes);
+        const qualityPassed = !needsQualityRefinement(job.metrics, 'balanced', this.qualityTargets);
+        sizeLoop.attempts = 1;
+        sizeLoop.met = firstSizeResult.passed;
+        sizeLoop.qualityPassed = qualityPassed;
+        sizeLoop.history.push({
+          attempt: 1,
+          bitrateKbps: job.recommendation.bitrateKbps,
+          sizePassed: firstSizeResult.passed,
+          qualityPassed,
+          metrics: { ...job.metrics }
+        });
+        sizeLoop.reason = firstSizeResult.passed && qualityPassed
+          ? '首次編碼已符合目標大小及畫質門檻。'
+          : firstSizeResult.passed
+            ? '首次編碼已細過目標，但畫質未達門檻。'
+            : '首次編碼超出目標檔案大小。';
+        await this.store.update(job.id, { metrics: job.metrics, qualityLoop, sizeLoop });
+
+        const adjusted = firstSizeResult.passed && qualityPassed
+          ? null
+          : adjustTargetSizeRecommendation(job.recommendation, job.metrics, { improveQuality: firstSizeResult.passed });
+        if (adjusted) {
+          job.initialRecommendation = structuredClone(job.recommendation);
+          qualityLoop.adjusted = true;
+          sizeLoop.adjusted = true;
+          sizeLoop.reason = adjusted.reasons.at(-1);
+          qualityLoop.reason = sizeLoop.reason;
+          await this.store.update(job.id, {
+            status: 'refining',
+            stage: 'refining',
+            progress: 91,
+            initialRecommendation: job.initialRecommendation,
+            qualityLoop,
+            sizeLoop
+          });
+
+          job.recommendation = adjusted;
+          const retryPath = path.join(this.store.directories.outputs, `${job.id}.retry.${job.recommendation.container}`);
+          await this.store.update(job.id, { recommendation: job.recommendation, qualityLoop, sizeLoop });
+          try {
+            const retryStartedAt = Date.now();
+            await encodeOutput(job.recommendation, retryPath, 92, 6);
+            totalEncodingSeconds += (Date.now() - retryStartedAt) / 1000;
+            const retryMetrics = await verifyOutput(retryPath);
+            retryMetrics.encodingSeconds = totalEncodingSeconds;
+            await rename(retryPath, job.outputPath);
+            job.metrics = retryMetrics;
+            const retrySizeResult = targetSizeResult(job.metrics, sizeLoop.targetBytes);
+            const retryQualityPassed = !needsQualityRefinement(job.metrics, 'balanced', this.qualityTargets);
+            qualityLoop.attempts = 2;
+            qualityLoop.history.push({
+              attempt: 2,
+              crf: null,
+              bitrateKbps: job.recommendation.bitrateKbps,
+              metrics: { ...job.metrics }
+            });
+            sizeLoop.attempts = 2;
+            sizeLoop.met = retrySizeResult.passed;
+            sizeLoop.qualityPassed = retryQualityPassed;
+            sizeLoop.history.push({
+              attempt: 2,
+              bitrateKbps: job.recommendation.bitrateKbps,
+              sizePassed: retrySizeResult.passed,
+              qualityPassed: retryQualityPassed,
+              metrics: { ...job.metrics }
+            });
+            if (!retrySizeResult.passed) sizeLoop.reason += ' 第二次編碼後仍未達到目標大小。';
+            if (!retryQualityPassed) sizeLoop.reason += ' 第二次編碼後畫質仍未達標。';
+          } catch (error) {
+            await rm(retryPath, { force: true });
+            throw error;
+          }
+        } else if (!firstSizeResult.passed) {
+          sizeLoop.reason = '已到達最低影片碼率，無法再縮細；最終檔案仍超過目標。';
+        } else if (!qualityPassed) {
+          sizeLoop.reason = '首次編碼已細過目標，但可用碼率餘量不足以再提升畫質。';
+        }
+      } else {
+        await this.store.update(job.id, { metrics: job.metrics, qualityLoop });
+        if (job.kind === 'video' && job.recommendation.crf > 16 && needsQualityRefinement(job.metrics, job.goal, this.qualityTargets)) {
+          job.initialRecommendation = structuredClone(job.recommendation);
+          qualityLoop.adjusted = true;
+          qualityLoop.reason = '首次編碼未達到用戶目標嘅畫質門檻，已自動降低 CRF 並重編一次。';
+          await this.store.update(job.id, {
+            status: 'refining',
+            stage: 'refining',
+            progress: 91,
+            initialRecommendation: job.initialRecommendation,
+            qualityLoop
+          });
+
+          job.recommendation = refineVideoRecommendation(job.recommendation, job.goal, this.qualityTargets);
+          const retryPath = path.join(this.store.directories.outputs, `${job.id}.retry.${job.recommendation.container}`);
+          await this.store.update(job.id, { recommendation: job.recommendation, qualityLoop });
+          try {
+            const retryStartedAt = Date.now();
+            await encodeOutput(job.recommendation, retryPath, 92, 6);
+            totalEncodingSeconds += (Date.now() - retryStartedAt) / 1000;
+            const retryMetrics = await verifyOutput(retryPath);
+            retryMetrics.encodingSeconds = totalEncodingSeconds;
+            await rename(retryPath, job.outputPath);
+            job.metrics = retryMetrics;
+            qualityLoop.attempts = 2;
+            qualityLoop.history.push({
+              attempt: 2,
+              crf: job.recommendation.crf,
+              metrics: { ...job.metrics }
+            });
+          } catch (error) {
+            await rm(retryPath, { force: true });
+            throw error;
+          }
+        }
+      }
+
+      job.totalSeconds = (Date.now() - startedAt) / 1000;
+      job.explanation = buildGroundedExplanation(job);
+      await this.store.update(job.id, {
+        status: 'completed',
+        stage: 'completed',
+        progress: 100,
+        recommendation: job.recommendation,
+        metrics: job.metrics,
+        qualityLoop,
+        ...(sizeLoop ? { sizeLoop } : {}),
+        ...(job.eduVlm ? { eduVlm: job.eduVlm } : {}),
+        explanation: job.explanation,
+        completedAt: new Date().toISOString()
+      });
+    } catch (error) {
+      if (error.message === 'CANCELLED' || job.cancelRequested) {
+        await this.store.update(job.id, { status: 'cancelled', stage: 'cancelled', error: null });
+      } else {
+        await this.store.update(job.id, {
+          status: 'failed',
+          stage: 'failed',
+          error: error.message,
+          failedAt: new Date().toISOString()
+        });
+      }
+    }
+  }
+}

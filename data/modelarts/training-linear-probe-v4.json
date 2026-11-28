@@ -1,0 +1,147 @@
+{
+  "provider": "Huawei Cloud ModelArts",
+  "job_id": "1d11fb6a-a94e-4fa6-a7a7-aa8396b2ee89",
+  "job_name": "smartpress-image-classification-linear-v4",
+  "region": "ap-southeast-1",
+  "status": "Completed",
+  "duration_ms": 323000,
+  "pending_ms": 9307,
+  "resource": {
+    "flavor_id": "modelarts.vm.cpu.2u",
+    "flavor_type": "CPU",
+    "cpu_cores": 2,
+    "memory_gib": 8,
+    "node_count": 1,
+    "auto_stop": {
+      "duration": 1,
+      "time_unit": "HOURS"
+    }
+  },
+  "command": "python ${MA_JOB_DIR}/smartpress-code/train.py --data-zip ${MA_JOB_DIR}/smartpress-code/smartpress-dataset.zip --output-dir /home/ma-user/smartpress-output --freeze-backbone --epochs 30 --lr 0.01",
+  "output_obs": "obs://smartpress-modelarts-20261126/output/linear-probe-v4/",
+  "dataset": {
+    "name": "SmartPress pilot image-classification corpus",
+    "train_images": 112,
+    "validation_images": 56,
+    "split": "source-clip-level; development corpus, not final unseen-test evidence"
+  },
+  "training": {
+    "architecture": "ResNet18",
+    "pretrained_weights": "ImageNet resnet18-f37072fd.pth",
+    "device": "cpu",
+    "epochs": 30,
+    "batch_size": 16,
+    "learning_rate": 0.01,
+    "optimizer": "AdamW",
+    "weight_decay": 0.0001,
+    "freeze_backbone": true
+  },
+  "labels": [
+    "city_motion",
+    "crowd_motion",
+    "high_motion",
+    "low_light",
+    "nature_detail",
+    "portrait",
+    "text_screen"
+  ],
+  "best": {
+    "best_epoch": 27,
+    "accuracy": 0.6964285714285714,
+    "macro_f1": 0.6489941431117902,
+    "samples": 56,
+    "per_class": {
+      "city_motion": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 8
+      },
+      "crowd_motion": {
+        "precision": 0.1111111111111111,
+        "recall": 0.125,
+        "f1": 0.11764705882352941,
+        "support": 8
+      },
+      "high_motion": {
+        "precision": 0.5714285714285714,
+        "recall": 1,
+        "f1": 0.7272727272727273,
+        "support": 8
+      },
+      "low_light": {
+        "precision": 0.7777777777777778,
+        "recall": 0.875,
+        "f1": 0.823529411764706,
+        "support": 8
+      },
+      "nature_detail": {
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "support": 8
+      },
+      "portrait": {
+        "precision": 0.8888888888888888,
+        "recall": 1,
+        "f1": 0.9411764705882353,
+        "support": 8
+      },
+      "text_screen": {
+        "precision": 1,
+        "recall": 0.875,
+        "f1": 0.9333333333333333,
+        "support": 8
+      }
+    },
+    "confusion_matrix": [
+      [8, 0, 0, 0, 0, 0, 0],
+      [0, 1, 6, 1, 0, 0, 0],
+      [0, 0, 8, 0, 0, 0, 0],
+      [0, 0, 0, 7, 0, 1, 0],
+      [0, 8, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 8, 0],
+      [0, 0, 0, 1, 0, 0, 7]
+    ]
+  },
+  "history": [
+    {"epoch": 1, "train_loss": 1.8426141057695662, "validation_accuracy": 0.5357142857142857, "validation_macro_f1": 0.461437908496732},
+    {"epoch": 2, "train_loss": 0.3541846456272261, "validation_accuracy": 0.4642857142857143, "validation_macro_f1": 0.42069459362692446},
+    {"epoch": 3, "train_loss": 0.10328582594437259, "validation_accuracy": 0.42857142857142855, "validation_macro_f1": 0.35417480123362477},
+    {"epoch": 4, "train_loss": 0.05820511767108526, "validation_accuracy": 0.5178571428571429, "validation_macro_f1": 0.47563025210084037},
+    {"epoch": 5, "train_loss": 0.011675308458507063, "validation_accuracy": 0.5892857142857143, "validation_macro_f1": 0.5662905162064825},
+    {"epoch": 6, "train_loss": 0.0451902218129752, "validation_accuracy": 0.6785714285714286, "validation_macro_f1": 0.6456233824654877},
+    {"epoch": 7, "train_loss": 0.001821276536377679, "validation_accuracy": 0.6428571428571429, "validation_macro_f1": 0.5928116701225946},
+    {"epoch": 8, "train_loss": 0.007685506055297863, "validation_accuracy": 0.5535714285714286, "validation_macro_f1": 0.47459614592664606},
+    {"epoch": 9, "train_loss": 0.0011343635518902115, "validation_accuracy": 0.5178571428571429, "validation_macro_f1": 0.4359280471081713},
+    {"epoch": 10, "train_loss": 0.009633761103032157, "validation_accuracy": 0.5357142857142857, "validation_macro_f1": 0.45967476235345395},
+    {"epoch": 11, "train_loss": 0.0007593182713857719, "validation_accuracy": 0.5714285714285714, "validation_macro_f1": 0.5041095225969175},
+    {"epoch": 12, "train_loss": 0.0040421197211669225, "validation_accuracy": 0.5178571428571429, "validation_macro_f1": 0.4295586766175002},
+    {"epoch": 13, "train_loss": 0.0015055589340460887, "validation_accuracy": 0.5178571428571429, "validation_macro_f1": 0.4483405483405484},
+    {"epoch": 14, "train_loss": 0.027705698089578488, "validation_accuracy": 0.5714285714285714, "validation_macro_f1": 0.5100740691533531},
+    {"epoch": 15, "train_loss": 0.01320824071548746, "validation_accuracy": 0.4107142857142857, "validation_macro_f1": 0.3290707587382779},
+    {"epoch": 16, "train_loss": 0.017350226661489745, "validation_accuracy": 0.5535714285714286, "validation_macro_f1": 0.4995669292344485},
+    {"epoch": 17, "train_loss": 0.0007877154738317975, "validation_accuracy": 0.6071428571428571, "validation_macro_f1": 0.5576458629090209},
+    {"epoch": 18, "train_loss": 0.005145375088821831, "validation_accuracy": 0.6428571428571429, "validation_macro_f1": 0.5983800513212278},
+    {"epoch": 19, "train_loss": 0.000784876940347853, "validation_accuracy": 0.6607142857142857, "validation_macro_f1": 0.6147176490733594},
+    {"epoch": 20, "train_loss": 0.0014359378983499482, "validation_accuracy": 0.625, "validation_macro_f1": 0.5715593331153972},
+    {"epoch": 21, "train_loss": 0.0012649664121064624, "validation_accuracy": 0.6071428571428571, "validation_macro_f1": 0.5407203308478236},
+    {"epoch": 22, "train_loss": 0.0035985998277153286, "validation_accuracy": 0.6785714285714286, "validation_macro_f1": 0.6310202869026398},
+    {"epoch": 23, "train_loss": 0.0005937285828362551, "validation_accuracy": 0.625, "validation_macro_f1": 0.573724035068573},
+    {"epoch": 24, "train_loss": 0.0027553792835013674, "validation_accuracy": 0.6607142857142857, "validation_macro_f1": 0.6077943298531535},
+    {"epoch": 25, "train_loss": 0.0005044721063833484, "validation_accuracy": 0.6785714285714286, "validation_macro_f1": 0.6237840590781768},
+    {"epoch": 26, "train_loss": 0.0005284474848719713, "validation_accuracy": 0.6785714285714286, "validation_macro_f1": 0.6237840590781768},
+    {"epoch": 27, "train_loss": 0.0005919242113512675, "validation_accuracy": 0.6964285714285714, "validation_macro_f1": 0.6489941431117902},
+    {"epoch": 28, "train_loss": 0.00009238471933973155, "validation_accuracy": 0.6964285714285714, "validation_macro_f1": 0.6489941431117902},
+    {"epoch": 29, "train_loss": 0.00023522079988781895, "validation_accuracy": 0.6964285714285714, "validation_macro_f1": 0.6489941431117902},
+    {"epoch": 30, "train_loss": 0.00013055863902471692, "validation_accuracy": 0.6964285714285714, "validation_macro_f1": 0.6489941431117902}
+  ],
+  "comparison_with_full_finetune_v3": {
+    "full_finetune_accuracy": 0.5714285714285714,
+    "full_finetune_macro_f1": 0.48866819455054744,
+    "accuracy_gain": 0.125,
+    "macro_f1_gain": 0.16032594856124276
+  },
+  "selection": "Selected for MVP deployment: higher validation accuracy and macro-F1 than full fine-tuning. Crowd/nature confusion remains a material limitation.",
+  "evidence_source": "Authoritative ModelArts training job status and worker-0 log preview, transcribed 2026-11-26"
+}

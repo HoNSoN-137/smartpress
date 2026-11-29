@@ -7,7 +7,8 @@ const appJs = await readFile(new URL('../public/app.js', import.meta.url), 'utf8
 
 test('编码选择是单层卡片，默认选中 H.265', () => {
   const cards = [...indexHtml.matchAll(/data-codec-pick="([a-z0-9]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(cards, ['h265', 'h264', 'av1'], '应只有三张编码卡片');
+  // 卡片排列顺序是产品决策，可调整；只约束集合本身，不锁死顺序。
+  assert.deepEqual([...cards].sort(), ['av1', 'h264', 'h265'], '应只有三张编码卡片');
   assert.match(indexHtml, /name="codec" value="h265" checked/, 'H.265 必须是默认选中项');
   for (const codec of ['h264', 'av1']) {
     assert.match(indexHtml, new RegExp(`name="codec" value="${codec}">`), `${codec} 不应被预选`);

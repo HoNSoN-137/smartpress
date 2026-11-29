@@ -16,22 +16,75 @@ function findForbiddenGlyphs(source) {
   return [...source.matchAll(FORBIDDEN_GLYPH_PATTERN)].map((match) => match[0]);
 }
 
-test('Chinese UI and server-generated copy avoid traditional and Cantonese glyphs', async () => {
+// 繁体字形只允许出现在 zh-TW 语言块内；简体与英文文案、服务端提示一律不得混入。
+// 粤语虚词在任何语言块中都不允许出现。
+const CANTONESE_ONLY = /[嘅唔嘢咗啲乜噉揸攞嚟睇冇佢哋畀俾谂嚡㗎啩嘞啰喎吔嗱咩喺嗰冚嘥攰瞓嬲掟乸]/gu;
+
+function zhTwRanges(source) {
+  // 定位 'zh-TW': { ... } 对象块的字符区间，供逐块判断使用。
+  const ranges = [];
+  const startPattern = /['"]zh-TW['"]\s*:\s*\{/g;
+  let match;
+  while ((match = startPattern.exec(source)) !== null) {
+    let depth = 1;
+    let index = startPattern.lastIndex;
+    while (index < source.length && depth > 0) {
+      const ch = source[index];
+      if (ch === '{') depth += 1;
+      else if (ch === '}') depth -= 1;
+      index += 1;
+    }
+    ranges.push([match.index, index]);
+  }
+  return ranges;
+}
+
+function insideRanges(position, ranges) {
+  return ranges.some(([start, end]) => position >= start && position < end);
+}
+
+test('simplified and English copy avoid traditional glyphs, traditional pack is scoped', async () => {
   const violations = [];
   const srcFiles = (await readdir(new URL('../src/', import.meta.url)))
     .filter((file) => file.endsWith('.mjs'))
     .map((file) => `src/${file}`);
   for (const file of [...UI_FILES, 'server.mjs', ...srcFiles]) {
     const source = await readFile(new URL(`../${file}`, import.meta.url), 'utf8');
+    const twBlocks = zhTwRanges(source);
+
+    // 语言切换按钮本身必须写出各语言的名字，这是唯一合理的例外。
+    const languageSwitchRanges = [];
+    const switchPattern = /<div class="language-switch"[\s\S]*?<\/div>/g;
+    let switchMatch;
+    while ((switchMatch = switchPattern.exec(source)) !== null) {
+      languageSwitchRanges.push([switchMatch.index, switchMatch.index + switchMatch[0].length]);
+    }
+
     for (const match of source.matchAll(FORBIDDEN_GLYPH_PATTERN)) {
+      // 繁体字形在 zh-TW 块内是内容本身；语言切换按钮上的语言名同理。
+      if (insideRanges(match.index, twBlocks)) continue;
+      if (insideRanges(match.index, languageSwitchRanges)) continue;
       const line = source.slice(0, match.index).split('\n').length;
       violations.push(`${file}:${line}: ${match[0]}`);
+    }
+    // 粤语虚词不分语言块，永远不允许。
+    for (const match of source.matchAll(CANTONESE_ONLY)) {
+      const line = source.slice(0, match.index).split('\n').length;
+      violations.push(`${file}:${line}: 粤语用字「${match[0]}」`);
     }
     for (const phrase of FORBIDDEN_PHRASES) {
       if (source.includes(phrase)) violations.push(`${file}: ${phrase}`);
     }
   }
   assert.deepEqual(violations, []);
+});
+
+test('traditional pack exists and keeps its own copy', async () => {
+  const source = await readFile(new URL('../public/app.js', import.meta.url), 'utf8');
+  const blocks = zhTwRanges(source);
+  assert.ok(blocks.length >= 1, '必须存在 zh-TW 语言块');
+  // 语言切换器要能选到三种语言。
+  assert.match(source, /\['zh-CN', 'zh-TW', 'en'\]/);
 });
 
 test('forbidden-glyph scanner catches reviewer examples and preserves technical acronyms', () => {

@@ -237,10 +237,14 @@ test('ModelArts failure marks the job failed without a v4 fallback or token leak
     assert.equal(failed.status, 'failed');
     assert.equal(failed.recommendation, undefined);
     assert.equal(failed.analysis.features, null);
-    assert.match(failed.error, /HTTP 500/);
+    // 对外错误已脱敏：不再暴露上游 HTTP 状态与实现细节。
+    assert.match(failed.error, /内容语义服务当前不可用/);
+    assert.doesNotMatch(failed.error, /HTTP 500|ModelArts/);
     assert.ok(!failed.error.includes(token));
+    // 排查用的 errorDetail 保留上下文，但同样不得包含凭据。
+    assert.ok(!(failed.errorDetail || '').includes(token));
     const persisted = await readFile(path.join(store.directories.jobs, `${job.id}.json`), 'utf8');
-    assert.ok(!persisted.includes(token));
+    assert.ok(!persisted.includes(token), '持久化文件不得包含凭据');
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

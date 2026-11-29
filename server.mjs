@@ -8,6 +8,7 @@ import { mediaKind, detectEncoders } from './src/analyzer.mjs';
 import { CompressionQueue } from './src/compressor.mjs';
 import { ModelArtsClient, readModelArtsConfig } from './src/modelarts.mjs';
 import { createExternalVlmClient, readExternalVlmConfig } from './src/maas-vlm.mjs';
+import { sanitizeErrorMessage } from './src/error-sanitizer.mjs';
 import { SEMANTIC_SCHEMA_VERSION } from './src/semantic-schema.mjs';
 import { createStore } from './src/store.mjs';
 import { CODEC_PROFILES, CODECS, isCodecAvailable } from './src/codec-policy.mjs';
@@ -58,6 +59,61 @@ const modelArtsConfig = readModelArtsConfig();
 const modelArtsClient = modelArtsConfig.configured ? new ModelArtsClient(modelArtsConfig) : null;
 const externalVlmConfig = readExternalVlmConfig();
 const externalVlmClient = createExternalVlmClient(externalVlmConfig);
+// 可用性探测：真实的失败发生在推理那一刻，而不是读配置那一刻。
+// 这里只发一次极小请求，成功即代表「此刻可用」，并缓存 120 秒以免反复计费。
+const PROVIDER_PROBE_TTL_MS = 120_000;
+const providerProbeCache = { at: 0, value: null };
+
+function tinyJpeg() {
+  // 8x8 纯色 JPEG，足够触发一次真实推理路径，又不产生可观的网络与算力开销。
+  return Buffer.from(
+    '/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0a' +
+    'HBwcJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPDs0NDT/wAALCAAIAAgBAREA/8QAHwAAAQUBAQEB' +
+    'AQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1Fh' +
+    'ByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZ' +
+    'WmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXG' +
+    'x8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/9oACAEBAAA/APn+v//Z',
+    'base64'
+  );
+}
+
+async function probeProviders() {
+  const now = Date.now();
+  if (providerProbeCache.value && now - providerProbeCache.at < PROVIDER_PROBE_TTL_MS) {
+    return providerProbeCache.value;
+  }
+
+  const result = {
+    modelArts: { configured: modelArtsConfig.configured, reachable: false, error: null },
+    externalVlm: { configured: externalVlmConfig.configured, reachable: false, error: null }
+  };
+
+  if (modelArtsClient) {
+    try {
+      await modelArtsClient.predict(tinyJpeg(), { signal: AbortSignal.timeout(12_000) });
+      result.modelArts.reachable = true;
+    } catch (error) {
+      result.modelArts.error = String(error?.message || error).slice(0, 200);
+    }
+  }
+
+  if (externalVlmConfig.configured) {
+    try {
+      await externalVlmClient.analyze([tinyJpeg()], {
+        signal: AbortSignal.timeout(15_000),
+        decisionMode: 'semantic'
+      });
+      result.externalVlm.reachable = true;
+    } catch (error) {
+      result.externalVlm.error = String(error?.message || error).slice(0, 200);
+    }
+  }
+
+  providerProbeCache.at = now;
+  providerProbeCache.value = result;
+  return result;
+}
+
 const queue = new CompressionQueue({
   store,
   maxConcurrent: maxConcurrentJobs,
@@ -183,7 +239,16 @@ async function handleRequest(request, response) {
   const url = new URL(request.url, `http://${request.headers.host || 'localhost'}`);
   const pathname = url.pathname;
 
+  // 真实可用性探测：配置存在不等于上游活着，这里给出「此刻能不能跑」。
+  if (request.method === 'GET' && pathname === '/api/providers') {
+    sendJson(response, 200, await probeProviders());
+    return;
+  }
+
   if (request.method === 'GET' && pathname === '/api/health') {
+    // health 默认不触发上游调用；带 probe=1 时才做真实探测。
+    const shouldProbe = url.searchParams.get('probe') === '1';
+    const probe = shouldProbe ? await probeProviders() : null;
     const availableEncoders = await detectEncoders();
     sendJson(response, 200, {
       ok: true,
@@ -226,6 +291,7 @@ async function handleRequest(request, response) {
           vmafFrameSubsample: profile.vmafFrameSubsample
         }]))
       },
+      availability: probe,
       modelArts: {
         configured: modelArtsConfig.configured,
         authType: modelArtsConfig.configured ? modelArtsConfig.authType : null,
@@ -350,7 +416,7 @@ async function handleRequest(request, response) {
       sendJson(response, 202, publicJob(job));
     } catch (error) {
       await rm(inputPath, { force: true });
-      sendJson(response, error.message.includes('上限') ? 413 : 500, { error: error.message });
+      sendJson(response, error.message.includes('上限') ? 413 : 500, { error: sanitizeErrorMessage(error.message) });
     }
     return;
   }
@@ -410,7 +476,7 @@ const server = createServer((request, response) => {
   response.setHeader('X-Content-Type-Options', 'nosniff');
   response.setHeader('Referrer-Policy', 'same-origin');
   handleRequest(request, response).catch((error) => {
-    if (!response.headersSent) sendJson(response, 500, { error: error.message });
+    if (!response.headersSent) sendJson(response, 500, { error: sanitizeErrorMessage(error.message) });
     else response.end();
   });
 });

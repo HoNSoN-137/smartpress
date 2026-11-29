@@ -110,7 +110,11 @@ test('hybrid inference failure does not fall back to a v4-only recommendation', 
     assert.equal(failed.status, 'failed');
     assert.ok(failed.analysis.features);
     assert.equal(failed.recommendation, undefined);
-    assert.match(failed.error, /ModelArts unavailable/);
+    // 对外错误已脱敏：不暴露上游实现细节，但保留可理解的说明。
+    assert.match(failed.error, /内容语义服务当前不可用/);
+    assert.doesNotMatch(failed.error, /ModelArts|unavailable/);
+    // 原始信息留在 errorDetail 供排查。
+    assert.match(failed.errorDetail, /ModelArts unavailable/);
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

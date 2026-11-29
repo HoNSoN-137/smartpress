@@ -178,7 +178,7 @@
       <div class="cover-stat"><b>15 对</b><span>Target Size 控制实验<br>闭环 vs 固定预算</span></div>
     </div>
     <div class="cover-foot">
-      <span>方案书 · v0.10.0 · 2026-11-28<br>实验执行环境与证据边界见第 6–9 页</span>
+      <span>方案书 · v0.10.1 · 2026-11-30<br>实验执行环境与证据边界见第 6–9 页</span>
       <span>在线体验<br><a href="http://159.138.31.197">http://159.138.31.197</a></span>
     </div>
   </div>
@@ -194,6 +194,24 @@
     <div class="card blue"><h3><span class="dot blue"></span>结果难判</h3><p>“压小了”不代表“还能看”。缺少实际字节、SSIM、VMAF 与失败重试，决策没有证据。</p></div>
     <div class="card green"><h3><span class="dot green"></span>场景多变</h3><p>上传限制、平台转码、存储成本与设备兼容性目标不同，需要不同压缩策略。</p></div>
   </div>
+
+  <div class="divider"></div>
+  <h3>与成熟做法的真实边界（不是「我们更强」）</h3>
+  <p class="small">内容感知编码已经商品化。与其把对手设成「固定 CRF」，不如说清楚各自解决什么、不解决什么。</p>
+  <table class="table-tight">
+    <thead><tr><th>做法</th><th>它解决什么</th><th>它不解决什么</th></tr></thead>
+    <tbody>
+      <tr><td>固定 CRF / preset</td><td>通用画质基线</td><td>内容差异；目标文件大小</td></tr>
+      <tr><td>Per-title 凸包（Netflix / 各家云转码）</td><td>平台多档位码率阶梯的最优化</td><td>单一交付文件；需平台语料与离线批次</td></tr>
+      <tr><td>QVBR（MediaConvert / x265 AQ）</td><td>品质锚定，内容自适应分配码率</td><td>文件大小；官方明言锁死大小会削弱品质比，且属付费 multi-pass 档</td></tr>
+      <tr><td><code>ab-av1 crf-search</code></td><td>抽样搜索命中 VMAF 门槛 + 大小上限</td><td>内容风险解释；失败与超标的结构化交代</td></tr>
+      <tr><td>两遍 ABR 目标大小</td><td>命中字节</td><td>命中后画质是否可用，无人核验</td></tr>
+      <tr><td><b>SmartPress</b></td><td>目标字节 × 画质双约束；逐参数依据链；失败可判定</td><td>大规模语料对照仍以本机记录为主；<b>未证明优于 CRF 23 的体积</b></td></tr>
+    </tbody>
+  </table>
+  <div class="note red" style="margin-top:3mm"><b>必须自己先说清楚的差距：</b>在本机未见集上，单行 <code>ffmpeg -crf 23</code> 的输出中位 <b>1.78 MB</b>，而 SmartPress v4 为 <b>2.40 MB</b>——免费命令行在无目标约束时体积小约 <b>26%</b>。SmartPress 的位置不是「更省字节」，而是「能在 20 MB 上限内交付、且能回答为什么、失败时能判定」。评审若问起，这是唯一诚实的答案。</div>
+
+  <div class="note warn" style="margin-top:3mm"><b>定位：</b>SmartPress 不打算赢过 per-title 凸包或 QVBR——那是平台侧、有语料、可离线批次的做法。它补的是另一端：<b>单一文件、即时交付、目标字节与画质同时受约束、且结果必须能被追问</b>。成熟产品在这一端往往回答「不要压到那么小」，而我们选择把这个代价量化出来讲。</div>
 
   <div class="divider"></div>
   <h3>目标用户与高频场景</h3>
@@ -329,9 +347,9 @@
   </div>
 
   <div class="grid-3">
-    <div class="card red"><h3><span class="dot"></span>傻瓜式默认</h3><p>默认“平衡 + 相容性优先”，普通用户无需理解 CRF；提交后 STEP 01 隐藏，只保留参数摘要与任务进度。</p></div>
-    <div class="card blue"><h3><span class="dot blue"></span>可解释结果</h3><p>大字显示压缩比、大小变化与节省空间；AI 解释、内容指纹和参数详情按需展开。</p></div>
-    <div class="card green"><h3><span class="dot green"></span>独立编码试播</h3><p>H.264 / H.265 / AV1 试播放在独立分页，先检查浏览器能力，再验证实际播放。</p></div>
+    <div class="card red"><h3><span class="dot"></span>单层编码选择，默认 H.265</h3><p>不再让用户理解「编码取向 + 自动」两层叠加：三张卡片直接选 H.265 / H.264 / AV1，默认 H.265。所选编码直接推导内部取向（H.264 → 兼容优先，其余 → 存储优先），「自动」这条不可预测的路径已移除。</p></div>
+    <div class="card blue"><h3><span class="dot blue"></span>点一下就试播，再决定压不压</h3><p>每张编码卡片内嵌真实样片，点击即在原地静音试播 1.5 秒，并直接标注「这台设备可以播放 / 播不了」。用户在任何编码开始之前就知道成品能不能播，不必压完才发现。</p></div>
+    <div class="card green"><h3><span class="dot green"></span>可解释结果</h3><p>大字显示压缩比、大小变化与节省空间；AI 解释、内容指纹和参数详情按需展开。若输出反而变大，界面直接标红并降级为次要下载，不把失败当成功。</p></div>
   </div>
 
   <div class="divider"></div>
@@ -385,7 +403,7 @@
       <p><b>OBS：</b>保存训练代码、数据 zip、metrics、日志与模型目录；模型目录包含 config、inference、customize_service 与权重。</p>
       <p><b>调用：</b>ECS 后端对均匀抽取的 JPEG 帧发起 HTTPS 推理，聚合语义标签、信心与帧一致度；Hybrid 与 ModelArts-only 复用同一次推理。</p>
       <p><b>证据：</b>已完成真实 ModelArts 推论与 ECS smoke test；公网 health 显示 configured = true。</p>
-      <div class="note warn" style="margin-top:3mm;margin-bottom:0"><b>状态口径：</b>configured 不等于 RUNNING。演示前必须在 ModelArts 控制台确认服务状态；本方案书不把 health 配置字段当作运行状态。</div>
+      <div class="note warn" style="margin-top:3mm;margin-bottom:0"><b>状态口径：</b>configured 不等于 RUNNING。为此新增 <code>/api/providers</code> 与 <code>/api/health?probe=1</code>：向上游发一次极小请求，分别返回 <code>configured</code> 与 <code>reachable</code> 两个独立事实，结果缓存 120 秒以避免反复计费；前端据此把不可用策略置为不可选并写明原因，不让用户「选得到、一提交就 failed」。</div>
     </div>
   </div>
 
@@ -393,7 +411,7 @@
   <div class="grid-3">
     <div class="card soft"><h3>ECS：公网 MVP 与 CPU 引擎</h3><p>香港区域，Ubuntu 22.04，c6.large.2（2 vCPU / 4 GiB），40 GiB GPSSD。Node.js 22 + FFmpeg 8.1 + FFprobe，由 systemd 管理。</p></div>
     <div class="card soft"><h3>Nginx / EIP / UFW</h3><p>EIP 159.138.31.197 → Nginx :80 → 127.0.0.1:3000。仅公开 80；SSH 22 限定管理 IP；3000 不直接暴露。</p></div>
-    <div class="card soft"><h3>Edu VLM：外部按需增强</h3><p>模型 qwen3.8-27b，结构化语义 schema 2.0。ModelArts 信心 &lt; 55% 或帧一致度 &lt; 67% 时调用，也可由用户强制深析；features 默认不调用。</p></div>
+    <div class="card soft"><h3>多模态 VLM：华为云 MaaS 按需增强</h3><p>主 provider 已切换为 <b>ModelArts MaaS DeepSeek（deepseek-v4.1-flash-1017）</b>，结构化语义 schema 2.0；<code>MAAS_API</code> 存在时优先，Edu VLM 仅作后备。ModelArts 信心 &lt; 55% 或帧一致度 &lt; 67% 时调用，也可强制深析；<code>features</code> 默认不调用。实测单次推理中位 <b>3.3–3.9 秒</b>（此前后备 provider 为 31.9 秒）。</p></div>
   </div>
 
   <div class="divider"></div>
@@ -441,6 +459,7 @@
         <li>holdout 的 <code>portrait</code> 缺席；有支援六类 Macro-F1 为 <b>0.5338</b>。</li>
         <li>实测特征 softmax 在 holdout 仅 <b>28.6%</b> Accuracy；开发集 OOF 选择的融合权重为 <b>0</b>。</li>
         <li>因此校正融合持平原始 ModelArts，<b>不能宣称分类准确率已提升</b>。</li>
+        <li><b>后续改进（r6）：</b>改用按 source-clip 聚合的 12 帧推理，重新训练后 holdout 恢复到 <b>90.5%</b>（Macro-F1 <b>0.752</b>，present-class <b>0.878</b>），开发集与未见集 <b>0 重叠</b>。这是本项唯一一次「负结果被后续实验修正」的记录。</li>
       </ul>
     </div>
     <div class="card red">
@@ -644,6 +663,33 @@
 
   <div class="note" style="margin-top:5mm"><b>可重复证据：</b>Target Size 来自 <code>data/target-size-benchmark.json</code>；ECS A/B 来自公网 <code>/api/jobs</code> 中同一输入的两条已完成任务。所有大小均为实际输出字节。</div>
 
+  <div class="divider"></div>
+  <h3>四样片四臂对照：AI 臂没有赢，这件事本身是结论</h3>
+  <p class="small">为避免只挑有利样本，选四条内容差异最大的真实素材，同一参数下跑三条策略。表格里的字节全部是实际输出，不是估算。</p>
+
+  <table class="table-tight">
+    <thead><tr><th>样片</th><th>策略</th><th class="r">输出字节</th><th class="r">CRF</th><th class="r">SSIM</th><th class="r">VMAF</th><th class="r">画质门槛</th><th class="r">体积增大</th></tr></thead>
+    <tbody>
+      <tr><td>bars8（彩条）</td><td>features</td><td class="r">12,768</td><td class="r">23</td><td class="r">0.99992</td><td class="r">97.92</td><td class="r">PASS</td><td class="r">否</td></tr>
+      <tr><td>bars8</td><td>v4-modelarts</td><td class="r">12,768</td><td class="r">23</td><td class="r">0.99992</td><td class="r">97.92</td><td class="r">PASS</td><td class="r">否</td></tr>
+      <tr><td>bars8</td><td>modelarts-only</td><td class="r">12,812</td><td class="r">22</td><td class="r">0.99994</td><td class="r">97.67</td><td class="r">PASS</td><td class="r"><b>是</b></td></tr>
+      <tr><td>h264-compat</td><td>features</td><td class="r">58,503</td><td class="r">22</td><td class="r">0.99372</td><td class="r">97.85</td><td class="r">PASS</td><td class="r">否</td></tr>
+      <tr><td>h264-compat</td><td>v4-modelarts</td><td class="r">63,081</td><td class="r">21</td><td class="r">0.99475</td><td class="r">98.34</td><td class="r">PASS</td><td class="r">否</td></tr>
+      <tr><td>mandel8（无限细节）</td><td>features</td><td class="r">5,383,093</td><td class="r">22</td><td class="r">0.99164</td><td class="r">93.19</td><td class="r">PASS</td><td class="r">否</td></tr>
+      <tr><td>mandel8</td><td>v4-modelarts</td><td class="r">5,383,093</td><td class="r">22</td><td class="r">0.99164</td><td class="r">93.19</td><td class="r">PASS</td><td class="r">否</td></tr>
+      <tr><td>notes8（暗底低细节）</td><td>features</td><td class="r">992,823</td><td class="r">21</td><td class="r">0.99324</td><td class="r">87.04</td><td class="r"><b>FAIL</b></td><td class="r">否</td></tr>
+      <tr><td>notes8</td><td>modelarts-only</td><td class="r">1,580,240</td><td class="r">19</td><td class="r">0.99306</td><td class="r">88.10</td><td class="r"><b>FAIL</b></td><td class="r"><b>是</b></td></tr>
+    </tbody>
+  </table>
+
+  <div class="grid-3" style="margin-top:4mm">
+    <div class="card red"><h3><span class="dot"></span>结论一：翻转率 0 / 4</h3><p>按「先过画质门槛，再取更小字节」的字典序裁决，四条样片全部由 <code>features</code> 胜出，净收益 <b>0.00%</b>。因此<b>不实现双臂并行</b>——付出 1.2 倍算力换来 0 收益的事，不做。</p></div>
+    <div class="card blue"><h3><span class="dot blue"></span>结论二：语义层仍有价值，但不在体积</h3><p><code>v4-modelarts</code> 在四条样片上有三条与 <code>features</code> 逐字节相同，仅在 <code>h264-compat</code> 上产生 −1 CRF 的差异。语义层的价值在<b>内容风险解释与门控触发</b>，不在压缩收益。</p></div>
+    <div class="card green"><h3><span class="dot green"></span>结论三：暗部低细节是固有边界</h3><p><code>notes8</code> 三臂全部未过 balanced 门槛。CRF 由 23 降到 21 只把 VMAF 从 85.3 拉到 87.0，边际收益接近零。系统已自动输出对应 limitation，建议改用「文件最小」目标。</p></div>
+  </div>
+
+  <div class="note warn" style="margin-top:4mm"><b>怎么读这张表：</b>它证明的是「AI 臂在本语料上没有压缩收益」，不是「AI 无用」。<code>features</code> 与 <code>v4-modelarts</code> 输出相同、而 <code>modelarts-only</code> 更差，说明纯语义路径缺少 v4 的复杂度判断。这条负结果与 <code>docs/BENCHMARK-4CLIP.md</code> 一致，可完整复现。</div>
+
   <div class="footer"><span><b>SmartPress 智压</b> · 指定大小与 ECS 证据</span><span>09 / 10</span></div>
 </section>
 
@@ -656,9 +702,9 @@
       <h3><span class="dot green"></span>当前交付</h3>
       <ul class="checklist">
         <li>公网 MVP：<a href="http://159.138.31.197" style="color:#0b7954;font-weight:700">http://159.138.31.197</a></li>
-        <li>SmartPress v0.10.0；H.264 / H.265 / AV1 编码器均可用。</li>
-        <li>ModelArts 与 Edu VLM 已配置；真实推理 smoke test 已完成。</li>
-        <li>104 项自动化测试通过；桌面与 390px 手机无横向溢出。</li>
+        <li>SmartPress v0.10.1；H.264 / H.265 / AV1 编码器均可用，默认 H.265。</li>
+        <li>ModelArts 在线服务与 ModelArts MaaS DeepSeek 均已实测可用；六条分析策略全部跑通。</li>
+        <li>149 项自动化测试通过；桌面与 390px 手机无横向溢出。</li>
         <li>方案书、报名文字与实验 JSON 分开保存，便于复核。</li>
       </ul>
     </div>
@@ -675,11 +721,12 @@
   <table class="table-tight" style="margin-top:2mm">
     <thead><tr><th style="width:27%">当前限制</th><th style="width:38%">影响</th><th>下一步</th></tr></thead>
     <tbody>
-      <tr><td>HTTP MVP，无账号体系</td><td>不适合公网多人正式运营</td><td>域名 + HTTPS + 登录 + 任务隔离 + 留存策略</td></tr>
+      <tr><td>HTTP MVP，无账号体系</td><td>不适合公网多人正式运营</td><td>域名 + HTTPS + 登录 + 任务隔离</td></tr>
       <tr><td>Holdout 21 条，proxy labels</td><td>统计功效与语义真实标注有限</td><td>扩大未见集，增加人工逐帧标注与用户研究</td></tr>
-      <tr><td>ModelArts 语义泛化有限</td><td>不能承诺普遍 rescue 或更小</td><td>保留 conservative gating；补类别样本与困难样本</td></tr>
+      <tr><td>AI 臂在四样片上翻转率 0 / 4</td><td>语义层当前没有体积收益，只有解释与门控价值</td><td>保留 conservative gating；把语义用于风险解释而非压缩决策</td></tr>
       <tr><td>Target Size 为开发集实验</td><td>尚非 unseen / ECS 泛化证据</td><td>在 ECS 上重跑统一 Target Size benchmark</td></tr>
       <tr><td>快速模式覆盖率较低</td><td>预览指标不代表全片逐帧质量</td><td>比赛正式量测使用 full，并报告 coverage</td></tr>
+      <tr><td><b>已解决（v0.10.1）</b></td><td>体积变大被判为成功；目标达标后画质失败不重编；错误信息泄漏路径；任务永不清理；不可用策略仍可选</td><td>均已修复并有回归测试（149 项）</td></tr>
     </tbody>
   </table>
 

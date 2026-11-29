@@ -3,6 +3,7 @@ import { mkdtemp, rename, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { analyzeMedia, detectEncoders, probeMedia } from './analyzer.mjs';
+import { redactForLog, sanitizeErrorMessage } from './error-sanitizer.mjs';
 import { buildGroundedExplanation } from './explanations.mjs';
 import { calculateMetrics } from './metrics.mjs';
 import { recommendHybridParameters } from './hybrid-recommender.mjs';
@@ -365,7 +366,7 @@ export class CompressionQueue {
               triggered: true,
               status: error.message === 'CANCELLED' ? 'cancelled' : 'fallback',
               reason: trigger.reason,
-              error: error.message === 'CANCELLED' ? null : error.message,
+              error: error.message === 'CANCELLED' ? null : redactForLog(error.message),
               provider: vlmInfo.provider,
               providerLabel: vlmInfo.providerLabel,
               modelId: vlmInfo.modelId
@@ -776,9 +777,19 @@ export class CompressionQueue {
         await this.store.update(job.id, {
           status: 'failed',
           stage: 'failed',
-          error: error.message,
+          // 对外只给可理解的说明；原始信息留在日志里供排查。
+          error: sanitizeErrorMessage(error.message),
+          errorDetail: redactForLog(error.message),
           failedAt: new Date().toISOString()
         });
+      }
+    } finally {
+      // 每个任务收尾后做一次机会式清理，避免磁盘单向增长。
+      // 清理失败不影响任务结果，只记录到控制台。
+      try {
+        await this.store.pruneJobs?.();
+      } catch (error) {
+        console.error('[smartpress] 任务清理失败：', error.message);
       }
     }
   }

@@ -1,0 +1,548 @@
+{
+  "modelDir": "/Users/hon/Documents/Qoder/2026-11-25/c1c70843/modelarts",
+  "modelSha256": "de237f122bdabac19463bd32066eb15c70d5402640664c6f607e4310260242ae",
+  "manifest": "/Users/hon/Documents/Qoder/2026-11-25/c1c70843/data/benchmark/holdout-manifest.json",
+  "developmentManifest": "/Users/hon/Documents/Qoder/2026-11-25/c1c70843/data/modelarts/dataset-v5-manifest.json",
+  "framesPerClip": 12,
+  "frameSampling": "uniform midpoint over full clip duration",
+  "clipAggregation": "mean softmax probability",
+  "developmentClipOverlap": 0,
+  "evidence": "local real-video inference; source-clip holdout excluded from v5 development split",
+  "metrics": {
+    "accuracy": 0.9047619047619048,
+    "macro_f1": 0.7523809523809524,
+    "macro_f1_present_classes": 0.8777777777777778,
+    "per_class": {
+      "city_motion": {
+        "precision": 0.6666666666666666,
+        "recall": 1.0,
+        "f1": 0.8,
+        "support": 4
+      },
+      "crowd_motion": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 4
+      },
+      "high_motion": {
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6666666666666666,
+        "support": 2
+      },
+      "low_light": {
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "f1": 0.8,
+        "support": 3
+      },
+      "nature_detail": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 5
+      },
+      "portrait": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 0
+      },
+      "text_screen": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 3
+      }
+    },
+    "confusion_matrix": [
+      [
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        5,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3
+      ]
+    ],
+    "samples": 21
+  },
+  "clips": [
+    {
+      "sourceClipId": "commons-cascade-de-syratu",
+      "input": "data/benchmark/holdout/clips/commons-cascade-de-syratu.mp4",
+      "inputSha256": "e088ff9858eec4c9efe08929eebb64b64125430e29135c05669a3bbbe26272b5",
+      "category": "nature/detail",
+      "target": "nature_detail",
+      "prediction": "nature_detail",
+      "confidence": 0.7369717266666665,
+      "frameAgreement": 1.0,
+      "frames": 12,
+      "probabilities": {
+        "city_motion": 0.1517072875,
+        "crowd_motion": 0.011289249166666668,
+        "high_motion": 0.037384485,
+        "low_light": 0.022039698333333333,
+        "nature_detail": 0.7369717266666665,
+        "portrait": 0.015599150833333334,
+        "text_screen": 0.0250084175
+      }
+    },
+    {
+      "sourceClipId": "commons-waterfall-huascaran-peru",
+      "input": "data/benchmark/holdout/clips/commons-waterfall-huascaran-peru.mp4",
+      "inputSha256": "160b0eb56a726e6d2e4437f73450e541c11cf4fd937be053d44699fca5ae637d",
+      "category": "nature/detail",
+      "target": "nature_detail",
+      "prediction": "nature_detail",
+      "confidence": 0.8036741316666666,
+      "frameAgreement": 1.0,
+      "frames": 12,
+      "probabilities": {
+        "city_motion": 0.05553912416666667,
+        "crowd_motion": 0.013250704166666667,
+        "high_motion": 0.024250146666666667,
+        "low_light": 0.014083475833333333,
+        "nature_detail": 0.8036741316666666,
+        "portrait": 0.045980054166666666,
+        "text_screen": 0.0432223725
+      }
+    },
+    {
+      "sourceClipId": "commons-kawaida-waterfall",
+      "input": "data/benchmark/holdout/clips/commons-kawaida-waterfall.mp4",
+      "inputSha256": "888f4ff5b7135c24834552469f240a6341ee88954414a8106182ba2cfa5ac9f7",
+      "category": "nature/detail",
+      "target": "nature_detail",
+      "prediction": "nature_detail",
+      "confidence": 0.6690311208333334,
+      "frameAgreement": 1.0,
+      "frames": 12,
+      "probabilities": {
+        "city_motion": 0.05979052083333333,
+        "crowd_motion": 0.056532870000000006,
+        "high_motion": 0.07621321583333333,
+        "low_light": 0.062251834166666666,
+        "nature_detail": 0.6690311208333334,
+        "portrait": 0.023628580833333333,
+        "text_screen": 0.0525518575
+      }
+    },
+    {
+      "sourceClipId": "commons-erawan-waterfall-logan",
+      "input": "data/benchmark/holdout/clips/commons-erawan-waterfall-logan.mp4",
+      "inputSha256": "2fca4a379bd718533478ab77e4124e624b076eb024a79ce65b0264abf9b427a6",
+      "category": "nature/detail",
+      "target": "nature_detail",
+      "prediction": "nature_detail",
+      "confidence": 0.8727263216666667,
+      "frameAgreement": 1.0,
+      "frames": 12,
+      "probabilities": {
+        "city_motion": 0.02511231083333333,
+        "crowd_motion": 0.0346074225,
+        "high_motion": 0.005331164166666667,
+        "low_light": 0.007792464166666666,
+        "nature_detail": 0.8727263216666667,
+        "portrait": 0.017479104999999998,
+        "text_screen": 0.03695122583333333
+      }
+    },
+    {
+      "sourceClipId": "commons-grande-ronde-rapids",
+      "input": "data/benchmark/holdout/clips/commons-grande-ronde-rapids.mp4",
+      "inputSha256": "4ece9d634b11470d61346e88238636fc160896d10a6c29012256c70d504bf633",
+      "category": "nature/detail",
+      "target": "nature_detail",
+      "prediction": "nature_detail",
+      "confidence": 0.7271124716666666,
+      "frameAgreement": 1.0,
+      "frames": 12,
+      "probabilities": {
+        "city_motion": 0.030621847499999997,
+        "crowd_motion": 0.05274461666666667,
+        "high_motion": 0.08395011583333334,
+        "low_light": 0.02111537416666667,
+        "nature_detail": 0.7271124716666666,
+        "portrait": 0.014561236666666666,
+        "text_screen": 0.06989432666666666
+      }
+    },
+    {
+      "sourceClipId": "commons-jijiga-traffic",
+      "input": "data/benchmark/holdout/clips/commons-jijiga-traffic.mp4",
+      "inputSha256": "e65faaf7667174e47904b2b96dc3037501bfc70d8f7afd94d237b5c4cd5f35f3",
+      "category": "city/traffic",
+      "target": "city_motion",
+      "prediction": "city_motion",
+      "confidence": 0.5053392716666667,
+      "frameAgreement": 0.8333333333333334,
+      "frames": 12,
+      "probabilities": {
+        "city_motion": 0.5053392716666667,
+        "crowd_motion": 0.1851689275,
+        "high_motion": 0.07469243083333334,
+        "low_light": 0.062373149999999995,
+        "nature_detail": 0.086886505,
+        "portrait": 0.059697475,
+        "text_screen": 0.025842225833333333
+      }
+    },
+    {
+      "sourceClipId": "commons-roundabout-14-61",
+      "input": "data/benchmark/holdout/clips/commons-roundabout-14-61.mp4",
+      "inputSha256": "bc5c7edbafa2aa991e539a5ef92716d925d711e27aa3d577f91b791f1386f393",
+      "category": "city/traffic",
+      "target": "city_motion",
+      "prediction": "city_motion",
+      "confidence": 0.51701641,
+      "frameAgreement": 1.0,
+      "frames": 12,
+      "probabilities": {
+        "city_motion": 0.51701641,
+        "crowd_motion": 0.020389545,
+        "high_motion": 0.04854492833333333,
+        "low_light": 0.0702948075,
+        "nature_detail": 0.04945108833333334,
+        "portrait": 0.04540982833333334,
+        "text_screen": 0.24889339583333334
+      }
+    },
+    {
+      "sourceClipId": "commons-traffic-chaos",
+      "input": "data/benchmark/holdout/clips/commons-traffic-chaos.mp4",
+      "inputSha256": "27dab0c94de777e43079f229640513158d89516870faf31600ff9b9fe8657bbb",
+      "category": "city/traffic",
+      "target": "city_motion",
+      "prediction": "city_motion",
+      "confidence": 0.29212807583333333,
+      "frameAgreement": 0.4166666666666667,
+      "frames": 12,
+      "probabilities": {
+        "city_motion": 0.29212807583333333,
+        "crowd_motion": 0.18372048666666665,
+        "high_motion": 0.2914975258333333,
+        "low_light": 0.03305034083333333,
+        "nature_detail": 0.10540478916666667,
+        "portrait": 0.044678284166666665,
+        "text_screen": 0.04952048083333333
+      }
+    },
+    {
+      "sourceClipId": "commons-miami-airport-2024",
+      "input": "data/benchmark/holdout/clips/commons-miami-airport-2024.mp4",
+      "inputSha256": "dc7547d415cf29958db7abe99db2ebd0db52e18968f046bfadcdffa0881befde",
+      "category": "city/traffic",
+      "target": "city_motion",
+      "prediction": "city_motion",
+      "confidence": 0.9888095666666666,
+      "frameAgreement": 1.0,
+      "frames": 12,
+      "probabilities": {
+        "city_motion": 0.9888095666666666,
+        "crowd_motion": 0.0006907391666666667,
+        "high_motion": 0.002823833333333333,
+        "low_light": 0.0006461491666666666,
+        "nature_detail": 0.0005421525,
+        "portrait": 0.00045084083333333337,
+        "text_screen": 0.006036721666666667
+      }
+    },
+    {
+      "sourceClipId": "commons-jogging-arakawa-tokyo",
+      "input": "data/benchmark/holdout/clips/commons-jogging-arakawa-tokyo.mp4",
+      "inputSha256": "c7fa72c3b904eec971b116c186218376a53ffef575a51c48041746263f8fc4b3",
+      "category": "sports/high-motion",
+      "target": "high_motion",
+      "prediction": "high_motion",
+      "confidence": 0.5301782166666666,
+      "frameAgreement": 0.75,
+      "frames": 12,
+      "probabilities": {
+        "city_motion": 0.17155056000000002,
+        "crowd_motion": 0.08221758333333333,
+        "high_motion": 0.5301782166666666,
+        "low_light": 0.05368105916666666,
+        "nature_detail": 0.04133101166666667,
+        "portrait": 0.05596939583333333,
+        "text_screen": 0.06507215749999999
+      }
+    },
+    {
+      "sourceClipId": "commons-spar-budapest-marathon-2026",
+      "input": "data/benchmark/holdout/clips/commons-spar-budapest-marathon-2026.mp4",
+      "inputSha256": "29deae4799646e3bb6c189b4c61d06305ed125ae787deddcc566fe727a73b9a9",
+      "category": "sports/high-motion",
+      "target": "high_motion",
+      "prediction": "city_motion",
+      "confidence": 0.8777676566666667,
+      "frameAgreement": 1.0,
+      "frames": 12,
+      "probabilities": {
+        "city_motion": 0.8777676566666667,
+        "crowd_motion": 0.02043721,
+        "high_motion": 0.020020578333333334,
+        "low_light": 0.013140883333333334,
+        "nature_detail": 0.037667055,
+        "portrait": 0.010755895833333334,
+        "text_screen": 0.020210708333333334
+      }
+    },
+    {
+      "sourceClipId": "commons-football-spectators",
+      "input": "data/benchmark/holdout/clips/commons-football-spectators.mp4",
+      "inputSha256": "0925b6b1dd845a24bc01add47ed3b252e50688209d55ccf5c67944cdcbcedcd5",
+      "category": "water/crowds",
+      "target": "crowd_motion",
+      "prediction": "crowd_motion",
+      "confidence": 0.8312903883333332,
+      "frameAgreement": 1.0,
+      "frames": 12,
+      "probabilities": {
+        "city_motion": 0.0142505525,
+        "crowd_motion": 0.8312903883333332,
+        "high_motion": 0.06980762916666666,
+        "low_light": 0.011250621666666667,
+        "nature_detail": 0.0243453875,
+        "portrait": 0.01618181,
+        "text_screen": 0.032873596666666664
+      }
+    },
+    {
+      "sourceClipId": "commons-wikimania-2026-volunteers",
+      "input": "data/benchmark/holdout/clips/commons-wikimania-2026-volunteers.mp4",
+      "inputSha256": "a8d90c262ebbf8d2f70350091cf68f3b221da12b8ed18820eb4794dc3b906144",
+      "category": "water/crowds",
+      "target": "crowd_motion",
+      "prediction": "crowd_motion",
+      "confidence": 0.6664080991666667,
+      "frameAgreement": 1.0,
+      "frames": 12,
+      "probabilities": {
+        "city_motion": 0.026088345833333332,
+        "crowd_motion": 0.6664080991666667,
+        "high_motion": 0.1353591875,
+        "low_light": 0.037651759166666667,
+        "nature_detail": 0.037054496666666666,
+        "portrait": 0.016895438333333335,
+        "text_screen": 0.08054265833333334
+      }
+    },
+    {
+      "sourceClipId": "commons-plac-kosciuszki-2026",
+      "input": "data/benchmark/holdout/clips/commons-plac-kosciuszki-2026.mp4",
+      "inputSha256": "2bfc418f082d010f423d19e811725782b989bb53bd69892417c9d75ab16c417e",
+      "category": "water/crowds",
+      "target": "crowd_motion",
+      "prediction": "crowd_motion",
+      "confidence": 0.9208618350000001,
+      "frameAgreement": 1.0,
+      "frames": 12,
+      "probabilities": {
+        "city_motion": 0.023991145833333335,
+        "crowd_motion": 0.9208618350000001,
+        "high_motion": 0.021952885833333335,
+        "low_light": 0.002516760833333333,
+        "nature_detail": 0.012716296666666667,
+        "portrait": 0.00601387,
+        "text_screen": 0.011947233333333333
+      }
+    },
+    {
+      "sourceClipId": "commons-new-yam-festival-ntezi",
+      "input": "data/benchmark/holdout/clips/commons-new-yam-festival-ntezi.mp4",
+      "inputSha256": "0b41fd028d962a5e8bb0c686d8789b1cc390b62dedd455f2866cd8084543c87e",
+      "category": "water/crowds",
+      "target": "crowd_motion",
+      "prediction": "crowd_motion",
+      "confidence": 0.6220001066666666,
+      "frameAgreement": 0.9166666666666666,
+      "frames": 12,
+      "probabilities": {
+        "city_motion": 0.0566371275,
+        "crowd_motion": 0.6220001066666666,
+        "high_motion": 0.0180611375,
+        "low_light": 0.024716718333333332,
+        "nature_detail": 0.033504230833333336,
+        "portrait": 0.17788264499999998,
+        "text_screen": 0.067198045
+      }
+    },
+    {
+      "sourceClipId": "commons-monkeytype-typing",
+      "input": "data/benchmark/holdout/clips/commons-monkeytype-typing.mp4",
+      "inputSha256": "7a5ccec1b0e53f6f71e174290e22a59b42677d2997fb9a7d51e834739a4b24c3",
+      "category": "text/screens",
+      "target": "text_screen",
+      "prediction": "text_screen",
+      "confidence": 0.5772521091666666,
+      "frameAgreement": 1.0,
+      "frames": 12,
+      "probabilities": {
+        "city_motion": 0.14775436666666666,
+        "crowd_motion": 0.0109715975,
+        "high_motion": 0.02585342,
+        "low_light": 0.055248689999999996,
+        "nature_detail": 0.034917089166666665,
+        "portrait": 0.14800272166666667,
+        "text_screen": 0.5772521091666666
+      }
+    },
+    {
+      "sourceClipId": "commons-speed-typing-dvorak",
+      "input": "data/benchmark/holdout/clips/commons-speed-typing-dvorak.mp4",
+      "inputSha256": "966f71d84beed6d1544c1329a266b9e774b0712de4c638010ce2614fd0ca476f",
+      "category": "text/screens",
+      "target": "text_screen",
+      "prediction": "text_screen",
+      "confidence": 0.44865210916666665,
+      "frameAgreement": 1.0,
+      "frames": 12,
+      "probabilities": {
+        "city_motion": 0.18084200833333333,
+        "crowd_motion": 0.020875025833333335,
+        "high_motion": 0.117794695,
+        "low_light": 0.0312887875,
+        "nature_detail": 0.046330955,
+        "portrait": 0.15421642333333332,
+        "text_screen": 0.44865210916666665
+      }
+    },
+    {
+      "sourceClipId": "commons-home-studio",
+      "input": "data/benchmark/holdout/clips/commons-home-studio.mp4",
+      "inputSha256": "6a078893b270c7266aa1eea94abfff184fb62d9b24a3d18bce6d12482f794dea",
+      "category": "text/screens",
+      "target": "text_screen",
+      "prediction": "text_screen",
+      "confidence": 0.5785376525,
+      "frameAgreement": 0.9166666666666666,
+      "frames": 12,
+      "probabilities": {
+        "city_motion": 0.04343564083333334,
+        "crowd_motion": 0.041887708333333336,
+        "high_motion": 0.17674139,
+        "low_light": 0.06693303833333333,
+        "nature_detail": 0.005484534166666667,
+        "portrait": 0.08698001666666666,
+        "text_screen": 0.5785376525
+      }
+    },
+    {
+      "sourceClipId": "commons-golden-gate-night",
+      "input": "data/benchmark/holdout/clips/commons-golden-gate-night.mp4",
+      "inputSha256": "30553193ea8fc199c26ea87862bb4e0d0b9140be53ba121832ed8c534ef54d0a",
+      "category": "night/low-light",
+      "target": "low_light",
+      "prediction": "city_motion",
+      "confidence": 0.7902953725,
+      "frameAgreement": 1.0,
+      "frames": 12,
+      "probabilities": {
+        "city_motion": 0.7902953725,
+        "crowd_motion": 0.025194157499999998,
+        "high_motion": 0.024500518333333332,
+        "low_light": 0.0631604625,
+        "nature_detail": 0.016071451666666667,
+        "portrait": 0.0393605825,
+        "text_screen": 0.04141747
+      }
+    },
+    {
+      "sourceClipId": "commons-beachfront-night-traffic",
+      "input": "data/benchmark/holdout/clips/commons-beachfront-night-traffic.mp4",
+      "inputSha256": "d82335ee6f1548c64ca4fb899c738ea64ebd34f24689a611297b7ca089861552",
+      "category": "night/low-light",
+      "target": "low_light",
+      "prediction": "low_light",
+      "confidence": 0.7714966141666667,
+      "frameAgreement": 1.0,
+      "frames": 12,
+      "probabilities": {
+        "city_motion": 0.08940362750000001,
+        "crowd_motion": 0.06167825083333334,
+        "high_motion": 0.01899948166666667,
+        "low_light": 0.7714966141666667,
+        "nature_detail": 0.011162228333333335,
+        "portrait": 0.016563338333333334,
+        "text_screen": 0.03069645333333333
+      }
+    },
+    {
+      "sourceClipId": "commons-jinan-night-railway",
+      "input": "data/benchmark/holdout/clips/commons-jinan-night-railway.mp4",
+      "inputSha256": "a78efeb93d58ae2b1f1e6d47f540ed73a5d8c29b4a96170f2b6ab35219457976",
+      "category": "night/low-light",
+      "target": "low_light",
+      "prediction": "low_light",
+      "confidence": 0.3580531066666666,
+      "frameAgreement": 0.6666666666666666,
+      "frames": 12,
+      "probabilities": {
+        "city_motion": 0.16654516333333333,
+        "crowd_motion": 0.07424641083333333,
+        "high_motion": 0.21315841000000002,
+        "low_light": 0.3580531066666666,
+        "nature_detail": 0.030158059166666668,
+        "portrait": 0.0560883,
+        "text_screen": 0.10175055416666667
+      }
+    }
+  ]
+}

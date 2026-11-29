@@ -41,9 +41,14 @@ def parse_args():
     parser.add_argument("--patience", type=int, default=5)
     parser.add_argument("--min-delta", type=float, default=0.0001)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--device", choices=("auto", "cpu", "cuda", "mps"), default="auto")
+    parser.add_argument("--num-workers", type=int, default=2)
+    parser.add_argument("--torch-threads", type=int, default=2)
     args = parser.parse_args()
     if args.epochs < 1 or args.batch_size < 1:
         raise ValueError("--epochs and --batch-size must be positive")
+    if args.num_workers < 0 or args.torch_threads < 1:
+        raise ValueError("--num-workers cannot be negative and --torch-threads must be positive")
     if args.lr <= 0 or (args.backbone_lr is not None and args.backbone_lr <= 0):
         raise ValueError("Learning rates must be positive")
     if args.classifier_lr is not None and args.classifier_lr <= 0:
@@ -348,6 +353,26 @@ def build_optimizer(model, args):
     return optimizer, {"backbone": backbone_lr, "classifier": classifier_lr}
 
 
+def select_device(requested):
+    import torch
+
+    if requested == "cpu":
+        return torch.device("cpu")
+    if requested == "cuda":
+        if not torch.cuda.is_available():
+            raise RuntimeError("CUDA was requested but is unavailable")
+        return torch.device("cuda")
+    if requested == "mps":
+        if not torch.backends.mps.is_available():
+            raise RuntimeError("MPS was requested but is unavailable")
+        return torch.device("mps")
+    if torch.cuda.is_available():
+        return torch.device("cuda")
+    if torch.backends.mps.is_available():
+        return torch.device("mps")
+    return torch.device("cpu")
+
+
 def main():
     args = parse_args()
     import torch
@@ -357,8 +382,8 @@ def main():
 
     random.seed(args.seed)
     torch.manual_seed(args.seed)
-    torch.set_num_threads(2)
-    device = torch.device("cpu")
+    torch.set_num_threads(args.torch_threads)
+    device = select_device(args.device)
     data_root = prepare_data_root(args.data_zip, args.data_root)
     output_dir = Path(args.output_dir)
     model_dir = output_dir / "model"
@@ -388,14 +413,16 @@ def main():
         train_dataset,
         batch_size=args.batch_size,
         shuffle=True,
-        num_workers=2,
+        num_workers=args.num_workers,
         generator=generator,
+        pin_memory=device.type == "cuda",
     )
     validation_loader = DataLoader(
         validation_dataset,
         batch_size=args.batch_size,
         shuffle=False,
-        num_workers=2,
+        num_workers=args.num_workers,
+        pin_memory=device.type == "cuda",
     )
     weights_path = Path(__file__).with_name("resnet18-f37072fd.pth")
     model = build_model(weights_path).to(device)
@@ -406,6 +433,9 @@ def main():
 
     print(json.dumps({
         "device": str(device),
+        "torch_version": torch.__version__,
+        "torch_threads": args.torch_threads,
+        "num_workers": args.num_workers,
         "train_images": len(train_dataset),
         "validation_images": len(validation_dataset),
         "train_clips": len(train_dataset.clip_ids),
@@ -478,6 +508,9 @@ def main():
                 "std": STD,
                 "training_method": method,
                 "clip_aggregation": "mean_softmax_probability",
+                "best_epoch": epoch,
+                "validation_clip_accuracy": metrics["clip"]["accuracy"],
+                "validation_clip_macro_f1": metrics["clip"]["macro_f1"],
             }, model_dir / "resnet18.pt")
 
         if args.patience and epochs_without_improvement >= args.patience:
@@ -497,6 +530,16 @@ def main():
     shutil.copyfile(Path(__file__).with_name("config.json"), model_dir / "config.json")
     report = {
         "dataset": "SmartPress source-clip-grouped image-classification corpus",
+        "dataset_archive": str(Path(args.data_zip)),
+        "data_root": str(data_root),
+        "weights_source": str(Path(__file__).with_name("resnet18-f37072fd.pth")),
+        "runtime": {
+            "python": __import__("sys").version.split()[0],
+            "torch": torch.__version__,
+            "device": str(device),
+            "torch_threads": args.torch_threads,
+            "num_workers": args.num_workers,
+        },
         "split": "source-clip-level; development corpus, not final unseen-test evidence",
         "train_images": len(train_dataset),
         "validation_images": len(validation_dataset),
@@ -523,6 +566,9 @@ def main():
             "checkpoint_selection": "validation clip macro-F1, then clip accuracy, then frame macro-F1",
             "clip_aggregation": "mean softmax probability",
             "seed": args.seed,
+            "device": str(device),
+            "num_workers": args.num_workers,
+            "torch_threads": args.torch_threads,
         },
         "best": best_metrics,
         "history": history,

@@ -1,0 +1,271 @@
+{
+  "checkpointSha256": "de237f122bdabac19463bd32066eb15c70d5402640664c6f607e4310260242ae",
+  "checkpointBytes": 44798603,
+  "labels": [
+    "city_motion",
+    "crowd_motion",
+    "high_motion",
+    "low_light",
+    "nature_detail",
+    "portrait",
+    "text_screen"
+  ],
+  "fcShape": [
+    7,
+    512
+  ],
+  "inputSize": 224,
+  "runtime": {
+    "device": "cpu",
+    "torch": "2.15.0"
+  },
+  "loader": "modelarts/inference.py Classifier",
+  "checks": "one validation frame from each of seven classes; seven finite probabilities summing to 1",
+  "predictions": [
+    {
+      "input": "data/modelarts/dataset-v5/validation/city_motion/commons-129020424__01.jpg",
+      "target": "city_motion",
+      "prediction": "city_motion",
+      "scores": [
+        {
+          "label": "city_motion",
+          "score": 0.23980491
+        },
+        {
+          "label": "low_light",
+          "score": 0.20604821
+        },
+        {
+          "label": "high_motion",
+          "score": 0.18644415
+        },
+        {
+          "label": "portrait",
+          "score": 0.17842181
+        },
+        {
+          "label": "crowd_motion",
+          "score": 0.08660463
+        },
+        {
+          "label": "text_screen",
+          "score": 0.0661696
+        },
+        {
+          "label": "nature_detail",
+          "score": 0.03650658
+        }
+      ]
+    },
+    {
+      "input": "data/modelarts/dataset-v5/validation/crowd_motion/commons-167907451__01.jpg",
+      "target": "crowd_motion",
+      "prediction": "crowd_motion",
+      "scores": [
+        {
+          "label": "crowd_motion",
+          "score": 0.85168469
+        },
+        {
+          "label": "nature_detail",
+          "score": 0.05561491
+        },
+        {
+          "label": "high_motion",
+          "score": 0.04964762
+        },
+        {
+          "label": "city_motion",
+          "score": 0.0156232
+        },
+        {
+          "label": "portrait",
+          "score": 0.01208684
+        },
+        {
+          "label": "text_screen",
+          "score": 0.00910496
+        },
+        {
+          "label": "low_light",
+          "score": 0.00623785
+        }
+      ]
+    },
+    {
+      "input": "data/modelarts/dataset-v5/validation/high_motion/commons-48856259__01.jpg",
+      "target": "high_motion",
+      "prediction": "high_motion",
+      "scores": [
+        {
+          "label": "high_motion",
+          "score": 0.61635023
+        },
+        {
+          "label": "crowd_motion",
+          "score": 0.16393276
+        },
+        {
+          "label": "low_light",
+          "score": 0.0601667
+        },
+        {
+          "label": "nature_detail",
+          "score": 0.05587121
+        },
+        {
+          "label": "city_motion",
+          "score": 0.03985067
+        },
+        {
+          "label": "portrait",
+          "score": 0.03553878
+        },
+        {
+          "label": "text_screen",
+          "score": 0.02828966
+        }
+      ]
+    },
+    {
+      "input": "data/modelarts/dataset-v5/validation/low_light/commons-24403804__01.jpg",
+      "target": "low_light",
+      "prediction": "low_light",
+      "scores": [
+        {
+          "label": "low_light",
+          "score": 0.73189235
+        },
+        {
+          "label": "city_motion",
+          "score": 0.19780003
+        },
+        {
+          "label": "crowd_motion",
+          "score": 0.03004325
+        },
+        {
+          "label": "high_motion",
+          "score": 0.01739084
+        },
+        {
+          "label": "text_screen",
+          "score": 0.01158125
+        },
+        {
+          "label": "portrait",
+          "score": 0.00921806
+        },
+        {
+          "label": "nature_detail",
+          "score": 0.00207426
+        }
+      ]
+    },
+    {
+      "input": "data/modelarts/dataset-v5/validation/nature_detail/commons-81722599__01.jpg",
+      "target": "nature_detail",
+      "prediction": "nature_detail",
+      "scores": [
+        {
+          "label": "nature_detail",
+          "score": 0.57657993
+        },
+        {
+          "label": "high_motion",
+          "score": 0.18315279
+        },
+        {
+          "label": "city_motion",
+          "score": 0.07611276
+        },
+        {
+          "label": "portrait",
+          "score": 0.06295802
+        },
+        {
+          "label": "low_light",
+          "score": 0.03931729
+        },
+        {
+          "label": "text_screen",
+          "score": 0.03677493
+        },
+        {
+          "label": "crowd_motion",
+          "score": 0.02510423
+        }
+      ]
+    },
+    {
+      "input": "data/modelarts/dataset-v5/validation/portrait/commons-33596171__01.jpg",
+      "target": "portrait",
+      "prediction": "portrait",
+      "scores": [
+        {
+          "label": "portrait",
+          "score": 0.94551116
+        },
+        {
+          "label": "nature_detail",
+          "score": 0.02009111
+        },
+        {
+          "label": "text_screen",
+          "score": 0.00902175
+        },
+        {
+          "label": "high_motion",
+          "score": 0.00821966
+        },
+        {
+          "label": "crowd_motion",
+          "score": 0.00722863
+        },
+        {
+          "label": "low_light",
+          "score": 0.00594689
+        },
+        {
+          "label": "city_motion",
+          "score": 0.00398076
+        }
+      ]
+    },
+    {
+      "input": "data/modelarts/dataset-v5/validation/text_screen/commons-189439363__01.jpg",
+      "target": "text_screen",
+      "prediction": "text_screen",
+      "scores": [
+        {
+          "label": "text_screen",
+          "score": 0.7881099
+        },
+        {
+          "label": "low_light",
+          "score": 0.10967901
+        },
+        {
+          "label": "portrait",
+          "score": 0.04535551
+        },
+        {
+          "label": "nature_detail",
+          "score": 0.02576236
+        },
+        {
+          "label": "high_motion",
+          "score": 0.01293374
+        },
+        {
+          "label": "crowd_motion",
+          "score": 0.01193435
+        },
+        {
+          "label": "city_motion",
+          "score": 0.00622515
+        }
+      ]
+    }
+  ]
+}

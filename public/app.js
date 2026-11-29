@@ -1070,7 +1070,12 @@ const state = {
   currentJob: null,
   pollTimer: null,
   modelArtsConfigured: false,
+  modelArtsReachable: null,
   externalVlmConfigured: false,
+  externalVlmReachable: null,
+  providerAvailability: null,
+  modelArtsProbeError: null,
+  externalVlmProbeError: null,
   externalVlmLabel: '',
   codecAvailability: {},
   // 单层编码选择：默认 H.265，不再依赖「取向 + 自动」的隐式组合。
@@ -1272,9 +1277,31 @@ function setFile(file) {
 
 function strategyAvailable(strategy = strategySelect.value) {
   if (strategy === 'features') return true;
-  if (strategy === 'edu-only' || strategy === 'ai-led') return state.externalVlmConfigured;
-  if (strategy === 'modelarts-edu') return state.modelArtsConfigured && state.externalVlmConfigured;
-  return state.modelArtsConfigured;
+  const modelArts = state.modelArtsReachable ?? state.modelArtsConfigured;
+  const vlm = state.externalVlmReachable ?? state.externalVlmConfigured;
+  if (strategy === 'edu-only' || strategy === 'ai-led') return vlm;
+  if (strategy === 'modelarts-edu') return modelArts && vlm;
+  return modelArts;
+}
+
+// 把「为什么不可选」说清楚，而不是只把选项置为不可用。
+function strategyUnavailableReason(strategy) {
+  const modelArts = state.modelArtsReachable ?? state.modelArtsConfigured;
+  const vlm = state.externalVlmReachable ?? state.externalVlmConfigured;
+  const needModelArts = ['v4-modelarts', 'modelarts-only', 'modelarts-edu'].includes(strategy);
+  const needVlm = ['edu-only', 'ai-led', 'modelarts-edu'].includes(strategy);
+  const parts = [];
+  if (needModelArts && !modelArts) {
+    parts.push(state.modelArtsConfigured
+      ? `ModelArts 已配置但当前不可用${state.modelArtsProbeError ? `（${state.modelArtsProbeError}）` : ''}`
+      : '未配置 ModelArts');
+  }
+  if (needVlm && !vlm) {
+    parts.push(state.externalVlmConfigured
+      ? `多模态 VLM 已配置但当前不可用${state.externalVlmProbeError ? `（${state.externalVlmProbeError}）` : ''}`
+      : '未配置多模态 VLM');
+  }
+  return parts.join('；');
 }
 
 function refreshSubmitState() {
@@ -2029,26 +2056,49 @@ function renderStrategyStatus() {
   }
   const model = state.health.modelArts?.modelId || state.health.modelArts?.serviceId || 'ModelArts';
   const provider = externalVlmName();
-  if (state.modelArtsConfigured && state.externalVlmConfigured) status.textContent = t('strategy.both', { model, provider });
-  else if (state.modelArtsConfigured) status.textContent = t('strategy.modelarts', { model, provider });
-  else if (state.externalVlmConfigured) status.textContent = t('strategy.edu', { provider });
+  const modelArts = state.modelArtsReachable ?? state.modelArtsConfigured;
+  const vlm = state.externalVlmReachable ?? state.externalVlmConfigured;
+  if (modelArts && vlm) status.textContent = t('strategy.both', { model, provider });
+  else if (modelArts) status.textContent = t('strategy.modelarts', { model, provider });
+  else if (vlm) status.textContent = t('strategy.edu', { provider });
   else status.textContent = t('strategy.neither');
+  // 探测失败时把原因写出来，别让用户以为是自己操作错了。
+  const failures = [];
+  if (state.modelArtsConfigured && !modelArts && state.modelArtsProbeError) failures.push(`ModelArts：${state.modelArtsProbeError}`);
+  if (state.externalVlmConfigured && !vlm && state.externalVlmProbeError) failures.push(`${externalVlmName()}：${state.externalVlmProbeError}`);
+  if (failures.length) status.textContent = `${status.textContent}（${failures.join('；')}）`;
+  status.classList.toggle('invalid', failures.length > 0);
 }
 
 async function loadHealth() {
   const options = strategySelect.querySelectorAll('option[value="modelarts-only"], option[value="v4-modelarts"], option[value="modelarts-edu"], option[value="edu-only"], option[value="ai-led"]');
   try {
-    const response = await fetch('/api/health');
+    // 首次加载做一次真实探测，后续由缓存兜住，不会每次都打上游。
+    const response = await fetch('/api/health?probe=1');
     const health = await response.json();
     if (!response.ok) throw new Error();
     state.health = health;
     state.modelArtsConfigured = Boolean(health.modelArts?.configured);
     const externalVlm = health.externalVlm || health.eduVlm || null;
     state.externalVlmConfigured = Boolean(externalVlm?.configured);
+    // configured 只说明环境变量在；availability 才说明上游此刻能不能跑。
+    // 有探测结果时以探测为准，避免「选得到、一提交就 failed」。
+    const availability = health.availability || null;
+    state.providerAvailability = availability;
+    state.modelArtsReachable = availability?.modelArts
+      ? Boolean(availability.modelArts.reachable)
+      : state.modelArtsConfigured;
+    state.externalVlmReachable = availability?.externalVlm
+      ? Boolean(availability.externalVlm.reachable)
+      : state.externalVlmConfigured;
+    state.modelArtsProbeError = availability?.modelArts?.error || null;
+    state.externalVlmProbeError = availability?.externalVlm?.error || null;
     state.externalVlmLabel = externalVlm?.providerLabel || '';
     applyTranslations();
     options.forEach((option) => {
-      option.disabled = !strategyAvailable(option.value);
+      const available = strategyAvailable(option.value);
+      option.disabled = !available;
+      option.title = available ? '' : strategyUnavailableReason(option.value);
     });
     if (health.quality?.defaultMode === 'fast' || health.quality?.defaultMode === 'full') {
       qualityModeSelect.value = health.quality.defaultMode;
@@ -2063,8 +2113,13 @@ async function loadHealth() {
   } catch {
     state.health = { failed: true };
     state.modelArtsConfigured = false;
+    state.modelArtsReachable = false;
     state.externalVlmConfigured = false;
+    state.externalVlmReachable = false;
     state.externalVlmLabel = '';
+    state.providerAvailability = null;
+    state.modelArtsProbeError = null;
+    state.externalVlmProbeError = null;
     options.forEach((option) => { option.disabled = true; });
     state.codecAvailability = {};
   }

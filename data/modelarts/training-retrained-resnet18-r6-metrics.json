@@ -1,0 +1,675 @@
+{
+  "dataset": "SmartPress source-clip-grouped image-classification corpus",
+  "dataset_archive": "modelarts/smartpress-dataset-v5.zip",
+  "data_root": "data/modelarts/dataset-v5",
+  "weights_source": "/Users/hon/Documents/Qoder/2026-11-25/c1c70843/modelarts/resnet18-f37072fd.pth",
+  "runtime": {
+    "python": "3.14.7",
+    "torch": "2.15.0",
+    "device": "cpu",
+    "torch_threads": 2,
+    "num_workers": 2
+  },
+  "split": "source-clip-level; development corpus, not final unseen-test evidence",
+  "train_images": 672,
+  "validation_images": 168,
+  "train_clips": 56,
+  "validation_clips": 14,
+  "clip_counts": {
+    "train": {
+      "city_motion": 8,
+      "crowd_motion": 8,
+      "high_motion": 8,
+      "low_light": 8,
+      "nature_detail": 8,
+      "portrait": 8,
+      "text_screen": 8
+    },
+    "validation": {
+      "city_motion": 2,
+      "crowd_motion": 2,
+      "high_motion": 2,
+      "low_light": 2,
+      "nature_detail": 2,
+      "portrait": 2,
+      "text_screen": 2
+    }
+  },
+  "labels": [
+    "city_motion",
+    "crowd_motion",
+    "high_motion",
+    "low_light",
+    "nature_detail",
+    "portrait",
+    "text_screen"
+  ],
+  "training": {
+    "method": "partial_finetune",
+    "epochs_requested": 20,
+    "epochs_completed": 12,
+    "early_stopped": true,
+    "batch_size": 16,
+    "learning_rates": {
+      "backbone": 1e-05,
+      "classifier": 0.001
+    },
+    "optimizer": "AdamW",
+    "weight_decay": 0.0001,
+    "label_smoothing": 0.05,
+    "patience": 5,
+    "min_delta": 0.0005,
+    "freeze_backbone": false,
+    "partial_finetune": true,
+    "unfreeze_from": "layer4",
+    "freeze_batchnorm": true,
+    "checkpoint_selection": "validation clip macro-F1, then clip accuracy, then frame macro-F1",
+    "clip_aggregation": "mean softmax probability",
+    "seed": 42,
+    "device": "cpu",
+    "num_workers": 2,
+    "torch_threads": 2
+  },
+  "best": {
+    "best_epoch": 9,
+    "frame": {
+      "accuracy": 0.8273809523809523,
+      "macro_f1": 0.8185903959223336,
+      "per_class": {
+        "city_motion": {
+          "precision": 0.7333333333333333,
+          "recall": 0.9166666666666666,
+          "f1": 0.8148148148148148,
+          "support": 24
+        },
+        "crowd_motion": {
+          "precision": 0.7647058823529411,
+          "recall": 0.5416666666666666,
+          "f1": 0.6341463414634146,
+          "support": 24
+        },
+        "high_motion": {
+          "precision": 0.8,
+          "recall": 1.0,
+          "f1": 0.888888888888889,
+          "support": 24
+        },
+        "low_light": {
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "support": 24
+        },
+        "nature_detail": {
+          "precision": 1.0,
+          "recall": 0.9583333333333334,
+          "f1": 0.9787234042553191,
+          "support": 24
+        },
+        "portrait": {
+          "precision": 0.6857142857142857,
+          "recall": 1.0,
+          "f1": 0.8135593220338984,
+          "support": 24
+        },
+        "text_screen": {
+          "precision": 1.0,
+          "recall": 0.875,
+          "f1": 0.9333333333333333,
+          "support": 24
+        }
+      },
+      "confusion_matrix": [
+        [
+          22,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          8,
+          13,
+          3,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          24,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          4,
+          0,
+          12,
+          0,
+          8,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          23,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          24,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          3,
+          21
+        ]
+      ],
+      "samples": 168
+    },
+    "clip": {
+      "accuracy": 0.8571428571428571,
+      "macro_f1": 0.8476190476190476,
+      "per_class": {
+        "city_motion": {
+          "precision": 0.6666666666666666,
+          "recall": 1.0,
+          "f1": 0.8,
+          "support": 2
+        },
+        "crowd_motion": {
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "support": 2
+        },
+        "high_motion": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 2
+        },
+        "low_light": {
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "support": 2
+        },
+        "nature_detail": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 2
+        },
+        "portrait": {
+          "precision": 0.6666666666666666,
+          "recall": 1.0,
+          "f1": 0.8,
+          "support": 2
+        },
+        "text_screen": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 2
+        }
+      },
+      "confusion_matrix": [
+        [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2
+        ]
+      ],
+      "samples": 14,
+      "clips": [
+        {
+          "sourceClipId": "commons-129020424",
+          "target": "city_motion",
+          "prediction": "city_motion",
+          "confidence": 0.3287751128276189,
+          "frameAgreement": 0.8333333333333334,
+          "frames": 12,
+          "probabilities": {
+            "city_motion": 0.3287751128276189,
+            "crowd_motion": 0.05407725328889986,
+            "high_motion": 0.2830406514306863,
+            "low_light": 0.12222654931247234,
+            "nature_detail": 0.04264869106312593,
+            "portrait": 0.09484563286726673,
+            "text_screen": 0.07438612977663676
+          }
+        },
+        {
+          "sourceClipId": "commons-167907451",
+          "target": "crowd_motion",
+          "prediction": "crowd_motion",
+          "confidence": 0.7023219019174576,
+          "frameAgreement": 1.0,
+          "frames": 12,
+          "probabilities": {
+            "city_motion": 0.030761785650004942,
+            "crowd_motion": 0.7023219019174576,
+            "high_motion": 0.09045029897242785,
+            "low_light": 0.016784194041974843,
+            "nature_detail": 0.1121648804595073,
+            "portrait": 0.018583849848558504,
+            "text_screen": 0.028933094271148246
+          }
+        },
+        {
+          "sourceClipId": "commons-189439363",
+          "target": "text_screen",
+          "prediction": "text_screen",
+          "confidence": 0.8585813989241918,
+          "frameAgreement": 1.0,
+          "frames": 12,
+          "probabilities": {
+            "city_motion": 0.003659504698589444,
+            "crowd_motion": 0.007380177771362166,
+            "high_motion": 0.008219603565521538,
+            "low_light": 0.08329487219452858,
+            "nature_detail": 0.015658730175346136,
+            "portrait": 0.023205670217672985,
+            "text_screen": 0.8585813989241918
+          }
+        },
+        {
+          "sourceClipId": "commons-24403804",
+          "target": "low_light",
+          "prediction": "low_light",
+          "confidence": 0.7506235092878342,
+          "frameAgreement": 1.0,
+          "frames": 12,
+          "probabilities": {
+            "city_motion": 0.17812755207220712,
+            "crowd_motion": 0.017625731493656833,
+            "high_motion": 0.025001180979112785,
+            "low_light": 0.7506235092878342,
+            "nature_detail": 0.0023450093382659056,
+            "portrait": 0.009992861188948154,
+            "text_screen": 0.016284158763786156
+          }
+        },
+        {
+          "sourceClipId": "commons-33596171",
+          "target": "portrait",
+          "prediction": "portrait",
+          "confidence": 0.930635541677475,
+          "frameAgreement": 1.0,
+          "frames": 12,
+          "probabilities": {
+            "city_motion": 0.003862271027173847,
+            "crowd_motion": 0.009185930791621407,
+            "high_motion": 0.013758282953252396,
+            "low_light": 0.009679070441052318,
+            "nature_detail": 0.023367900401353836,
+            "portrait": 0.930635541677475,
+            "text_screen": 0.009511007616917292
+          }
+        },
+        {
+          "sourceClipId": "commons-48856259",
+          "target": "high_motion",
+          "prediction": "high_motion",
+          "confidence": 0.5778852452834448,
+          "frameAgreement": 1.0,
+          "frames": 12,
+          "probabilities": {
+            "city_motion": 0.0314184979069978,
+            "crowd_motion": 0.18513299462695917,
+            "high_motion": 0.5778852452834448,
+            "low_light": 0.06347572524100542,
+            "nature_detail": 0.04322023270651698,
+            "portrait": 0.054262812404582896,
+            "text_screen": 0.04460446319232384
+          }
+        },
+        {
+          "sourceClipId": "commons-81722599",
+          "target": "nature_detail",
+          "prediction": "nature_detail",
+          "confidence": 0.4584318697452545,
+          "frameAgreement": 0.9166666666666666,
+          "frames": 12,
+          "probabilities": {
+            "city_motion": 0.06434780980149905,
+            "crowd_motion": 0.04914517297099034,
+            "high_motion": 0.27021101613839466,
+            "low_light": 0.05996916505197684,
+            "nature_detail": 0.4584318697452545,
+            "portrait": 0.048467587834844984,
+            "text_screen": 0.049427382027109466
+          }
+        },
+        {
+          "sourceClipId": "mixkit-city_traffic_times_square_day_4442",
+          "target": "city_motion",
+          "prediction": "city_motion",
+          "confidence": 0.7406520297129949,
+          "frameAgreement": 1.0,
+          "frames": 12,
+          "probabilities": {
+            "city_motion": 0.7406520297129949,
+            "crowd_motion": 0.050334421917796135,
+            "high_motion": 0.00984603154938668,
+            "low_light": 0.07250782350699107,
+            "nature_detail": 0.03716010103623072,
+            "portrait": 0.04048427240923047,
+            "text_screen": 0.04901531230037411
+          }
+        },
+        {
+          "sourceClipId": "mixkit-nature_detail_waterfall_2213",
+          "target": "nature_detail",
+          "prediction": "nature_detail",
+          "confidence": 0.7339407106240591,
+          "frameAgreement": 1.0,
+          "frames": 12,
+          "probabilities": {
+            "city_motion": 0.012746771642317375,
+            "crowd_motion": 0.04970448914294442,
+            "high_motion": 0.07455361727625132,
+            "low_light": 0.09806897289430101,
+            "nature_detail": 0.7339407106240591,
+            "portrait": 0.013570135439901302,
+            "text_screen": 0.017415312623294692
+          }
+        },
+        {
+          "sourceClipId": "mixkit-night_tokyo_street_4451",
+          "target": "low_light",
+          "prediction": "portrait",
+          "confidence": 0.389717207600673,
+          "frameAgreement": 0.6666666666666666,
+          "frames": 12,
+          "probabilities": {
+            "city_motion": 0.09349572782715161,
+            "crowd_motion": 0.3195628834267457,
+            "high_motion": 0.02984380046837032,
+            "low_light": 0.12413718986014526,
+            "nature_detail": 0.015479603471855322,
+            "portrait": 0.389717207600673,
+            "text_screen": 0.027763581834733486
+          }
+        },
+        {
+          "sourceClipId": "mixkit-people_podcast_woman_52184",
+          "target": "portrait",
+          "prediction": "portrait",
+          "confidence": 0.8323266555865606,
+          "frameAgreement": 1.0,
+          "frames": 12,
+          "probabilities": {
+            "city_motion": 0.025403506432970364,
+            "crowd_motion": 0.037256769835948944,
+            "high_motion": 0.015890568727627397,
+            "low_light": 0.03062272273624937,
+            "nature_detail": 0.022805200113604467,
+            "portrait": 0.8323266555865606,
+            "text_screen": 0.03569455755253633
+          }
+        },
+        {
+          "sourceClipId": "mixkit-sports_soccer_one_on_one_43483",
+          "target": "high_motion",
+          "prediction": "high_motion",
+          "confidence": 0.7365251531203588,
+          "frameAgreement": 1.0,
+          "frames": 12,
+          "probabilities": {
+            "city_motion": 0.05617821580866197,
+            "crowd_motion": 0.03322781017050147,
+            "high_motion": 0.7365251531203588,
+            "low_light": 0.0700420420713878,
+            "nature_detail": 0.02434081508545205,
+            "portrait": 0.027239586032616597,
+            "text_screen": 0.05244639146258123
+          }
+        },
+        {
+          "sourceClipId": "mixkit-text_screens_smartphone_4915",
+          "target": "text_screen",
+          "prediction": "text_screen",
+          "confidence": 0.3624382068713506,
+          "frameAgreement": 0.75,
+          "frames": 12,
+          "probabilities": {
+            "city_motion": 0.06003337477644285,
+            "crowd_motion": 0.0171710717647026,
+            "high_motion": 0.03091636672616005,
+            "low_light": 0.22133206203579903,
+            "nature_detail": 0.04726156499236822,
+            "portrait": 0.2608473598957062,
+            "text_screen": 0.3624382068713506
+          }
+        },
+        {
+          "sourceClipId": "mixkit-water_crowds_street_junction_4401",
+          "target": "crowd_motion",
+          "prediction": "city_motion",
+          "confidence": 0.45995526512463886,
+          "frameAgreement": 0.6666666666666666,
+          "frames": 12,
+          "probabilities": {
+            "city_motion": 0.45995526512463886,
+            "crowd_motion": 0.10483985875422756,
+            "high_motion": 0.24854260434707007,
+            "low_light": 0.09315205970779061,
+            "nature_detail": 0.020783799681036424,
+            "portrait": 0.030043650961791474,
+            "text_screen": 0.042682769863555826
+          }
+        }
+      ]
+    }
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.9570571262212026,
+      "validation_accuracy": 0.7142857142857143,
+      "validation_macro_f1": 0.7058791143954103,
+      "validation_clip_accuracy": 0.7142857142857143,
+      "validation_clip_macro_f1": 0.7142857142857143
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.31868306015219006,
+      "validation_accuracy": 0.7678571428571429,
+      "validation_macro_f1": 0.7557128383268201,
+      "validation_clip_accuracy": 0.7857142857142857,
+      "validation_clip_macro_f1": 0.780952380952381
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.28096705817040946,
+      "validation_accuracy": 0.7797619047619048,
+      "validation_macro_f1": 0.7729976996264825,
+      "validation_clip_accuracy": 0.7857142857142857,
+      "validation_clip_macro_f1": 0.780952380952381
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.2715779826754615,
+      "validation_accuracy": 0.7678571428571429,
+      "validation_macro_f1": 0.7628627452396805,
+      "validation_clip_accuracy": 0.7857142857142857,
+      "validation_clip_macro_f1": 0.780952380952381
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.26692912975947064,
+      "validation_accuracy": 0.7916666666666666,
+      "validation_macro_f1": 0.7846391654850776,
+      "validation_clip_accuracy": 0.7857142857142857,
+      "validation_clip_macro_f1": 0.7761904761904762
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.26429148444107603,
+      "validation_accuracy": 0.7738095238095238,
+      "validation_macro_f1": 0.770334735708834,
+      "validation_clip_accuracy": 0.7857142857142857,
+      "validation_clip_macro_f1": 0.780952380952381
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.2623174580789748,
+      "validation_accuracy": 0.8273809523809523,
+      "validation_macro_f1": 0.8183247403102921,
+      "validation_clip_accuracy": 0.8571428571428571,
+      "validation_clip_macro_f1": 0.8476190476190476
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.2607558504456565,
+      "validation_accuracy": 0.7857142857142857,
+      "validation_macro_f1": 0.7805668475681475,
+      "validation_clip_accuracy": 0.7857142857142857,
+      "validation_clip_macro_f1": 0.780952380952381
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.25946744637829916,
+      "validation_accuracy": 0.8273809523809523,
+      "validation_macro_f1": 0.8185903959223336,
+      "validation_clip_accuracy": 0.8571428571428571,
+      "validation_clip_macro_f1": 0.8476190476190476
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.258601433464459,
+      "validation_accuracy": 0.8214285714285714,
+      "validation_macro_f1": 0.8131206797799921,
+      "validation_clip_accuracy": 0.8571428571428571,
+      "validation_clip_macro_f1": 0.8476190476190476
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.25783851671786534,
+      "validation_accuracy": 0.7916666666666666,
+      "validation_macro_f1": 0.7859963054634516,
+      "validation_clip_accuracy": 0.7857142857142857,
+      "validation_clip_macro_f1": 0.7761904761904762
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.2575466639938809,
+      "validation_accuracy": 0.7797619047619048,
+      "validation_macro_f1": 0.776056528804545,
+      "validation_clip_accuracy": 0.7857142857142857,
+      "validation_clip_macro_f1": 0.7761904761904762
+    }
+  ],
+  "deployment_artifact": {
+    "path": "modelarts/resnet18.pt",
+    "sha256": "de237f122bdabac19463bd32066eb15c70d5402640664c6f607e4310260242ae",
+    "bytes": 44798603,
+    "selectedRuntime": "cpu",
+    "selectionReason": "CPU and MPS runs selected the same epoch with identical development frame/clip metrics; CPU checkpoint is preferred for the x86 ModelArts runtime.",
+    "fcWeightShape": [
+      7,
+      512
+    ],
+    "labels": [
+      "city_motion",
+      "crowd_motion",
+      "high_motion",
+      "low_light",
+      "nature_detail",
+      "portrait",
+      "text_screen"
+    ],
+    "inputSize": 224
+  },
+  "holdout_evaluation": {
+    "report": "data/modelarts/retrained-resnet18-r6-holdout.json",
+    "modelSha256": "de237f122bdabac19463bd32066eb15c70d5402640664c6f607e4310260242ae",
+    "developmentClipOverlap": 0,
+    "framesPerClip": 12,
+    "clipAggregation": "mean softmax probability",
+    "accuracy": 0.9047619047619048,
+    "macroF1SevenClassesIncludingAbsentPortrait": 0.7523809523809524,
+    "macroF1PresentClasses": 0.8777777777777778,
+    "samples": 21,
+    "evidence": "local real-video inference; source-clip holdout excluded from v5 development split"
+  }
+}

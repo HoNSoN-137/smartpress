@@ -6,11 +6,11 @@
 
 | 成员 | 角色 | 主要产出 | 可核对位置 |
 |---|---|---|---|
-| [姓名 A] | 项目负责人 / 编码策略 | 决策层规则表、闭环重试、目标大小预算 | `src/recommender.mjs`、`src/target-size.mjs`、`src/compressor.mjs` |
-| [姓名 B] | 感知与 AI 接入 | FFprobe 特征抽取、ModelArts 接入、Edu VLM 门控 | `src/analyzer.mjs`、`src/modelarts.mjs`、`src/edu-vlm.mjs` |
-| [姓名 C] | 验证与可解释性 | SSIM / VMAF 采样、依据链、limitation 生成 | `src/metrics.mjs`、`src/explanations.mjs` |
-| [姓名 D] | 云端部署与运维 | ECS、Nginx、systemd、OBS、成本治理 | `deploy/`、`scripts/run-ecs-benchmark.mjs` |
-| [姓名 E] | 实验设计与文档 | 语料划分、配对统计、方案书、负结果记录 | `benchmark.mjs`、`docs/`、`SmartPress-方案书.html` |
+| [羅珏俊] | 项目负责人 / 编码策略 | 决策层规则表、闭环重试、目标大小预算 | `src/recommender.mjs`、`src/target-size.mjs`、`src/compressor.mjs` |
+| [唐梓航] | 感知与 AI 接入 | FFprobe 特征抽取、ModelArts 接入、Edu VLM 门控 | `src/analyzer.mjs`、`src/modelarts.mjs`、`src/edu-vlm.mjs` |
+| [羅珏俊] | 验证与可解释性 | SSIM / VMAF 采样、依据链、limitation 生成 | `src/metrics.mjs`、`src/explanations.mjs` |
+| [李嘉宏] | 云端部署与运维 | ECS、Nginx、systemd、OBS、成本治理 | `deploy/`、`scripts/run-ecs-benchmark.mjs` |
+| [唐梓航] | 实验设计与文档 | 语料划分、配对统计、方案书、负结果记录 | `benchmark.mjs`、`docs/`、`SmartPress-方案书.html` |
 
 ## 语料授权
 

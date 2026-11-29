@@ -88,14 +88,68 @@
             <small id="target-size-note">仅适用于视频；内部预留 5% 安全空间。</small>
           </div>
 
-          <label id="codec-profile-field" class="select-label codec-profile-field" for="codec-profile">
-            <span data-i18n="codecProfile.label">编码取向</span>
-            <select id="codec-profile" name="codecProfile">
-              <option value="compatibility" data-i18n="codecProfile.compatibility">兼容性优先（推荐）</option>
-              <option value="storage" data-i18n="codecProfile.storage">存储优先（自动 H.265／AV1）</option>
-            </select>
-            <small id="codec-profile-note">普通用户保持“兼容性优先”即可；默认自动使用 H.264。</small>
-          </label>
+          <fieldset id="codec-fieldset" class="codec-fieldset">
+            <legend data-i18n="codecPick.legend">用什么编码？</legend>
+            <div class="codec-pick-grid" id="codec-pick-grid">
+              <label class="codec-pick" data-codec-pick="h265">
+                <input type="radio" name="codec" value="h265" checked>
+                <div class="codec-pick-body">
+                  <div class="codec-pick-head">
+                    <strong>H.265 <span class="codec-badge" data-i18n="codecPick.recommended">推荐</span></strong>
+                    <span class="support-pill checking" data-codec-support="h265">检查中</span>
+                  </div>
+                  <small data-i18n="codecPick.h265Hint">同画质下比 H.264 小 30–50%，适合存档与投稿。</small>
+                  <div class="codec-preview">
+                    <video data-codec-video="h265" src="/samples/h265-compat.mp4" playsinline preload="none" muted loop aria-hidden="true"></video>
+                    <button class="codec-play-button" type="button" data-codec-play="h265">
+                      <span class="play-icon" aria-hidden="true">▶</span>
+                      <span data-codec-play-label="h265" data-i18n="codecPick.tryPlay">即时试播</span>
+                    </button>
+                    <small class="codec-play-status" data-playback-status="h265" data-i18n="codecPick.notTested">未试播</small>
+                  </div>
+                </div>
+              </label>
+
+              <label class="codec-pick" data-codec-pick="h264">
+                <input type="radio" name="codec" value="h264">
+                <div class="codec-pick-body">
+                  <div class="codec-pick-head">
+                    <strong>H.264</strong>
+                    <span class="support-pill checking" data-codec-support="h264">检查中</span>
+                  </div>
+                  <small data-i18n="codecPick.h264Hint">兼容性最高，任何设备都能播放；文件相对大。</small>
+                  <div class="codec-preview">
+                    <video data-codec-video="h264" src="/samples/h264-compat.mp4" playsinline preload="none" muted loop aria-hidden="true"></video>
+                    <button class="codec-play-button" type="button" data-codec-play="h264">
+                      <span class="play-icon" aria-hidden="true">▶</span>
+                      <span data-codec-play-label="h264" data-i18n="codecPick.tryPlay">即时试播</span>
+                    </button>
+                    <small class="codec-play-status" data-playback-status="h264" data-i18n="codecPick.notTested">未试播</small>
+                  </div>
+                </div>
+              </label>
+
+              <label class="codec-pick" data-codec-pick="av1">
+                <input type="radio" name="codec" value="av1">
+                <div class="codec-pick-body">
+                  <div class="codec-pick-head">
+                    <strong>AV1</strong>
+                    <span class="support-pill checking" data-codec-support="av1">检查中</span>
+                  </div>
+                  <small data-i18n="codecPick.av1Hint">压缩率最高，但编码慢、旧设备可能播不了。</small>
+                  <div class="codec-preview">
+                    <video data-codec-video="av1" src="/samples/av1-compat.mp4" playsinline preload="none" muted loop aria-hidden="true"></video>
+                    <button class="codec-play-button" type="button" data-codec-play="av1">
+                      <span class="play-icon" aria-hidden="true">▶</span>
+                      <span data-codec-play-label="av1" data-i18n="codecPick.tryPlay">即时试播</span>
+                    </button>
+                    <small class="codec-play-status" data-playback-status="av1" data-i18n="codecPick.notTested">未试播</small>
+                  </div>
+                </div>
+              </label>
+            </div>
+            <small id="codec-pick-note" class="codec-pick-note">已选 H.265；先点「即时试播」确认这台设备能播放，再开始压缩。</small>
+          </fieldset>
 
           <details id="advanced-settings" class="advanced-settings">
             <summary>
@@ -104,17 +158,6 @@
             </summary>
             <div class="advanced-content">
               <p class="advanced-help" data-i18n="advanced.help">如需指定编码、降低分辨率或切换 AI 分析方式，可在此展开；其余设置保持默认即可。</p>
-
-              <label class="select-label codec-choice-field" for="codec-choice">
-                <span data-i18n="codecChoice.label">视频编码（默认自动）</span>
-                <select id="codec-choice" name="codec">
-                  <option value="auto" data-i18n="codecChoice.auto">自动选择</option>
-                  <option value="h264">H.264 / AVC</option>
-                  <option value="h265">H.265 / HEVC</option>
-                  <option value="av1">AV1</option>
-                </select>
-                <small id="codec-choice-note">普通用户保持“自动选择”即可。</small>
-              </label>
 
               <label class="select-label" for="resolution">
                 <span data-i18n="resolution.label">输出分辨率（默认原始）</span>

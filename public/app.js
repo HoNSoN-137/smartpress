@@ -36,25 +36,32 @@ const I18N = {
     'target.imageOnly': '指定大小模式仅支持视频；图片请改用其他压缩目标。',
     'target.range': '目标大小必须介于 1 至 250 MB。',
     'target.mustSmaller': '目标大小必须小于原片；原片已经符合指定上限。',
-    'codecProfile.label': '编码取向',
-    'codecProfile.compatibility': '兼容性优先（推荐）',
-    'codecProfile.storage': '存储优先（自动 H.265／AV1）',
-    'codecProfile.compatNote': '普通用户保持“兼容性优先”即可；默认自动使用 H.264。',
-    'codecProfile.storageNote': '希望进一步节省空间时可选；SmartPress 会自动选择 H.265 或 AV1。',
-    'codecProfile.imageNote': '图片不使用视频编码取向，将按 WebP／JPEG 规则处理。',
+    'codecPick.legend': '用什么编码？',
+    'codecPick.recommended': '推荐',
+    'codecPick.h265Hint': '同画质下比 H.264 小 30–50%，适合存档与投稿。',
+    'codecPick.h264Hint': '兼容性最高，任何设备都能播放；文件相对大。',
+    'codecPick.av1Hint': '压缩率最高，但编码慢、旧设备可能播不了。',
+    'codecPick.tryPlay': '即时试播',
+    'codecPick.stop': '停止',
+    'codecPick.retry': '再试一次',
+    'codecPick.notTested': '未试播',
+    'codecPick.loading': '载入中…',
+    'codecPick.playing': '播放中…',
+    'codecPick.ok': '这台设备可以播放',
+    'codecPick.failed': '这台设备播不了，建议换一个',
+    'codecPick.blocked': '浏览器拦住了自动播放，请再点一次',
+    'codecPick.unknown': '无法判定，请手动确认',
+    'codecPick.noteH265': '已选 H.265。先点「即时试播」确认这台设备能播放，再开始压缩。',
+    'codecPick.noteH264': '已选 H.264。兼容性最好，代价是文件偏大；建议先用「即时试播」确认。',
+    'codecPick.noteAV1': '已选 AV1。压缩率最高但编码较慢；务必先「即时试播」，旧设备常常播不了。',
+    'codecPick.playedOk': '试播通过，这台设备可以播放所选编码。',
+    'codecPick.playedFail': '试播失败：这台设备播不了所选编码，请改用 H.264。',
+    'codecPick.imageNote': '图片不使用视频编码；将按 WebP／JPEG 规则处理。',
+    'codecPick.unavailable': '这台服务器没有 {codec} 编码器，请改选其他编码。',
+    'codecPick.checking': '正在检查可用编码器…',
     'advanced.title': '高级设置',
     'advanced.subtitle': '普通用户可略过',
     'advanced.help': '如需指定编码、降低分辨率或切换 AI 分析方式，可在此展开；其余设置保持默认即可。',
-    'codecChoice.label': '视频编码（默认自动）',
-    'codecChoice.auto': '自动选择',
-    'codecChoice.autoCompat': '当前取向会自动选择 H.264。',
-    'codecChoice.autoStorage': 'SmartPress 会根据片长、分辨率、运动及编码器自动选择 H.265／AV1。',
-    'codecChoice.videoOnly': '高级视频编码仅适用于视频。',
-    'codecChoice.av1': 'AV1 压缩潜力较高，但 CPU 编码较慢；旧播放器未必支持。',
-    'codecChoice.h265': 'H.265 兼顾压缩效率、编码速度与播放兼容性。',
-    'codecChoice.h264': 'H.264 兼容性最好，适合广泛分享。',
-    'codecChoice.unavailable': '当前 FFmpeg 未提供 {codec} 编码器。',
-    'codecChoice.checking': '正在检查可用编码器…',
     'resolution.label': '输出分辨率（默认原始）',
     'resolution.original': '保持原始分辨率',
     'resolution.1080': '最高 1080p',
@@ -375,25 +382,32 @@ const I18N = {
     'target.imageOnly': 'Target-size mode supports video only. Choose another goal for images.',
     'target.range': 'Target size must be between 1 and 250 MB.',
     'target.mustSmaller': 'The target must be smaller than the original file.',
-    'codecProfile.label': 'Codec preference',
-    'codecProfile.compatibility': 'Compatibility first (recommended)',
-    'codecProfile.storage': 'Storage first (automatic H.265 / AV1)',
-    'codecProfile.compatNote': 'Keep compatibility first for general use. H.264 is selected automatically.',
-    'codecProfile.storageNote': 'Choose this to save more space. SmartPress selects H.265 or AV1 automatically.',
-    'codecProfile.imageNote': 'Video codec preferences do not apply to images; WebP / JPEG rules are used instead.',
+    'codecPick.legend': 'Which codec?',
+    'codecPick.recommended': 'Recommended',
+    'codecPick.h265Hint': '30-50% smaller than H.264 at the same quality. Good for archiving.',
+    'codecPick.h264Hint': 'Plays anywhere; larger files.',
+    'codecPick.av1Hint': 'Best compression, slowest encode, older devices may fail.',
+    'codecPick.tryPlay': 'Test playback',
+    'codecPick.stop': 'Stop',
+    'codecPick.retry': 'Try again',
+    'codecPick.notTested': 'Not tested',
+    'codecPick.loading': 'Loading...',
+    'codecPick.playing': 'Playing...',
+    'codecPick.ok': 'This device can play it',
+    'codecPick.failed': 'This device cannot play it',
+    'codecPick.blocked': 'Autoplay blocked - tap again',
+    'codecPick.unknown': 'Could not determine; check manually',
+    'codecPick.noteH265': 'H.265 selected. Tap "Test playback" to confirm this device can play it.',
+    'codecPick.noteH264': 'H.264 selected. Maximum compatibility, larger files.',
+    'codecPick.noteAV1': 'AV1 selected. Best compression but slow; older devices often fail.',
+    'codecPick.playedOk': 'Playback works - this device supports the selected codec.',
+    'codecPick.playedFail': 'Playback failed - this device cannot decode the selected codec. Use H.264.',
+    'codecPick.imageNote': 'Video codecs do not apply to images; WebP / JPEG rules are used.',
+    'codecPick.unavailable': 'This server has no {codec} encoder. Choose another codec.',
+    'codecPick.checking': 'Checking available encoders...',
     'advanced.title': 'Advanced settings',
     'advanced.subtitle': 'Optional for most users',
     'advanced.help': 'Expand to choose a codec, lower the resolution, or change the AI strategy. Defaults work well for most users.',
-    'codecChoice.label': 'Video codec (automatic by default)',
-    'codecChoice.auto': 'Automatic',
-    'codecChoice.autoCompat': 'The current preference selects H.264 automatically.',
-    'codecChoice.autoStorage': 'SmartPress selects H.265 or AV1 based on duration, resolution, motion, and available encoders.',
-    'codecChoice.videoOnly': 'Advanced video codecs apply to video only.',
-    'codecChoice.av1': 'AV1 offers strong compression but slower CPU encoding; older players may not support it.',
-    'codecChoice.h265': 'H.265 balances compression efficiency, encoding speed, and playback compatibility.',
-    'codecChoice.h264': 'H.264 has the broadest compatibility and is suitable for sharing.',
-    'codecChoice.unavailable': 'The current FFmpeg build does not provide the {codec} encoder.',
-    'codecChoice.checking': 'Checking available encoders…',
     'resolution.label': 'Output resolution (original by default)',
     'resolution.original': 'Keep original resolution',
     'resolution.1080': 'Up to 1080p',
@@ -698,10 +712,8 @@ const deepAnalysisCheckbox = $('#deep-analysis');
 const targetSizeField = $('#target-size-field');
 const targetSizeInput = $('#target-size');
 const targetSizeNote = $('#target-size-note');
-const codecProfileSelect = $('#codec-profile');
-const codecChoiceSelect = $('#codec-choice');
-const codecProfileNote = $('#codec-profile-note');
-const codecChoiceNote = $('#codec-choice-note');
+const codecPickGrid = $('#codec-pick-grid');
+const codecPickNote = $('#codec-pick-note');
 const formError = $('#form-error');
 
 const STAGES = ['analyzing', 'inferencing', 'recommending', 'encoding', 'verifying', 'refining'];
@@ -715,11 +727,18 @@ const state = {
   externalVlmConfigured: false,
   externalVlmLabel: '',
   codecAvailability: {},
+  // 单层编码选择：默认 H.265，不再依赖「取向 + 自动」的隐式组合。
+  selectedCodec: 'h265',
   health: null,
   currentView: 'compress',
   uploading: false,
   codecSupport: {},
-  codecPlayback: {}
+  // 实验室页（codec-view）的试播状态
+  codecPlayback: {},
+  // 工作台卡片的试播状态，必须与实验室页分开：
+  // 实验室页 video 用 preload="metadata"，没有该解码器的浏览器会立即报错，
+  // 若共享状态会让工作台卡片在用户点之前就显示「播不了」。
+  codecPickPlayback: {}
 };
 
 function t(key, values = {}) {
@@ -838,37 +857,56 @@ function refreshTargetSizeState() {
   return valid;
 }
 
+function selectedCodecValue() {
+  const checked = document.querySelector('input[name="codec"]:checked');
+  return checked ? checked.value : state.selectedCodec;
+}
+
 function refreshCodecState() {
-  const profile = codecProfileSelect.value;
-  const codec = codecChoiceSelect.value;
+  const codec = selectedCodecValue();
+  state.selectedCodec = codec;
   const appliesToVideo = !state.selectedFile || isVideoFile(state.selectedFile);
-  let profileKey = profile === 'storage' ? 'codecProfile.storageNote' : 'codecProfile.compatNote';
-  let choiceKey;
+  const labels = { h265: 'H.265', h264: 'H.264', av1: 'AV1' };
+  let messageKey = 'codecPick.noteH265';
   let valid = true;
-  const values = {};
+  const values = { codec: labels[codec] || codec };
 
   if (!appliesToVideo) {
-    profileKey = 'codecProfile.imageNote';
-    choiceKey = 'codecChoice.videoOnly';
-  } else if (codec === 'auto') {
-    choiceKey = profile === 'storage' ? 'codecChoice.autoStorage' : 'codecChoice.autoCompat';
+    messageKey = 'codecPick.imageNote';
+  } else if (state.codecAvailability[codec] === false) {
+    valid = false;
+    messageKey = 'codecPick.unavailable';
+  } else if (state.codecAvailability[codec] === undefined) {
+    valid = false;
+    messageKey = 'codecPick.checking';
   } else {
-    choiceKey = codec === 'av1' ? 'codecChoice.av1' : codec === 'h265' ? 'codecChoice.h265' : 'codecChoice.h264';
-    const available = state.codecAvailability[codec];
-    if (available === false) {
-      valid = false;
-      choiceKey = 'codecChoice.unavailable';
-      values.codec = codec.toUpperCase();
-    } else if (available === undefined) {
-      valid = false;
-      choiceKey = 'codecChoice.checking';
-    }
+    messageKey = networkMessageKey(codec);
   }
 
-  codecProfileNote.textContent = t(profileKey);
-  codecChoiceNote.textContent = t(choiceKey, values);
-  codecChoiceNote.classList.toggle('invalid', !valid);
+  // 每一张卡都标出「这台设备能不能播」，避免用户选完才发现播不了。
+  for (const codec of ['h265', 'h264', 'av1']) {
+    const card = document.querySelector(`[data-codec-pick="${codec}"]`);
+    if (!card) continue;
+    const unavailable = state.codecAvailability[codec] === false;
+    card.classList.toggle('is-disabled', unavailable);
+    const input = card.querySelector('input');
+    if (input) input.disabled = unavailable;
+  }
+
+  if (valid && state.codecAvailability[codec] === false) valid = false;
+
+  if (codecPickNote) {
+    codecPickNote.textContent = t(messageKey, values);
+    codecPickNote.classList.toggle('invalid', !valid);
+  }
   return valid;
+}
+
+function networkMessageKey(codec) {
+  const playback = state.codecPickPlayback[codec] || { state: 'idle' };
+  if (playback.state === 'failure') return 'codecPick.playedFail';
+  if (playback.state === 'success' || playback.state === 'playing') return 'codecPick.playedOk';
+  return codec === 'h264' ? 'codecPick.noteH264' : codec === 'av1' ? 'codecPick.noteAV1' : 'codecPick.noteH265';
 }
 
 function setFile(file) {
@@ -904,8 +942,14 @@ function refreshSubmitState() {
 
 fileInput.addEventListener('change', () => setFile(fileInput.files[0]));
 strategySelect.addEventListener('change', refreshSubmitState);
-codecProfileSelect.addEventListener('change', refreshSubmitState);
-codecChoiceSelect.addEventListener('change', refreshSubmitState);
+if (codecPickGrid) {
+  for (const input of codecPickGrid.querySelectorAll('input[name="codec"]')) {
+    input.addEventListener('change', () => {
+      state.selectedCodec = input.value;
+      refreshSubmitState();
+    });
+  }
+}
 for (const input of form.querySelectorAll('input[name="goal"]')) input.addEventListener('change', refreshSubmitState);
 targetSizeInput.addEventListener('input', refreshSubmitState);
 for (const eventName of ['dragenter', 'dragover']) {
@@ -1527,14 +1571,15 @@ form.addEventListener('submit', async (event) => {
     const resolution = $('#resolution').value;
     const strategy = strategySelect.value;
     if (goal === 'target' && !refreshTargetSizeState()) throw new Error(targetSizeNote.textContent);
-    if (!refreshCodecState()) throw new Error(codecChoiceNote.textContent);
+    if (!refreshCodecState()) throw new Error(codecPickNote?.textContent || '');
     const query = new URLSearchParams({
       goal,
       resolution,
       strategy,
       qualityMode: qualityModeSelect.value,
-      codecProfile: codecProfileSelect.value,
-      codec: codecChoiceSelect.value
+      // 兼容性取向由所选编码直接推导：H.264 → compatibility，其余 → storage。
+      codecProfile: state.selectedCodec === 'h264' ? 'compatibility' : 'storage',
+      codec: state.selectedCodec
     });
     if (goal === 'target') query.set('targetSizeMb', targetSizeInput.value);
     if (strategy === 'modelarts-edu' && deepAnalysisCheckbox.checked) query.set('deep', '1');
@@ -1663,10 +1708,12 @@ async function loadHealth() {
       qualityModeSelect.value = health.quality.defaultMode;
     }
     state.codecAvailability = health.codec?.available || {};
-    for (const option of codecChoiceSelect.options) {
-      option.disabled = option.value !== 'auto' && state.codecAvailability[option.value] === false;
+    // 默认 H.265；若该编码器缺失才退回 H.264。
+    if (state.codecAvailability[state.selectedCodec] === false) {
+      state.selectedCodec = 'h264';
     }
-    if (codecChoiceSelect.selectedOptions[0]?.disabled) codecChoiceSelect.value = 'auto';
+    const preferredInput = document.querySelector(`input[name="codec"][value="${state.selectedCodec}"]`);
+    if (preferredInput) preferredInput.checked = true;
   } catch {
     state.health = { failed: true };
     state.modelArtsConfigured = false;
@@ -1674,8 +1721,6 @@ async function loadHealth() {
     state.externalVlmLabel = '';
     options.forEach((option) => { option.disabled = true; });
     state.codecAvailability = {};
-    for (const option of codecChoiceSelect.options) option.disabled = option.value !== 'auto';
-    codecChoiceSelect.value = 'auto';
   }
   renderStrategyStatus();
   refreshSubmitState();
@@ -1690,15 +1735,16 @@ const CODEC_COMPATIBILITY_TYPES = {
 function renderCodecCompatibility() {
   const probe = document.createElement('video');
   for (const [codec, mimeType] of Object.entries(CODEC_COMPATIBILITY_TYPES)) {
-    const support = document.querySelector(`[data-codec-support="${codec}"]`);
-    if (!support) continue;
     const result = probe.canPlayType(mimeType);
     const level = result === 'probably' ? 'yes' : result === 'maybe' ? 'maybe' : 'no';
     const key = result === 'probably' ? 'codec.likely' : result === 'maybe' ? 'codec.maybe' : 'codec.no';
     state.codecSupport[codec] = { level, labelKey: key, result };
-    support.textContent = t(key);
-    support.className = `support-pill ${level}`;
-    support.title = state.language === 'en' ? `Browser report: ${result || 'unsupported'}` : `浏览器回报：${result || '不支持'}`;
+    // 同一个编码在两处界面都有标记（实验室页 + 工作台卡片），必须一起更新。
+    for (const support of document.querySelectorAll(`[data-codec-support="${codec}"]`)) {
+      support.textContent = t(key);
+      support.className = `support-pill ${level}`;
+      support.title = state.language === 'en' ? `Browser report: ${result || 'unsupported'}` : `浏览器回报：${result || '不支持'}`;
+    }
   }
 }
 
@@ -1720,6 +1766,38 @@ function renderCodecPlayback(codec) {
   if (!video.paused) button.textContent = t('codec.stop');
   else if (playback.state === 'success' || playback.state === 'failure' || playback.state === 'blocked' || playback.state === 'unknown') button.textContent = t('codec.retry');
   else button.textContent = t('codec.test');
+}
+
+// 压缩工作台的编码卡片：同一个状态机同时驱动「实验室」页与「工作台」页。
+function renderCodecPickPlayback(codec) {
+  const card = document.querySelector(`[data-codec-pick="${codec}"]`);
+  if (!card) return;
+  const button = card.querySelector(`[data-codec-play="${codec}"]`);
+  const label = card.querySelector(`[data-codec-play-label="${codec}"]`);
+  const status = card.querySelector(`[data-playback-status="${codec}"]`);
+  const video = card.querySelector(`[data-codec-video="${codec}"]`);
+  const playback = state.codecPickPlayback[codec] || { state: 'idle' };
+  if (status) {
+    const labels = {
+      idle: 'codecPick.notTested', loading: 'codecPick.loading', playing: 'codecPick.playing',
+      success: 'codecPick.ok', failure: 'codecPick.failed', blocked: 'codecPick.blocked', unknown: 'codecPick.unknown'
+    };
+    status.textContent = t(labels[playback.state] || 'codecPick.notTested');
+    status.className = `codec-play-status${playback.state === 'success' || playback.state === 'playing' ? ' success' : playback.state === 'failure' ? ' failure' : ''}`;
+  }
+  if (button) {
+    const playing = video && !video.paused;
+    button.classList.toggle('is-playing', Boolean(playing));
+    const icon = button.querySelector('.play-icon');
+    if (icon) icon.textContent = playing ? '❚❚' : playback.state === 'success' ? '↻' : '▶';
+  }
+  if (label) {
+    label.textContent = video && !video.paused
+      ? t('codecPick.stop')
+      : playback.state === 'success' || playback.state === 'failure' || playback.state === 'blocked'
+        ? t('codecPick.retry')
+        : t('codecPick.tryPlay');
+  }
 }
 
 function setupCodecCompatibilityCheck() {
@@ -1805,6 +1883,71 @@ function setupCodecCompatibilityCheck() {
   }
 }
 
+// 工作台编码卡片：点一下就地试播，不等跳到实验室页。
+function setupCodecPickPreview() {
+  for (const codec of Object.keys(CODEC_COMPATIBILITY_TYPES)) state.codecPickPlayback[codec] = { state: 'idle' };
+  for (const card of document.querySelectorAll('[data-codec-pick]')) {
+    const codec = card.dataset.codecPick;
+    const video = card.querySelector(`[data-codec-video="${codec}"]`);
+    const button = card.querySelector(`[data-codec-play="${codec}"]`);
+    if (!video || !button) continue;
+    let stopTimer = null;
+
+    const setPlayback = (playbackState) => {
+      state.codecPickPlayback[codec] = { state: playbackState };
+      renderCodecPickPlayback(codec);
+      // 试播结果直接影响提示文案与可用性判断。
+      refreshCodecState();
+    };
+    const stop = () => {
+      if (stopTimer) clearTimeout(stopTimer);
+      stopTimer = null;
+      video.pause();
+      renderCodecPickPlayback(codec);
+    };
+
+    video.addEventListener('playing', () => {
+      setPlayback('playing');
+      if (stopTimer) clearTimeout(stopTimer);
+      // 静音循环短片：播 1.5 秒即可判定能否解码，不打断用户操作。
+      stopTimer = setTimeout(() => {
+        video.pause();
+        setPlayback('success');
+      }, 1500);
+    });
+    video.addEventListener('pause', () => {
+      if (stopTimer) clearTimeout(stopTimer);
+      stopTimer = null;
+      renderCodecPickPlayback(codec);
+    });
+    video.addEventListener('error', () => setPlayback('failure'));
+
+    button.addEventListener('click', async (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!video.paused) {
+        stop();
+        return;
+      }
+      if (stopTimer) clearTimeout(stopTimer);
+      button.disabled = true;
+      setPlayback('loading');
+      try {
+        video.muted = true;
+        video.currentTime = 0;
+        await video.play();
+      } catch (error) {
+        if (error.name === 'NotAllowedError') setPlayback('blocked');
+        else setPlayback('failure');
+      } finally {
+        button.disabled = false;
+        renderCodecPickPlayback(codec);
+      }
+    });
+  }
+}
+
+setupCodecPickPreview();
 setupCodecCompatibilityCheck();
 void loadHealth();
 const initialView = location.hash === '#codec' ? 'codec' : 'compress';

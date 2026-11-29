@@ -115,6 +115,49 @@ legend, .select-label > span { display: block; margin-bottom: 11px; font-size: 1
 .goal-card:hover span { border-color: #c6cfdd; transform: translateY(-1px); }
 .goal-card input:checked + span { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent), 0 7px 16px rgba(230,70,79,.06); }
 .goal-card input:focus-visible + span { outline: 3px solid rgba(49,95,210,.25); outline-offset: 2px; }
+
+/* 编码选择：卡片即预览，点一下立刻试播 */
+.codec-fieldset { margin: 0 0 21px; padding: 0; border: 0; }
+.codec-pick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+.codec-pick { position: relative; cursor: pointer; }
+.codec-pick input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.codec-pick-body {
+  height: 100%; padding: 12px; display: flex; flex-direction: column; gap: 8px;
+  border: 1px solid var(--line); border-radius: 12px; background: white; transition: .16s ease;
+}
+.codec-pick:hover .codec-pick-body { border-color: #c6cfdd; }
+.codec-pick input:checked + .codec-pick-body {
+  border-color: var(--accent); background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent), 0 7px 16px rgba(230,70,79,.06);
+}
+.codec-pick input:focus-visible + .codec-pick-body { outline: 3px solid rgba(49,95,210,.25); outline-offset: 2px; }
+.codec-pick-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.codec-pick-head strong { font-size: 12px; display: inline-flex; align-items: center; gap: 6px; }
+.codec-badge {
+  padding: 1px 6px; border-radius: 20px; font-size: 8px; font-weight: 760; letter-spacing: .3px;
+  color: var(--accent-dark); background: var(--accent-soft); border: 1px solid rgba(230,70,79,.28);
+}
+.codec-pick input:checked + .codec-pick-body .codec-badge { background: white; }
+.codec-pick-body > small { color: var(--muted); font-size: 9px; line-height: 1.45; }
+.codec-preview { position: relative; margin-top: auto; display: flex; flex-direction: column; gap: 5px; }
+.codec-preview video {
+  width: 100%; aspect-ratio: 16 / 9; border-radius: 7px; background: #10131a;
+  object-fit: cover; display: block;
+}
+.codec-play-button {
+  position: absolute; inset: 0 0 auto; aspect-ratio: 16 / 9; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 3px; border: 0; border-radius: 7px;
+  color: white; background: rgba(10,13,20,.45); font-size: 9px; font-weight: 720; cursor: pointer;
+  transition: .15s ease;
+}
+.codec-play-button:hover { background: rgba(10,13,20,.62); }
+.codec-play-button .play-icon { font-size: 15px; line-height: 1; }
+.codec-play-button.is-playing .play-icon { font-size: 13px; }
+.codec-play-status { font-size: 8.5px; color: var(--muted); }
+.codec-play-status.success { color: var(--green); }
+.codec-play-status.failure { color: var(--accent-dark); }
+.codec-pick-note { display: block; margin-top: 9px; color: var(--muted); font-size: 9.5px; line-height: 1.5; }
+.codec-pick-note.invalid { color: var(--accent-dark); font-weight: 700; }
 .select-label select, .target-size-control input { width: 100%; height: 44px; padding: 0 13px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); background: white; outline: none; transition: .15s ease; }
 .select-label select:focus, .target-size-control input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(49,95,210,.1); }
 .target-size-field { margin-top: 17px; }
@@ -307,6 +350,8 @@ footer { padding: 25px; color: var(--subtle); font-size: 8px; letter-spacing: .7
   .page-intro { grid-template-columns: 1fr; gap: 24px; }
   .hero-flow { max-width: 570px; padding: 0; }
   .goal-grid { grid-template-columns: repeat(2, 1fr); }
+  .codec-pick-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .codec-pick-body { padding: 10px; }
   .selection-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .result-hero { grid-template-columns: minmax(180px, .75fr) minmax(280px, 1.25fr); }
   .result-download { grid-column: 1 / -1; width: 100%; }
@@ -344,6 +389,8 @@ footer { padding: 25px; color: var(--subtle); font-size: 8px; letter-spacing: .7
   .codec-checker { padding: 21px; border-radius: 17px; }
   .codec-check-card { display: block; }
   .codec-check-card p { min-height: 0; margin: 12px 0; }
+  .codec-pick-grid { grid-template-columns: 1fr; }
+  .codec-preview { margin-top: 4px; }
   .codec-guide { grid-template-columns: 1fr; }
 }
 

@@ -28,13 +28,13 @@ test('structured semantic attributes are validated and encoding suggestions are 
     predicted_label: 'text_screen',
     scores,
     attributes: {
-      textDetail: { value: 'high', confidence: 0.95, evidence: '畫面中央有細小文字' },
+      textDetail: { value: 'high', confidence: 0.95, evidence: '画面中央有细小文字' },
       cameraShake: 'no',
       motion: 'moderate',
       screenContent: 'slides'
     },
-    risks: [{ id: 'text_edge_bleed', severity: 'high', evidence: '文字邊緣需保護；CRF 12 已忽略' }],
-    evidence: 'GOP 30 不應該成為系統參數',
+    risks: [{ id: 'text_edge_bleed', severity: 'high', evidence: '文字边緣需保护；CRF 12 已忽略' }],
+    evidence: 'GOP 30 不应该成为系统参数',
     parameters: { crf: 12, bitrate: 200 }
   });
   const profile = prediction.semanticProfile;
@@ -50,17 +50,17 @@ test('structured semantic attributes are validated and encoding suggestions are 
 test('unknown structured attribute values fail explicitly instead of being guessed', () => {
   assert.throws(() => normalizeStructuredSemantics({
     attributes: { motion: 'extreme' }
-  }, { label: 'high_motion', confidence: 0.9 }), /不支援嘅語意屬性值/);
+  }, { label: 'high_motion', confidence: 0.9 }), /不支持的语义属性值/);
 });
 
 test('multi-frame structured observations merge conservatively', () => {
   const first = normalizeStructuredSemantics({
     attributes: { textDetail: 'moderate', motion: 'low' },
-    evidence: '第一幀文字較少'
+    evidence: '第一帧文字较少'
   }, { label: 'text_screen', confidence: 0.8, provider: 'test-vlm', modelId: 'vlm-1' });
   const second = normalizeStructuredSemantics({
     attributes: { textDetail: 'high', motion: 'moderate' },
-    evidence: '第二幀出現高密度文字'
+    evidence: '第二帧出现高密度文字'
   }, { label: 'text_screen', confidence: 0.9, provider: 'test-vlm', modelId: 'vlm-1' });
   const merged = aggregateSemanticProfiles([
     { label: 'text_screen', confidence: 0.8, scores: [{ label: 'text_screen', score: 0.8 }], semanticProfile: first },

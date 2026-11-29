@@ -110,9 +110,9 @@ test('sensitivity recommendation is restricted to its calibrated production scop
   assert.equal(recommendation.codec, 'libx264');
   assert.equal(recommendation.audioBitrate, 128);
   assert.equal(recommendation.compressionAttributes.source, 'measured-features');
-  assert.throws(() => recommendSensitivityParameters({ kind: 'image', features, metadata, model }), /只支援影片/);
+  assert.throws(() => recommendSensitivityParameters({ kind: 'image', features, metadata, model }), /只支持影片/);
   assert.throws(() => recommendSensitivityParameters({ kind: 'video', features, metadata, model, goal: 'smallest' }), /balanced/);
-  assert.throws(() => recommendSensitivityParameters({ kind: 'video', features, metadata, model, resolution: '720' }), /原始解析度/);
+  assert.throws(() => recommendSensitivityParameters({ kind: 'video', features, metadata, model, resolution: '720' }), /原始分辨率/);
 });
 
 test('learned-semantic recommendations derive their own measured-feature probabilities', () => {
@@ -150,7 +150,7 @@ test('learned-semantic recommendations derive their own measured-feature probabi
   assert.equal(recommendation.semanticLabel, 'low');
   assert.equal(recommendation.decision.semanticFeatureSource, 'measured-feature-softmax');
   assert.ok(recommendation.reasons.some((reason) => reason.includes('measured-feature softmax')));
-  assert.ok(!recommendation.reasons.some((reason) => reason.includes('ModelArts 語義分數')));
+  assert.ok(!recommendation.reasons.some((reason) => reason.includes('ModelArts 语义分数')));
   assert.throws(() => recommendSensitivityParameters({
     ...input,
     semanticModel: { ...semanticModel, modelId: 'other-semantic' }

@@ -16,8 +16,8 @@ function baseJob() {
     modelId: 'model-test',
     semanticProfile: normalizeStructuredSemantics({
       attributes: { textDetail: 'high' },
-      risks: [{ id: 'text_edge_bleed', severity: 'high', evidence: '細小文字；CRF 12 唔應該被执行' }],
-      evidence: 'GOP 8 都唔應該被执行',
+      risks: [{ id: 'text_edge_bleed', severity: 'high', evidence: '细小文字；CRF 12 不应该被执行' }],
+      evidence: 'GOP 8 都不应该被执行',
       parameters: { crf: 12, gop: 8 }
     }, { label: 'text_screen', confidence: 0.9, provider: 'huawei-modelarts', modelId: 'model-test' })
   };
@@ -77,7 +77,7 @@ test('closed-loop explanations report the final CRF rather than the initial valu
   job.recommendation = { ...job.recommendation, crf: job.recommendation.crf };
   job.qualityLoop.adjusted = true;
   job.qualityLoop.attempts = 2;
-  job.qualityLoop.reason = '首次編碼未達畫質門檻。';
+  job.qualityLoop.reason = '首次編码未达画质门槛。';
   const explanation = buildGroundedExplanation(job);
   const crfEvidence = explanation.parameterEvidence.filter((item) => item.parameter === 'crf');
   assert.equal(crfEvidence[0].value, job.initialRecommendation.crf);
@@ -94,7 +94,7 @@ test('unavailable VMAF is reported as unmeasured rather than zero or failed', ()
   assert.equal(explanation.verification.vmafMeasured, false);
   assert.equal(explanation.verification.measured.vmaf, null);
   assert.equal(explanation.verification.passed, true);
-  assert.ok(!explanation.limitations.some((item) => item.includes('VMAF 未達標')));
+  assert.ok(!explanation.limitations.some((item) => item.includes('VMAF 未达标')));
 });
 
 test('explanation distinguishes label priors from provider observations', () => {
@@ -103,7 +103,7 @@ test('explanation distinguishes label priors from provider observations', () => 
   job.modelArts.semanticProfile.risks = job.modelArts.semanticProfile.risks.map((risk) => ({ ...risk, basis: 'label-prior' }));
   const explanation = buildGroundedExplanation(job);
   assert.equal(explanation.provenance.semanticAuthority, 'label-prior');
-  assert.ok(explanation.limitations.some((item) => item.includes('類別先驗')));
+  assert.ok(explanation.limitations.some((item) => item.includes('类别先验')));
 });
 
 test('target-size explanation reports executed ABR parameters and actual size verification', () => {
@@ -121,7 +121,7 @@ test('target-size explanation reports executed ABR parameters and actual size ve
     adjusted: false,
     met: true,
     qualityPassed: true,
-    reason: '首次編碼已符合目標大小及畫質門檻。',
+    reason: '首次編码已符合目标大小及画质门槛。',
     history: []
   };
   const explanation = buildGroundedExplanation(job);
@@ -145,8 +145,8 @@ test('codec auto explanation includes the selected codec and automatic-selection
   const codecEvidence = explanation.parameterEvidence.find((item) => item.parameter === 'codec');
   assert.equal(codecEvidence.basis, 'codec-policy');
   assert.equal(codecEvidence.value, 'libx264');
-  assert.ok(codecEvidence.evidence.some((text) => text.includes('相容性優先')));
-  assert.ok(codecEvidence.evidence.some((text) => text.includes('自動選擇')));
+  assert.ok(codecEvidence.evidence.some((text) => text.includes('兼容性优先')));
+  assert.ok(codecEvidence.evidence.some((text) => text.includes('自动选择')));
   assert.ok(codecEvidence.evidence.some((text) => text.includes('H.264')));
 });
 
@@ -161,8 +161,8 @@ test('manual AV1 explanation records the override and CPU compatibility limitati
   const explanation = buildGroundedExplanation(job);
   const codecEvidence = explanation.parameterEvidence.find((item) => item.parameter === 'codec');
   assert.equal(codecEvidence.value, 'libsvtav1');
-  assert.ok(codecEvidence.evidence.some((text) => text.includes('用戶進階指定')));
-  assert.ok(explanation.limitations.some((text) => text.includes('AV1 CPU 編碼時間')));
+  assert.ok(codecEvidence.evidence.some((text) => text.includes('用户进阶指定')));
+  assert.ok(explanation.limitations.some((text) => text.includes('AV1 CPU 编码时间')));
 });
 
 test('single-pass AV1 target-size explanation omits unsupported VBV parameters', () => {
@@ -188,14 +188,14 @@ test('single-pass AV1 target-size explanation omits unsupported VBV parameters',
     adjusted: false,
     met: true,
     qualityPassed: true,
-    reason: '首次編碼已符合目標大小及畫質門檻。',
+    reason: '首次編码已符合目标大小及画质门槛。',
     history: []
   };
   const explanation = buildGroundedExplanation(job);
   assert.equal(explanation.parameters.rateControl, 'single-pass-abr');
   assert.equal(explanation.parameters.maxrateKbps, undefined);
   assert.equal(explanation.parameters.bufsizeKbps, undefined);
-  assert.ok(explanation.summary.includes('單次 ABR'));
-  assert.ok(explanation.summary.includes('核對實際大小'));
-  assert.ok(explanation.limitations.some((text) => text.includes('AV1 CPU 編碼時間')));
+  assert.ok(explanation.summary.includes('单次 ABR'));
+  assert.ok(explanation.summary.includes('核对实际大小'));
+  assert.ok(explanation.limitations.some((text) => text.includes('AV1 CPU 编码时间')));
 });

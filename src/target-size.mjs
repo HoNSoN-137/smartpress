@@ -23,9 +23,9 @@ export function calculateTargetSizeBudget({
   const duration = Number(durationSeconds);
   const targetBytes = Number(targetSizeBytes);
   const margin = Number(safetyMargin);
-  if (!Number.isFinite(duration) || duration <= 0) throw new Error('影片長度不足，無法計算目標碼率。');
-  if (!Number.isFinite(targetBytes) || targetBytes <= 0) throw new Error('目標檔案大小不正確。');
-  if (!Number.isFinite(margin) || margin <= 0 || margin >= 1) throw new Error('目標大小安全邊際不正確。');
+  if (!Number.isFinite(duration) || duration <= 0) throw new Error('影片长度不足，无法计算目标码率。');
+  if (!Number.isFinite(targetBytes) || targetBytes <= 0) throw new Error('目标文件大小不正确。');
+  if (!Number.isFinite(margin) || margin <= 0 || margin >= 1) throw new Error('目标大小安全边际不正确。');
 
   const workingSizeBytes = Math.floor(targetBytes * margin);
   const totalBitrateKbps = workingSizeBytes * 8 / duration / 1000;
@@ -35,7 +35,7 @@ export function calculateTargetSizeBudget({
   }
   const videoBitrateKbps = Math.floor(totalBitrateKbps - audioBitrateKbps);
   if (videoBitrateKbps < MIN_TARGET_VIDEO_BITRATE_KBPS) {
-    throw new Error('目標檔案太小，無法維持最低影片碼率；請提高目標大小或降低輸出解析度。');
+    throw new Error('目标文件太小，无法维持最低影片码率；请提高目标大小或降低输出分辨率。');
   }
 
   return {
@@ -55,7 +55,7 @@ export function recommendTargetSizeParameters({
   codecPolicy = null,
   safetyMargin = TARGET_SIZE_SAFETY_MARGIN
 }) {
-  if (baseRecommendation?.mediaKind !== 'video') throw new Error('指定檔案大小模式目前只支援影片。');
+  if (baseRecommendation?.mediaKind !== 'video') throw new Error('指定文件大小模式目前只支持影片。');
   const budget = calculateTargetSizeBudget({
     durationSeconds: metadata.duration,
     targetSizeBytes,
@@ -73,16 +73,21 @@ export function recommendTargetSizeParameters({
   const targetMb = targetMegabytes(targetSizeBytes);
   const audioDescription = budget.audioBitrateKbps
     ? `AAC ${budget.audioBitrateKbps} kbps`
-    : '原片沒有音軌';
+    : '原片没有音轨';
   const contentReasons = (baseRecommendation.reasons || []).filter((reason) => (
-    !/\bCRF\b|音軌|AAC|碼率/.test(reason)
+    !/\bCRF\b|音轨|AAC|码率/.test(reason)
   ));
   const rateControlLabel = policy.rateControl === 'two-pass-abr'
     ? 'Two-pass ABR'
     : policy.vbvSupported
-      ? '單次 ABR＋VBV'
-      : '單次 ABR（編碼後核對實際大小）';
+      ? '单次 ABR＋VBV'
+      : '单次 ABR（编码后核对实际大小）';
   const vbvSupported = policy.vbvSupported !== false;
+  const preserveAiPreset = policy.requestedBy === 'ai'
+    && policy.codec !== 'av1'
+    && baseRecommendation.decision?.numericAuthority === 'external-vlm-constrained';
+  const preset = preserveAiPreset ? baseRecommendation.preset : policy.preset;
+  const presetLabel = preserveAiPreset ? String(baseRecommendation.preset) : policy.presetLabel;
 
   return {
     ...videoRecommendation,
@@ -91,6 +96,7 @@ export function recommendTargetSizeParameters({
     codecLabel: policy.codecLabel,
     codecProfile: policy.profile,
     codecAuto: policy.auto,
+    codecRequestedBy: policy.requestedBy || 'auto',
     codecReason: policy.reason,
     container: policy.container,
     pixelFormat: policy.pixelFormat,
@@ -102,16 +108,16 @@ export function recommendTargetSizeParameters({
     targetSizeBytes,
     targetSizeMb: targetMb,
     safetyMargin,
-    preset: policy.preset,
-    presetLabel: policy.presetLabel,
+    preset,
+    presetLabel,
     audioBitrate: budget.audioBitrateKbps || null,
     model: 'smartpress-target-size-v1',
     reasons: [
       ...contentReasons,
-      `編碼取向：${policy.profileLabel}。${policy.reason}`,
-      `用戶設定最大目標 ${targetMb} MB；編碼預算預留 ${Math.round((1 - safetyMargin) * 100)}% 安全空間。`,
+      `编码偏好：${policy.profileLabel}。${policy.reason}`,
+      `用户设定最大目标 ${targetMb} MB；编码预算预留 ${Math.round((1 - safetyMargin) * 100)}% 安全空间。`,
       `以 ${policy.codecLabel} ${rateControlLabel} 控制大小：影片 ${budget.videoBitrateKbps} kbps、${audioDescription}。`,
-      '完成後會核對實際檔案大小；超出目標會降低影片碼率並重編一次。'
+      '完成后会核对实际文件大小；超出目标会降低影片码率并重编一次。'
     ]
   };
 }
@@ -125,17 +131,24 @@ export function adjustTargetSizeRecommendation(recommendation, metrics, { improv
   let nextBitrate;
   let reason;
   if (improveQuality) {
-    if (metrics.compressedSize >= targetSizeBytes * recommendation.safetyMargin) return null;
-    const headroomRatio = targetSizeBytes * recommendation.safetyMargin / metrics.compressedSize;
-    nextBitrate = Math.max(currentBitrate, Math.floor(currentBitrate * Math.min(1.25, headroomRatio)));
+    // 画质未达门槛而体积已达标时，可用的余量必须按「用户真实目标」计算。
+    // 旧实现拿 targetSizeBytes × safetyMargin 当上限，实测 1 MiB 目标编码出 1,000,036 B 时
+    // （已达标但超过 95% 预算）直接判为无余量，导致画质失败却一次都不重编。
+    const userTarget = targetSizeBytes;
+    const headroomRatio = userTarget / Number(metrics.compressedSize);
+    // 留 2% 缓冲，避免为了提升画质把文件推过用户上限。
+    if (!Number.isFinite(headroomRatio) || headroomRatio < 1.02) {
+      return null;
+    }
+    nextBitrate = Math.max(currentBitrate, Math.floor(currentBitrate * Math.min(1.25, headroomRatio * 0.98)));
     if (nextBitrate <= currentBitrate) return null;
-    reason = `首次編碼已細過目標，但畫質未達門檻；影片碼率由 ${currentBitrate} 提升至 ${nextBitrate} kbps 後重編。`;
+    reason = `首次编码 ${Math.round(metrics.compressedSize / 1024)} KB 已小于目标但画质未达门槛；目标仍有余量（可用 ${Math.round((headroomRatio - 1) * 100)}%），影片码率由 ${currentBitrate} 提升至 ${nextBitrate} kbps 后重编。`;
   } else {
     const safetyMargin = Number(recommendation.safetyMargin) || TARGET_SIZE_SAFETY_MARGIN;
     const correctionRatio = targetSizeBytes * safetyMargin / metrics.compressedSize;
     nextBitrate = Math.max(MIN_TARGET_VIDEO_BITRATE_KBPS, Math.floor(currentBitrate * correctionRatio * 0.9));
     if (nextBitrate >= currentBitrate || currentBitrate <= MIN_TARGET_VIDEO_BITRATE_KBPS) return null;
-    reason = `首次編碼 ${Math.round(metrics.compressedSize / 1024)} KB 超出目標 ${targetMegabytes(targetSizeBytes)} MB；按 ${Math.round(safetyMargin * 100)}% 安全預算將影片碼率由 ${currentBitrate} 降至 ${nextBitrate} kbps 後重編。`;
+    reason = `首次编码 ${Math.round(metrics.compressedSize / 1024)} KB 超出目标 ${targetMegabytes(targetSizeBytes)} MB；按 ${Math.round(safetyMargin * 100)}% 安全预算将影片码率由 ${currentBitrate} 降至 ${nextBitrate} kbps 后重编。`;
   }
 
   return {

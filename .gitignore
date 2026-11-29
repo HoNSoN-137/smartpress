@@ -46,3 +46,13 @@ modelarts-*.txt
 
 # Logs
 *.log
+
+# Deployment artifacts (rebuildable, must never be committed)
+*.tar.gz
+smartpress-deploy-*.tar.gz
+
+# Local benchmark scratch output
+data/benchmark-*-local.json
+data/benchmark-*-local.md
+data/benchmark-results-modelarts-v5-*.json
+data/benchmark-summary-modelarts-v5-*.md

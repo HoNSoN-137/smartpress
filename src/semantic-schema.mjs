@@ -1,14 +1,14 @@
 export const SEMANTIC_SCHEMA_VERSION = '2.0';
 
 export const SEMANTIC_LABELS = {
-  text_screen: '文字／螢幕內容',
-  portrait: '人物／訪談',
-  nature_detail: '高細節自然景物',
-  high_motion: '高動態運動',
+  text_screen: '文字／屏幕内容',
+  portrait: '人物／访谈',
+  nature_detail: '高细节自然景物',
+  high_motion: '高动态运动',
   low_light: '暗光／夜景',
   city_motion: '城市／交通',
-  crowd_motion: '人群／群體動態',
-  general: '一般內容'
+  crowd_motion: '人群／群体动态',
+  general: '一般内容'
 };
 
 const LABEL_ALIASES = {
@@ -40,33 +40,33 @@ const SCREEN_VALUES = ['none', 'slides', 'code', 'ui', 'document', 'video', 'unk
 
 export const SEMANTIC_ATTRIBUTE_DEFINITIONS = {
   textDetail: { label: '文字密度', type: 'level', values: LEVEL_VALUES },
-  fineTexture: { label: '細緻紋理', type: 'level', values: LEVEL_VALUES },
-  motion: { label: '運動強度', type: 'level', values: LEVEL_VALUES },
-  cameraShake: { label: '鏡頭晃動', type: 'boolean', values: [false, true] },
-  sceneCuts: { label: '場景切換', type: 'level', values: LEVEL_VALUES },
-  flicker: { label: '閃爍風險', type: 'level', values: LEVEL_VALUES },
-  darkGradients: { label: '暗部漸層', type: 'level', values: LEVEL_VALUES },
-  noiseGrain: { label: '噪點／顆粒', type: 'level', values: LEVEL_VALUES },
-  faces: { label: '人物數量', type: 'count', values: COUNT_VALUES },
+  fineTexture: { label: '细致纹理', type: 'level', values: LEVEL_VALUES },
+  motion: { label: '运动强度', type: 'level', values: LEVEL_VALUES },
+  cameraShake: { label: '镜头晃动', type: 'boolean', values: [false, true] },
+  sceneCuts: { label: '场景切换', type: 'level', values: LEVEL_VALUES },
+  flicker: { label: '闪烁风险', type: 'level', values: LEVEL_VALUES },
+  darkGradients: { label: '暗部渐变', type: 'level', values: LEVEL_VALUES },
+  noiseGrain: { label: '噪点／颗粒', type: 'level', values: LEVEL_VALUES },
+  faces: { label: '人物数量', type: 'count', values: COUNT_VALUES },
   crowd: { label: '人群密度', type: 'count', values: COUNT_VALUES },
-  foliage: { label: '植被細節', type: 'level', values: LEVEL_VALUES },
-  water: { label: '水面細節', type: 'level', values: LEVEL_VALUES },
-  screenContent: { label: '螢幕內容類型', type: 'screen', values: SCREEN_VALUES },
-  bandingRisk: { label: '色帶風險', type: 'level', values: LEVEL_VALUES },
-  blockingRisk: { label: '方塊風險', type: 'level', values: LEVEL_VALUES }
+  foliage: { label: '植被细节', type: 'level', values: LEVEL_VALUES },
+  water: { label: '水面细节', type: 'level', values: LEVEL_VALUES },
+  screenContent: { label: '屏幕内容类型', type: 'screen', values: SCREEN_VALUES },
+  bandingRisk: { label: '色带风险', type: 'level', values: LEVEL_VALUES },
+  blockingRisk: { label: '方块风险', type: 'level', values: LEVEL_VALUES }
 };
 
 export const SEMANTIC_RISK_DEFINITIONS = {
-  text_edge_bleed: '文字／邊緣涂抹',
-  texture_smearing: '細緻紋理被抹平',
-  motion_blocking: '動態方塊／殘影',
-  transition_quality: '轉場幀品質',
-  dark_banding: '暗部色帶',
-  noise_cost: '噪點造成壓縮成本',
-  face_detail: '臉部細節',
-  crowd_texture: '人群細碎紋理',
-  foliage_water_detail: '植被／水面細節',
-  flicker_instability: '閃爍不穩定'
+  text_edge_bleed: '文字／边缘涂抹',
+  texture_smearing: '细致纹理被抹平',
+  motion_blocking: '动态方块／残影',
+  transition_quality: '转场帧品质',
+  dark_banding: '暗部色带',
+  noise_cost: '噪点造成压缩成本',
+  face_detail: '脸部细节',
+  crowd_texture: '人群细碎纹理',
+  foliage_water_detail: '植被／水面细节',
+  flicker_instability: '闪烁不稳定'
 };
 
 const LABEL_PRIORS = {
@@ -105,8 +105,8 @@ function cleanText(value, maximumLength = 180) {
 
 export function sanitizeSemanticEvidence(value) {
   return cleanText(value)
-    .replace(/\b(?:CRF|GOP)\s*[:=]?\s*\d+\b/gi, '[編碼參數建議已忽略]')
-    .replace(/\b(?:bitrate|bit rate)\s*[:=]?\s*\d+(?:\.\d+)?\s*(?:kbps|mbps|bps)?\b/gi, '[位元率建議已忽略]');
+    .replace(/\b(?:CRF|GOP)\s*[:=]?\s*\d+\b/gi, '[编码参数建议已忽略]')
+    .replace(/\b(?:bitrate|bit rate)\s*[:=]?\s*\d+(?:\.\d+)?\s*(?:kbps|mbps|bps)?\b/gi, '[比特率建议已忽略]');
 }
 
 function normalizeEvidence(value) {
@@ -128,7 +128,7 @@ function normalizeAttributeValue(key, rawValue, { strict }) {
     if (definition.values.includes(aliased)) return aliased;
   }
 
-  if (strict) throw new Error(`不支援嘅語意屬性值：${key}`);
+  if (strict) throw new Error(`不支持的语义属性值：${key}`);
   return 'unknown';
 }
 
@@ -143,7 +143,7 @@ function emptyAttributes(source, confidence) {
 
 export function normalizeSemanticAttributes(rawAttributes = {}, { source = 'provider-structured', confidence = 0, strict = false } = {}) {
   if (rawAttributes === null || typeof rawAttributes !== 'object' || Array.isArray(rawAttributes)) {
-    if (strict) throw new Error('語意屬性必須係物件。');
+    if (strict) throw new Error('语义属性必须是物件。');
     return emptyAttributes(source, confidence);
   }
 
@@ -237,12 +237,12 @@ export function normalizeSemanticRisks(rawRisks, attributes, { source = 'provide
     if (!raw || typeof raw !== 'object') continue;
     const id = String(raw.id || '').trim();
     if (!SEMANTIC_RISK_DEFINITIONS[id]) {
-      if (strict) throw new Error(`不支援嘅語意風險：${id}`);
+      if (strict) throw new Error(`不支持的语义风险：${id}`);
       continue;
     }
     const severity = String(raw.severity || '').trim().toLowerCase();
     if (!['low', 'medium', 'high'].includes(severity)) {
-      if (strict) throw new Error(`不支援嘅語意風險等級：${id}`);
+      if (strict) throw new Error(`不支持的语义风险等级：${id}`);
       continue;
     }
     normalized.push({
@@ -257,13 +257,13 @@ export function normalizeSemanticRisks(rawRisks, attributes, { source = 'provide
 }
 
 export function buildLabelPriorSemantics(inference, { provider = 'huawei-modelarts', modelId = null } = {}) {
-  if (!inference?.label || !SEMANTIC_LABELS[inference.label]) throw new Error('未返回支援嘅語意標籤。');
+  if (!inference?.label || !SEMANTIC_LABELS[inference.label]) throw new Error('未返回支持的语义标签。');
   const confidence = normalizeConfidence(inference.confidence);
   const source = 'label-prior';
   const rawAttributes = Object.fromEntries(Object.entries(LABEL_PRIORS[inference.label]).map(([key, value]) => [key, {
     value,
     confidence,
-    evidence: [`由頂層類別「${SEMANTIC_LABELS[inference.label]}」推導；屬風險先驗，並非獨立觀測。`]
+    evidence: [`由顶层类别「${SEMANTIC_LABELS[inference.label]}」推导；属风险先验，并非独立观测。`]
   }]));
   const attributes = normalizeSemanticAttributes(rawAttributes, { source, confidence });
   return {
@@ -274,12 +274,12 @@ export function buildLabelPriorSemantics(inference, { provider = 'huawei-modelar
     modelId,
     attributes,
     risks: deriveRisks(attributes, source),
-    evidence: [`頂層語意類別：${SEMANTIC_LABELS[inference.label]}；細項屬性由類別先驗補全。`]
+    evidence: [`顶层语义类别：${SEMANTIC_LABELS[inference.label]}；细项属性由类别先验补全。`]
   };
 }
 
 export function normalizeStructuredSemantics(payload, { label, confidence, provider = 'external-multimodal', modelId = null, strict = true } = {}) {
-  if (!label || !SEMANTIC_LABELS[label]) throw new Error('結構化語意回應缺少支援嘅頂層標籤。');
+  if (!label || !SEMANTIC_LABELS[label]) throw new Error('结构化语义回应缺少支持的顶层标签。');
   const source = 'provider-structured';
   const normalizedConfidence = normalizeConfidence(confidence);
   const attributes = normalizeSemanticAttributes(payload?.attributes || {}, { source, confidence: normalizedConfidence, strict });

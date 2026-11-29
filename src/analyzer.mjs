@@ -23,7 +23,7 @@ export function detectEncoders(ffmpegPath = 'ffmpeg') {
     child.on('error', reject);
     child.on('close', (code) => {
       if (code !== 0) {
-        reject(new Error('無法偵測 FFmpeg 編碼器。'));
+        reject(new Error('无法侦测 FFmpeg 编码器。'));
         return;
       }
       const encoders = new Set();
@@ -70,7 +70,7 @@ export async function probeMedia(file, ffprobePath = 'ffprobe') {
   const metadata = JSON.parse(result.stdout.toString('utf8'));
   const video = metadata.streams?.find((stream) => stream.codec_type === 'video');
   const audio = metadata.streams?.find((stream) => stream.codec_type === 'audio');
-  if (!video) throw new Error('檔案入面找不到可支援嘅影片或圖片串流。');
+  if (!video) throw new Error('文件内找不到可支持的视频或图片流。');
 
   const frameRate = Number.parseFloat(video.avg_frame_rate || video.r_frame_rate) || 0;
   return {
@@ -110,7 +110,7 @@ async function decodeGrayFrames(file, kind, metadata, ffmpegPath = 'ffmpeg') {
 
   const frameSize = 320 * height;
   const count = Math.floor(result.stdout.length / frameSize);
-  if (!count) throw new Error('未能抽取媒體樣本。');
+  if (!count) throw new Error('未能抽取媒体样本。');
   return {
     width: 320,
     height,
@@ -144,12 +144,12 @@ async function decodeLongVideoFrames(file, metadata, ffmpegPath) {
         'pipe:1'
       ], { collect: true });
     } catch (error) {
-      throw new Error(`長影片於 ${timestampSeconds.toFixed(3)} 秒抽幀失敗：${error.message}`, { cause: error });
+      throw new Error(`长影片于 ${timestampSeconds.toFixed(3)} 秒抽帧失败：${error.message}`, { cause: error });
     }
 
     if (result.stdout.length !== frameSize) {
       throw new Error(
-        `長影片於 ${timestampSeconds.toFixed(3)} 秒抽幀失敗：預期 ${frameSize} 位元組，實際收到 ${result.stdout.length}。`
+        `长影片于 ${timestampSeconds.toFixed(3)} 秒抽帧失败：预期 ${frameSize} 字节，实际收到 ${result.stdout.length}。`
       );
     }
     frames.push(result.stdout);
@@ -305,7 +305,7 @@ export async function extractInferenceFrames(file, kind, metadata, options = {})
       '-c:v', 'mjpeg',
       'pipe:1'
     ], { collect: true });
-    if (result.stdout.length < 2) throw new Error('未能抽取 AI 推論幀。');
+    if (result.stdout.length < 2) throw new Error('未能抽取 AI 推理帧。');
     frames.push({ timestampSeconds, buffer: result.stdout });
   }
   return frames;

@@ -48,14 +48,14 @@ function normalizeScores(rawScores) {
 
 export class StructuredSemanticProvider {
   constructor({ providerName = 'external-multimodal', modelId = null, predictStructured } = {}) {
-    if (typeof predictStructured !== 'function') throw new Error('結構化語意 provider 缺少 predictStructured 傳輸層。');
+    if (typeof predictStructured !== 'function') throw new Error('结构化语义 provider 缺少 predictStructured 传输层。');
     this.providerName = providerName;
     this.modelId = modelId;
     this.predictStructured = predictStructured;
   }
 
   async predict(image, { signal } = {}) {
-    if (!Buffer.isBuffer(image) || image.length < 2) throw new Error('語意 provider 輸入影像無效。');
+    if (!Buffer.isBuffer(image) || image.length < 2) throw new Error('语义 provider 输入影像无效。');
     const payload = unwrapResponse(await this.predictStructured(image, { signal }));
     const predictedLabel = normalizeSemanticLabel(payload.predicted_label || payload.label || payload.class);
     let scores = normalizeScores(payload.scores || payload.class_scores || []);
@@ -63,7 +63,7 @@ export class StructuredSemanticProvider {
     if (!scores.length && SEMANTIC_LABELS[predictedLabel] && suppliedConfidence !== null) {
       scores = [{ label: predictedLabel, score: suppliedConfidence }];
     }
-    if (!scores.length) throw new Error('語意 provider 回應未包含支援嘅標籤分數。');
+    if (!scores.length) throw new Error('语义 provider 回应未包含支持的标签分数。');
     const label = SEMANTIC_LABELS[predictedLabel] ? predictedLabel : scores[0].label;
     const confidence = scores.find((score) => score.label === label)?.score ?? suppliedConfidence ?? scores[0].score;
     const hasStructuredSemantics = payload.attributes !== undefined || payload.risks !== undefined || payload.evidence !== undefined || payload.semanticProfile !== undefined;
@@ -100,7 +100,7 @@ export async function inferMediaWithSemanticProvider({
   serviceId = null,
   signal
 }) {
-  if (!client?.predict) throw new Error(`${providerName} 策略未設定推論用戶端。`);
+  if (!client?.predict) throw new Error(`${providerName} 策略未设定推理用户端。`);
   const extractionStartedAt = performance.now();
   const frames = await extractFrames(file, kind, metadata, {
     sampleCount: sampleCount ?? (kind === 'video' && metadata.duration > 90 ? 6 : 3)
@@ -124,7 +124,7 @@ export async function inferMediaWithSemanticProvider({
   const scores = [...totals.entries()]
     .map(([label, score]) => ({ label, score: score / predictions.length }))
     .sort((a, b) => b.score - a.score);
-  if (!scores.length) throw new Error(`${providerName} 未返回可用語意分數。`);
+  if (!scores.length) throw new Error(`${providerName} 未返回可用语义分数。`);
   const label = scores[0].label;
   const totalScore = scores.reduce((sum, item) => sum + item.score, 0);
   const confidence = totalScore ? scores[0].score / totalScore : 0;

@@ -115,7 +115,7 @@ test('ModelArts insecure TLS mode is explicit and limited to the client', async 
     assert.match(requestHeaders['content-type'], /^multipart\/form-data; boundary=/);
 
     const secureClient = new ModelArtsClient({ ...options, allowInsecureTls: false });
-    await assert.rejects(() => secureClient.predict(Buffer.from('ffd8ff')), /TLS 憑證驗證失敗/);
+    await assert.rejects(() => secureClient.predict(Buffer.from('ffd8ff')), /TLS 凭证验证失败/);
     assert.equal(readModelArtsConfig({ MODELARTS_INSECURE_TLS: '1' }).allowInsecureTls, true);
     assert.equal(readModelArtsConfig({ MODELARTS_INSECURE_TLS: '0' }).allowInsecureTls, false);
   } finally {
@@ -140,8 +140,8 @@ test('ModelArts token configuration remains backward compatible', () => {
 });
 
 test('malformed or unsupported ModelArts predictions fail explicitly', () => {
-  assert.throws(() => normalizeModelArtsPrediction({ predicted_label: 'cat', scores: [['cat', 0.99]] }), /未包含支援/);
-  assert.throws(() => normalizeModelArtsPrediction({ predicted_label: 'portrait', scores: [] }), /未包含支援/);
+  assert.throws(() => normalizeModelArtsPrediction({ predicted_label: 'cat', scores: [['cat', 0.99]] }), /未包含支持/);
+  assert.throws(() => normalizeModelArtsPrediction({ predicted_label: 'portrait', scores: [] }), /未包含支持/);
 });
 
 test('ModelArts-only recommendations depend only on semantics, goal and metadata', () => {
@@ -182,7 +182,7 @@ test('multi-frame semantic inference aggregates confidence and frame agreement',
   assert.equal(inference.frameCount, 3);
   assert.ok(Math.abs(inference.frameAgreement - 2 / 3) < 0.0001);
   assert.equal(inference.modelId, 'model-test');
-  assert.equal(inference.scenarioLabel, '人物／訪談');
+  assert.equal(inference.scenarioLabel, '人物／访谈');
   assert.equal(inference.semanticProfile.label, 'portrait');
   assert.equal(inference.semanticProfile.provider, 'huawei-modelarts');
   assert.equal(inference.semanticProfile.modelId, 'model-test');

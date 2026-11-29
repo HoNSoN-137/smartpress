@@ -136,20 +136,21 @@
               </label>
 
               <label class="select-label strategy-field" for="strategy">
-                <span data-i18n="strategy.label">AI 分析方式（默认内容特征）</span>
+                <span data-i18n="strategy.label">AI 分析与决策方式（默认内容特征）</span>
                 <select id="strategy" name="strategy">
                   <option value="features" data-i18n="strategy.features">v4 内容特征策略</option>
-                  <option value="edu-only" data-i18n="strategy.eduOnly">Edu VLM 语义策略（按需）</option>
+                  <option value="edu-only" data-i18n="strategy.eduOnly">多模态 VLM 语义策略（按需）</option>
+                  <option value="ai-led" data-i18n="strategy.aiLed">多模态 VLM AI 主导决策（实验）</option>
                   <option value="v4-modelarts" data-i18n="strategy.v4Modelarts">v4＋ModelArts 混合策略</option>
                   <option value="modelarts-only" data-i18n="strategy.modelartsOnly">ModelArts-only 语义策略</option>
-                  <option value="modelarts-edu" data-i18n="strategy.modelartsEdu">ModelArts＋Edu VLM 深度分析</option>
+                  <option value="modelarts-edu" data-i18n="strategy.modelartsEdu">ModelArts＋多模态 VLM 深度分析</option>
                 </select>
                 <small id="strategy-status">正在检查 ModelArts 服务状态…</small>
               </label>
 
               <label class="select-label deep-analysis-field" for="deep-analysis">
                 <span><input id="deep-analysis" type="checkbox"> <span data-i18n="deep.label">强制 AI 深度分析</span></span>
-                <small data-i18n="deep.hint">仅适用于 Edu VLM 策略；低置信度时会自动触发，勾选后每次都会调用。</small>
+                <small data-i18n="deep.hint">仅适用于 VLM 深度分析策略；低置信度时会自动触发，勾选后每次都会调用。</small>
               </label>
             </div>
           </details>
@@ -212,7 +213,8 @@
             <div class="result-hero-main">
               <p data-i18n="result.kicker">压缩完成</p>
               <strong id="reduction-value">−0.0%</strong>
-              <span data-i18n="result.reductionLabel">文件体积减少</span>
+              <span id="reduction-label-normal" data-i18n="result.reductionLabel">文件体积减少</span>
+              <span id="reduction-label-growth" hidden>文件变大，不建议采用</span>
             </div>
             <div class="size-change" aria-label="文件大小变化" data-i18n-aria-label="result.sizeChangeLabel">
               <div><small data-i18n="result.before">原始大小</small><strong id="size-before">—</strong></div>
@@ -244,7 +246,7 @@
           </details>
 
           <details id="edu-vlm-section" class="result-section disclosure" hidden>
-            <summary><span><strong data-i18n="edu.title">AI 深度分析</strong><small id="edu-vlm-status">Edu VLM</small></span><i aria-hidden="true"></i></summary>
+            <summary><span><strong data-i18n="edu.title">AI 深度分析</strong><small id="edu-vlm-status">VLM</small></span><i aria-hidden="true"></i></summary>
             <div class="disclosure-content">
               <p id="edu-vlm-summary" class="explanation-summary"></p>
               <div id="edu-vlm-attributes" class="semantic-attributes"></div>

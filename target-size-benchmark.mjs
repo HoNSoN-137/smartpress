@@ -81,7 +81,7 @@ export function parseOptions(argv) {
   };
   const takeValue = (index, argument) => {
     const next = argv[index + 1];
-    if (!next || next.startsWith('--')) throw new Error(`${argument} 需要一個值。`);
+    if (!next || next.startsWith('--')) throw new Error(`${argument} 需要一个值。`);
     return next;
   };
 
@@ -106,20 +106,20 @@ export function parseOptions(argv) {
     else if (argument === '--markdown') {
       options.markdown = takeValue(index, argument);
       index += 1;
-    } else throw new Error(`未支援嘅參數：${argument}`);
+    } else throw new Error(`未支援的参数：${argument}`);
   }
 
   options.ratios = options.ratios.map((value) => Number(String(value).trim()));
   if (!options.ratios.length || options.ratios.some((ratio) => !Number.isFinite(ratio) || ratio <= 0 || ratio >= 1)) {
-    throw new Error('--ratios 必須係以逗號分隔、介乎 0 同 1 之間嘅數值。');
+    throw new Error('--ratios 必须是以逗号分隔、介于 0 和 1 之间的数值。');
   }
-  if (new Set(options.ratios).size !== options.ratios.length) throw new Error('--ratios 唔可以包含重複數值。');
+  if (new Set(options.ratios).size !== options.ratios.length) throw new Error('--ratios 不可以包含重複数值。');
   options.repetitions = Number(options.repetitions);
   if (!Number.isInteger(options.repetitions) || options.repetitions < 1) {
-    throw new Error('--repetitions 必須係正整數。');
+    throw new Error('--repetitions 必须是正整数。');
   }
-  if (options.output !== null && !options.output.trim()) throw new Error('--output 唔可以係空路徑。');
-  if (options.markdown !== null && !options.markdown.trim()) throw new Error('--markdown 唔可以係空路徑。');
+  if (options.output !== null && !options.output.trim()) throw new Error('--output 不可以是空路径。');
+  if (options.markdown !== null && !options.markdown.trim()) throw new Error('--markdown 不可以是空路径。');
   options.outputPath = options.output
     ? path.resolve(options.output)
     : path.join(root, 'data/target-size-benchmark.json');
@@ -187,7 +187,7 @@ function executionEnvironment() {
   const isHuaweiEcs = declared === 'huawei-ecs' || huaweiMarker;
   return {
     type: isHuaweiEcs ? 'Huawei ECS' : 'local',
-    label: isHuaweiEcs ? 'Huawei ECS（聲明／標記；需另附驗證證據）' : '本機',
+    label: isHuaweiEcs ? 'Huawei ECS（聲明／标记；需另附验证证据）' : '本机',
     detection: declared === 'huawei-ecs'
       ? 'SMARTPRESS_BENCHMARK_ENV=huawei-ecs user declaration; not independently verified'
       : huaweiMarker
@@ -247,7 +247,7 @@ async function collectEnvironment(errors) {
         ...arm,
         available,
         status: available ? 'available' : 'failed',
-        reason: available ? null : `缺少 ${arm.requiredEncoder}；自動模式唔會冒充指定 codec 或退回其他 codec。`
+        reason: available ? null : `缺少 ${arm.requiredEncoder}；自动模式不会冒充指定 codec 或退回其他 codec。`
       };
     })
   };
@@ -266,7 +266,7 @@ async function loadCorpus(full, errors) {
     : manifest.filter((item) => DEFAULT_MANIFEST_SELECTION.includes(item.name));
   for (const name of DEFAULT_MANIFEST_SELECTION) {
     if (!full && !selected.some((item) => item.name === name)) {
-      addError(errors, 'real-manifest', 'corpus-load', new Error(`預設 corpus 缺少 ${name}。`));
+      addError(errors, 'real-manifest', 'corpus-load', new Error(`预设 corpus 缺少 ${name}。`));
     }
   }
   const base = [{
@@ -383,7 +383,7 @@ async function prepareCorpus(items, ratios, errors) {
           originalBytes: null,
           targetBytes: null,
           status: 'failed',
-          reason: `原片 probe 失敗：${errorMessage(error)}`
+          reason: `原片 probe 失败：${errorMessage(error)}`
         });
       }
       continue;
@@ -404,10 +404,10 @@ async function prepareCorpus(items, ratios, errors) {
       let reason = null;
       if (!Number.isFinite(targetBytes) || targetBytes <= MIB) {
         status = 'skipped';
-        reason = `target ${formatBytes(targetBytes)} 唔大於 1 MiB（原片 ${formatBytes(metadata.size)}）。`;
+        reason = `target ${formatBytes(targetBytes)} 不大於 1 MiB（原片 ${formatBytes(metadata.size)}）。`;
       } else if (targetBytes >= metadata.size) {
         status = 'skipped';
-        reason = `target ${formatBytes(targetBytes)} 唔細於原片 ${formatBytes(metadata.size)}。`;
+        reason = `target ${formatBytes(targetBytes)} 不细於原片 ${formatBytes(metadata.size)}。`;
       }
       const targetCase = {
         caseId: `case-${String(targetCases.length + 1).padStart(3, '0')}`,
@@ -456,7 +456,7 @@ async function prepareCorpus(items, ratios, errors) {
       addError(errors, video.name, 'content-analysis', error, { input: video.input });
       for (const targetCase of readyCases) {
         targetCase.status = 'failed';
-        targetCase.reason = `內容分析失敗：${errorMessage(error)}`;
+        targetCase.reason = `内容分析失败：${errorMessage(error)}`;
       }
     }
   }
@@ -472,14 +472,14 @@ function validateTargetRecommendation(recommendation, policy) {
     throw new Error('Target recommendation codec 同 codec policy 不一致。');
   }
   if (!Number.isFinite(recommendation.bitrateKbps) || recommendation.bitrateKbps <= 0) {
-    throw new Error('Target recommendation 缺少有效影片碼率。');
+    throw new Error('Target recommendation 缺少有效影片码率。');
   }
   if (recommendation.vbvSupported !== false) {
     if (!(recommendation.maxrateKbps > 0) || !(recommendation.bufsizeKbps > 0)) {
       throw new Error('VBV-capable encoder 缺少 maxrate/bufsize。');
     }
   } else if (recommendation.maxrateKbps !== null || recommendation.bufsizeKbps !== null) {
-    throw new Error('不支援 VBV 嘅 encoder 仍然帶有 VBV 參數。');
+    throw new Error('不支援 VBV 的 encoder 仍然帶有 VBV 参数。');
   }
 }
 
@@ -605,7 +605,7 @@ async function measureOutput({
         ? 'long-video-segmented-measurement-unavailable-or-failed'
         : 'unavailable-or-failed';
   if (!metricsError && environment.vmafFilterAvailable && originalProbe.duration <= 90 && !Number.isFinite(metrics.vmaf)) {
-    addError(errors, scope, 'vmaf-metric', new Error('已要求 VMAF，但 calculateMetrics 沒有回傳分數。'), {
+    addError(errors, scope, 'vmaf-metric', new Error('已要求 VMAF，但 calculateMetrics 沒有回传分数。'), {
       output: path.basename(outputPath)
     });
   }
@@ -616,7 +616,7 @@ async function measureOutput({
     faststartFlagUsed: true
   };
   if (!verification.codecMatches || !verification.pixelFormatMatches || !verification.audioMatches) {
-    addError(errors, scope, 'output-verification', new Error('實際輸出 codec／pixel format／audio codec 同預期唔一致。'), {
+    addError(errors, scope, 'output-verification', new Error('实際输出 codec／pixel format／audio codec 同预期不一致。'), {
       expectedCodec,
       expectedPixelFormat: recommendation.pixelFormat,
       expectedAudioCodec: originalProbe.hasAudio ? 'aac' : null,
@@ -717,7 +717,7 @@ async function runMethod({
         commands: error.commands || [],
         error: errorMessage(error)
       });
-      outcome.loopReason = `第 ${attempt} 次編碼失敗。`;
+      outcome.loopReason = `第 ${attempt} 次編码失败。`;
       break;
     }
 
@@ -748,7 +748,7 @@ async function runMethod({
         commands: encoding.commands,
         error: errorMessage(error)
       });
-      outcome.loopReason = `第 ${attempt} 次編碼後 probe 失敗。`;
+      outcome.loopReason = `第 ${attempt} 次編码后 probe 失败。`;
       break;
     }
 
@@ -785,15 +785,15 @@ async function runMethod({
     outcome.attemptHistory.push(history);
 
     if (strategy === 'fixedBudget') {
-      outcome.loopReason = 'fixedBudget 只執行初始推薦，不做閉環修正。';
+      outcome.loopReason = 'fixedBudget 只執行初始推薦，不做闭环修正。';
       break;
     }
     if (measurement.sizeResult.passed && measurement.qualityPassed === true) {
-      outcome.loopReason = '首次編碼已符合目標大小及 balanced 畫質門檻。';
+      outcome.loopReason = '首次編码已符合目标大小及 balanced 画质门槛。';
       break;
     }
     if (measurement.sizeResult.passed && measurement.qualityPassed === null) {
-      outcome.loopReason = '首次編碼已細過目標，但畫質指標不可用；不進行未經量測嘅畫質提升。';
+      outcome.loopReason = '首次編码已细过目标，但画质指标不可用；不进行未經量测的画质提升。';
       break;
     }
 
@@ -802,8 +802,8 @@ async function runMethod({
     }, { improveQuality: measurement.sizeResult.passed });
     if (!adjusted) {
       outcome.loopReason = measurement.sizeResult.passed
-        ? '首次編碼已細過目標，但可用碼率餘量不足以再提升畫質。'
-        : '已到達最低影片碼率，無法再縮細；最終檔案仍超過目標。';
+        ? '首次編码已细过目标，但可用码率餘量不足以再提升画质。'
+        : '已到达最低影片码率，無法再缩细；最終档案仍超过目标。';
       break;
     }
     outcome.adjustment = {
@@ -813,7 +813,7 @@ async function runMethod({
       reason: adjusted.reasons.at(-1)
     };
     currentRecommendation = adjusted;
-    if (attempt === maxAttempts) outcome.loopReason = '已完成一次閉環修正；不會再進行第三次編碼。';
+    if (attempt === maxAttempts) outcome.loopReason = '已完成一次闭环修正；不会再进行第三次編码。';
   }
 
   outcome.encodingSeconds = rounded(outcome.encodingMs / 1000, 3);
@@ -847,7 +847,7 @@ async function runMethod({
       outcome.status = 'completed';
       outcome.completed = true;
     } else {
-      outcome.loopReason = `${outcome.loopReason || ''} 實際輸出驗證或編碼嘗試未全部成功。`.trim();
+      outcome.loopReason = `${outcome.loopReason || ''} 实際输出验证或編码嘗试未全部成功。`.trim();
     }
   }
   for (const error of outcome.errors) {
@@ -864,7 +864,7 @@ export function compareMethods(fixedBudget, smartpressClosedLoop) {
       comparable: false,
       outcome: null,
       criterion: null,
-      reason: '其中一個方法未成功完成，唔納入勝平負。'
+      reason: '其中一个方法未成功完成，不納入胜平負。'
     };
   }
   const comparison = {
@@ -920,14 +920,14 @@ export function compareMethods(fixedBudget, smartpressClosedLoop) {
 
 function armAvailability(arm, environment, options) {
   if (arm.id === 'storage-av1' && options.skipAv1) {
-    return { status: 'skipped', reason: '--skip-av1 明確略過手動 AV1 arm。' };
+    return { status: 'skipped', reason: '--skip-av1 明确略过手动 AV1 arm。' };
   }
   if (arm.id === 'storage-av1' && !isCodecAvailable('av1', new Set(environment.relevantEncoders.map((entry) => entry.split(':')[1])))) {
     return { status: 'skipped', reason: 'FFmpeg 未提供 libsvtav1／libaom-av1／librav1e。' };
   }
   if (arm.id === 'storage-av1') return { status: 'available', reason: null };
   if (!environment.relevantEncoders.some((entry) => entry === `${arm.expectedCodec}:${arm.requiredEncoder}`)) {
-    return { status: 'failed', reason: `缺少 ${arm.requiredEncoder}；唔以其他 codec 冒充 ${arm.expectedCodec}。` };
+    return { status: 'failed', reason: `缺少 ${arm.requiredEncoder}；不以其他 codec 冒充 ${arm.expectedCodec}。` };
   }
   return { status: 'available', reason: null };
 }
@@ -987,7 +987,7 @@ async function runBenchmark(prepared, options, environment, temporaryDirectory, 
               availableEncoders
             });
             if (policy.codec !== arm.expectedCodec) {
-              throw new Error(`${arm.id} 預期 ${arm.expectedCodec}，但 policy 選擇 ${policy.codec}；拒絕當作成功。`);
+              throw new Error(`${arm.id} 预期 ${arm.expectedCodec}，但 policy 选择 ${policy.codec}；拒絕当作成功。`);
             }
             initialRecommendation = recommendTargetSizeParameters({
               baseRecommendation: item.baseRecommendation,
@@ -1186,13 +1186,13 @@ export function compactMarkdown(report) {
   const lines = [
     '## SmartPress Target Size / Codec Auto Benchmark',
     '',
-    `- Corpus：**development corpus**；本機同 ECS 都唔係 unseen test。--full 加入完整 real-manifest 後仍屬 development corpus。`,
-    `- 環境：**${environment.label}**（${environment.platform}；Node ${environment.node}）。`,
+    `- Corpus：**development corpus**；本机和 ECS 都不是 unseen test。--full 加入完整 real-manifest 后仍属 development corpus。`,
+    `- 环境：**${environment.label}**（${environment.platform}；Node ${environment.node}）。`,
     `- FFmpeg：\`${environment.ffmpegVersion || 'unavailable'}\`；VMAF filter：${environment.vmafFilterAvailable ? 'available' : 'unavailable'}。`,
-    `- 素材：\`data/benchmark/flower.mp4\`（MDN，CC0）；\`${corpus.manifestPath}\`（Mixkit，${corpus.selectedManifestCount}/${corpus.manifestCount} 條）；另有 1 條本腳本生成嘅 synthetic audio fixture。逐條 URL／license 見 JSON。`,
-    `- 設定：ratios=${options.ratios.join(',')}；repetitions=${options.repetitions}；skip-av1=${options.skipAv1}；target 必須 >1 MiB 且 <原片。`,
-    `- 畫質門檻：balanced SSIM≥${QUALITY_TARGETS.balanced.ssim}、VMAF≥${QUALITY_TARGETS.balanced.vmaf}（有 VMAF 分數時；缺少 VMAF 沿用現有 SSIM 邏輯）。`,
-    `- Cases：${summary.overall.videoCount} 條影片／${summary.overall.targetCaseCount} 個 target；ready ${summary.overall.readyTargetCount}、skipped ${summary.overall.skippedTargetCount}、failed ${summary.overall.failedTargetCount}。`,
+    `- 素材：\`data/benchmark/flower.mp4\`（MDN，CC0）；\`${corpus.manifestPath}\`（Mixkit，${corpus.selectedManifestCount}/${corpus.manifestCount} 條）；另有 1 條本脚本生成的 synthetic audio fixture。逐條 URL／license 見 JSON。`,
+    `- 设定：ratios=${options.ratios.join(',')}；repetitions=${options.repetitions}；skip-av1=${options.skipAv1}；target 必须 >1 MiB 且 <原片。`,
+    `- 画质门槛：balanced SSIM≥${QUALITY_TARGETS.balanced.ssim}、VMAF≥${QUALITY_TARGETS.balanced.vmaf}（有 VMAF 分数时；缺少 VMAF 沿用现有 SSIM 邏輯）。`,
+    `- Cases：${summary.overall.videoCount} 條影片／${summary.overall.targetCaseCount} 个 target；ready ${summary.overall.readyTargetCount}、skipped ${summary.overall.skippedTargetCount}、failed ${summary.overall.failedTargetCount}。`,
     '',
     '| Cap | Codec arm | n F/C | 命中率 F/C | 中位超出比例 F/C | 中位 SSIM F/C | 中位 VMAF F/C | 平均 attempts F/C | Closed vs Fixed W/T/L |',
     '|---:|---|---:|---:|---:|---:|---:|---:|---:|'
@@ -1206,9 +1206,9 @@ export function compactMarkdown(report) {
   }
   lines.push(
     '',
-    `- 結果：${summary.overall.completedMethodCount} 個方法完成、${summary.overall.failedMethodCount} 個方法失敗；closed-loop vs fixed 可比對 ${summary.overall.comparablePairCount} 對。`,
-    `- 命中率分母：成功完成嘅 runs。超出比例：max(0, actual-target)/target。Two-pass 嘅兩次 FFmpeg pass 計為 1 個 encoding attempt。`,
-    '- W/T/L 規則：先看 target 是否命中；兩者都未命中時較小 overshoot 勝；兩者都命中時先看 balanced quality pass，再以 VMAF（欠缺則 SSIM）較高者勝；VMAF 差≤0.1 或 SSIM 差≤0.0005 視平。',
+    `- 结果：${summary.overall.completedMethodCount} 个方法完成、${summary.overall.failedMethodCount} 个方法失败；closed-loop vs fixed 可比较 ${summary.overall.comparablePairCount} 對。`,
+    `- 命中率分母：成功完成的 runs。超出比例：max(0, actual-target)/target。Two-pass 的两次 FFmpeg pass 计为 1 个 encoding attempt。`,
+    '- W/T/L 规则：先看 target 是否命中；两者都未命中时较小 overshoot 胜；两者都命中时先看 balanced quality pass，再以 VMAF（欠缺则 SSIM）较高者胜；VMAF 差≤0.1 或 SSIM 差≤0.0005 视平。',
     `- JSON：\`${outputLabel}\``,
     `- Markdown：\`${options.markdown || report.options.markdownOutput || 'data/target-size-benchmark.md'}\``
   );

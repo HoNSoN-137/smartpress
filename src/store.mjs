@@ -22,7 +22,7 @@ export async function createStore(root) {
       const job = JSON.parse(await readFile(path.join(directories.jobs, name), 'utf8'));
       if (!TERMINAL_STATES.has(job.status)) {
         job.status = 'failed';
-        job.error = '服務重啟，任務已停止。請重新上傳。';
+        job.error = '服务重启，任务已停止。请重新上传。';
         job.updatedAt = new Date().toISOString();
       }
       jobs.set(job.id, job);

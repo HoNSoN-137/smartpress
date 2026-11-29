@@ -39,7 +39,7 @@ test('target-size budget reserves safety margin and subtracts audio from total b
 test('target-size budget rejects a size that cannot support minimum video quality', () => {
   assert.throws(
     () => calculateTargetSizeBudget({ durationSeconds: 600, targetSizeBytes: 1024, hasAudio: false }),
-    /目標檔案太小/
+    /目标文件太小/
   );
 });
 
@@ -54,7 +54,7 @@ test('target recommendation replaces CRF with two-pass ABR and explains the budg
   assert.equal('crf' in recommendation, false);
   assert.ok(recommendation.bitrateKbps > 0);
   assert.ok(recommendation.reasons.some((reason) => reason.includes('Two-pass ABR')));
-  assert.ok(recommendation.reasons.some((reason) => reason.includes('安全空間')));
+  assert.ok(recommendation.reasons.some((reason) => reason.includes('安全空间')));
   assert.ok(!recommendation.reasons.some((reason) => /\bCRF\b|AAC 128/.test(reason)));
   assert.ok(recommendation.reasons.some((reason) => reason.includes('AAC 96 kbps')));
 });
@@ -67,7 +67,7 @@ test('target recommendation lowers bitrate after an oversized result and can spe
   });
   const smaller = adjustTargetSizeRecommendation(recommendation, { compressedSize: recommendation.targetSizeBytes * 1.2 });
   assert.ok(smaller.bitrateKbps < recommendation.bitrateKbps);
-  assert.ok(smaller.reasons.at(-1).includes('超出目標'));
+  assert.ok(smaller.reasons.at(-1).includes('超出目标'));
 
   const higherQuality = adjustTargetSizeRecommendation(recommendation, { compressedSize: recommendation.targetSizeBytes * 0.8 }, { improveQuality: true });
   assert.ok(higherQuality.bitrateKbps > recommendation.bitrateKbps);
@@ -95,7 +95,7 @@ test('target-size storage auto uses H.265 two-pass ABR and exposes the codec rea
   assert.equal(recommendation.rateControl, 'two-pass-abr');
   assert.equal('crf' in recommendation, false);
   assert.ok(recommendation.codecReason.includes('Two-pass ABR'));
-  assert.ok(recommendation.reasons.some((reason) => reason.includes('儲存優先')));
+  assert.ok(recommendation.reasons.some((reason) => reason.includes('存储优先')));
 });
 
 test('target-size manual SVT-AV1 uses single-pass ABR and verifies size without unsupported VBV flags', () => {
@@ -118,8 +118,8 @@ test('target-size manual SVT-AV1 uses single-pass ABR and verifies size without 
   assert.equal(recommendation.rateControl, 'single-pass-abr');
   assert.equal(recommendation.vbvSupported, false);
   assert.equal('crf' in recommendation, false);
-  assert.ok(recommendation.codecReason.includes('單次 ABR'));
-  assert.ok(recommendation.codecReason.includes('核對實際大小'));
+  assert.ok(recommendation.codecReason.includes('单次 ABR'));
+  assert.ok(recommendation.codecReason.includes('核对实际大小'));
   assert.equal(recommendation.maxrateKbps, null);
   assert.equal(recommendation.bufsizeKbps, null);
   const adjusted = adjustTargetSizeRecommendation(recommendation, {
@@ -243,7 +243,7 @@ for (const config of [
       assert.equal(outputProbe.videoCodec, config.codec === 'h265' ? 'hevc' : 'av1');
       const codecEvidence = completed.explanation.parameterEvidence.find((item) => item.parameter === 'codec');
       assert.equal(codecEvidence.basis, 'codec-policy');
-      assert.ok(codecEvidence.evidence.some((text) => text.includes(config.choice === 'auto' ? '自動選擇' : '用戶進階指定')));
+      assert.ok(codecEvidence.evidence.some((text) => text.includes(config.choice === 'auto' ? '自动选择' : '用户进阶指定')));
       assert.equal(completed.explanation.provenance.externalLlmUsed, false);
     } finally {
       await rm(directory, { recursive: true, force: true });

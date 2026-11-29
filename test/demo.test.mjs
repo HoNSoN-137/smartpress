@@ -27,7 +27,7 @@ test('demo CLI validates URL, timeout, strategy and cleanup combinations', () =>
   assert.throws(() => parseArguments(['--strategy=external-ai']), /strategy/);
   assert.throws(() => parseArguments(['--cleanup']), /--temp/);
   assert.throws(() => parseArguments(['--temp', '--output-dir=data/demo']), /output-dir/);
-  assert.throws(() => parseArguments(['--base-url=https://user:pass@example.com']), /使用者名稱或密碼/);
+  assert.throws(() => parseArguments(['--base-url=https://user:pass@example.com']), /用户名称或密码/);
   assert.throws(() => parseArguments(['--job-timeout=1']), /至少 5 秒/);
 });
 

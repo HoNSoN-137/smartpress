@@ -223,7 +223,7 @@ function normalizeBaseUrl(value) {
     throw new UsageError('base URL 只支援 HTTP 或 HTTPS。');
   }
   if (parsed.username || parsed.password) {
-    throw new UsageError('base URL 不可包含使用者名稱或密碼。');
+    throw new UsageError('base URL 不可包含用户名称或密码。');
   }
   if (parsed.search || parsed.hash) {
     throw new UsageError('base URL 不可包含查詢參數或 fragment。');
@@ -367,7 +367,7 @@ async function runCommand(command, argumentsList, { label, signal, timeoutMs = 1
     if (error.killed) {
       throw new DemoError(`${label || command} 逾時（${Math.round(timeoutMs / 1000)} 秒）。`, { kind: 'timeout' });
     }
-    throw new DemoError(`${label || command} 失敗：${cleanMessage(error.stderr || error.message)}`);
+    throw new DemoError(`${label || command} 失败：${cleanMessage(error.stderr || error.message)}`);
   }
 }
 
@@ -543,7 +543,7 @@ async function apiRequest(baseUrl, pathname, {
     if (signal?.aborted) throw abortReason(signal, '演示已取消。');
     if (controller.signal.aborted) throw timeoutError;
     if (error instanceof DemoError) throw error;
-    throw new DemoError(`${label} 連線失敗：${cleanMessage(error.message)}`, { kind: 'network' });
+    throw new DemoError(`${label} 連線失败：${cleanMessage(error.message)}`, { kind: 'network' });
   } finally {
     clearTimeout(timer);
     signal?.removeEventListener('abort', onRunAbort);
@@ -658,7 +658,7 @@ async function pollJob(baseUrl, jobId, run, options, signal) {
       });
     } catch (error) {
       if (['network', 'timeout'].includes(error.kind) && Date.now() < deadline) {
-        console.log(`  輪詢暫時失敗，將重試：${cleanMessage(error.message, 240)}`);
+        console.log(`  輪詢暫時失败，將重試：${cleanMessage(error.message, 240)}`);
         await wait(Math.min(pollIntervalMs, deadline - Date.now()), signal);
         continue;
       }
@@ -678,7 +678,7 @@ async function pollJob(baseUrl, jobId, run, options, signal) {
 
     if (job.status === 'completed') return job;
     if (job.status === 'failed') {
-      throw new DemoError(`伺服器 job ${jobId} 失敗：${cleanMessage(job.error || '伺服器沒有提供錯誤原因')}`);
+      throw new DemoError(`伺服器 job ${jobId} 失败：${cleanMessage(job.error || '伺服器沒有提供錯誤原因')}`);
     }
     if (job.status === 'cancelled') {
       throw new DemoError(`伺服器 job ${jobId} 已取消。`);
@@ -1020,7 +1020,7 @@ async function cleanupContext(context, options) {
       await rm(context.tempDirectory, { recursive: true, force: true });
     }
   } catch (error) {
-    console.error(`警告：臨時檔清理失敗：${cleanMessage(error.message)}`);
+    console.error(`警告：臨時檔清理失败：${cleanMessage(error.message)}`);
     console.error(`請手動檢查：${context.tempDirectory}`);
   }
 }
@@ -1144,7 +1144,7 @@ async function runCli() {
     const completed = context.summary.totals.completedJobs;
     console.log(`\nAPI 演示完成：${completed}/${context.summary.totals.plannedJobs} 個 job 完成，1 MiB 上限通過 ${passed}/${completed}，畫質門檻通過 ${qualityPassed}/${completed}。`);
     if (!context.summary.totals.allTargetsPassed) {
-      console.log('注意：有 completed job 未通過 1 MiB 上限；這不是 API 失敗，答辯時應據實顯示 target passed=false。');
+      console.log('注意：有 completed job 未通過 1 MiB 上限；這不是 API 失败，答辯時應據實顯示 target passed=false。');
     }
     if (!context.summary.totals.allQualityPassed) {
       console.log('注意：大小達標唔等於畫質達標；有 completed job 未通過 SSIM／VMAF 門檻，答辯時應分開報告。');
@@ -1204,7 +1204,7 @@ if (isMainModule) {
     if (error instanceof UsageError) {
       console.error(`參數錯誤：${error.message}\n\n${usage}`);
     } else {
-      console.error(`\n演示失敗：${cleanMessage(error.message)}`);
+      console.error(`\n演示失败：${cleanMessage(error.message)}`);
     }
     process.exitCode = error.exitCode || 1;
   });

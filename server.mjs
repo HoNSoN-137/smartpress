@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { mediaKind, detectEncoders } from './src/analyzer.mjs';
 import { CompressionQueue } from './src/compressor.mjs';
 import { ModelArtsClient, readModelArtsConfig } from './src/modelarts.mjs';
-import { EduVlmClient, readEduVlmConfig } from './src/edu-vlm.mjs';
+import { createExternalVlmClient, readExternalVlmConfig } from './src/maas-vlm.mjs';
 import { SEMANTIC_SCHEMA_VERSION } from './src/semantic-schema.mjs';
 import { createStore } from './src/store.mjs';
 import { CODEC_PROFILES, CODECS, isCodecAvailable } from './src/codec-policy.mjs';
@@ -29,7 +29,7 @@ async function loadLocalEnv() {
   for (const line of contents.split(/\r?\n/)) {
     const trimmed = line.trim();
     if (!trimmed || trimmed.startsWith('#')) continue;
-    const separator = trimmed.indexOf('=');
+    const separator = trimmed.indexOf('=') >= 0 ? trimmed.indexOf('=') : trimmed.indexOf('＝');
     if (separator < 1) continue;
     const key = trimmed.slice(0, separator).trim();
     if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(key) || process.env[key] !== undefined) continue;
@@ -56,8 +56,8 @@ const vmafThreads = Number.isFinite(configuredVmafThreads) && configuredVmafThre
 const store = await createStore(dataDirectory);
 const modelArtsConfig = readModelArtsConfig();
 const modelArtsClient = modelArtsConfig.configured ? new ModelArtsClient(modelArtsConfig) : null;
-const eduVlmConfig = readEduVlmConfig();
-const eduVlmClient = eduVlmConfig.configured ? new EduVlmClient(eduVlmConfig) : null;
+const externalVlmConfig = readExternalVlmConfig();
+const externalVlmClient = createExternalVlmClient(externalVlmConfig);
 const queue = new CompressionQueue({
   store,
   maxConcurrent: maxConcurrentJobs,
@@ -70,12 +70,12 @@ const queue = new CompressionQueue({
     modelId: modelArtsConfig.modelId,
     serviceId: modelArtsConfig.serviceId
   },
-  eduVlmClient,
-  eduVlmOptions: {
-    sampleCount: eduVlmConfig.sampleCount,
-    modelId: eduVlmConfig.model,
-    triggerConfidence: eduVlmConfig.triggerConfidence,
-    triggerAgreement: eduVlmConfig.triggerAgreement
+  vlmClient: externalVlmClient,
+  vlmOptions: {
+    sampleCount: externalVlmConfig.sampleCount,
+    modelId: externalVlmConfig.model,
+    triggerConfidence: externalVlmConfig.triggerConfidence,
+    triggerAgreement: externalVlmConfig.triggerAgreement
   }
 });
 
@@ -155,13 +155,13 @@ async function streamFile(response, file, { downloadName, contentType } = {}) {
     if (response.req.method === 'HEAD') response.end();
     else createReadStream(file).pipe(response);
   } catch {
-    sendJson(response, 404, { error: '找不到檔案。' });
+    sendJson(response, 404, { error: '找不到文件。' });
   }
 }
 
 async function saveUpload(request, destination, maximumBytes) {
   const declaredLength = Number(request.headers['content-length'] || 0);
-  if (declaredLength > maximumBytes) throw new Error('檔案超過上傳上限。');
+  if (declaredLength > maximumBytes) throw new Error('文件超过上传上限。');
   const handle = await open(destination, 'wx');
   let size = 0;
   try {
@@ -169,7 +169,7 @@ async function saveUpload(request, destination, maximumBytes) {
       size += chunk.length;
       if (size > maximumBytes) {
         request.destroy();
-        throw new Error('檔案超過上傳上限。');
+        throw new Error('文件超过上传上限。');
       }
       await handle.write(chunk);
     }
@@ -188,8 +188,16 @@ async function handleRequest(request, response) {
     sendJson(response, 200, {
       ok: true,
       service: 'smartpress',
-      version: '0.10.0',
-      strategies: ['features', 'v4-modelarts', 'modelarts-only', 'modelarts-edu', 'edu-only'],
+      version: '0.10.1',
+      strategies: ['features', 'v4-modelarts', 'modelarts-only', 'modelarts-edu', 'edu-only', 'ai-led'],
+      decisionModes: {
+        aiLed: {
+          enabled: Boolean(externalVlmClient),
+          numericAuthority: 'external-vlm-constrained',
+          schemaVersion: '1.0',
+          fallback: 'semantic-rule-policy'
+        }
+      },
       goals: ['smallest', 'balanced', 'quality', 'target'],
       targetSize: {
         videoOnly: true,
@@ -226,13 +234,15 @@ async function handleRequest(request, response) {
         modelId: modelArtsConfig.modelId,
         serviceId: modelArtsConfig.serviceId
       },
-      eduVlm: {
-        configured: eduVlmConfig.configured,
-        model: eduVlmConfig.model,
-        endpoint: eduVlmConfig.endpoint,
-        triggerConfidence: eduVlmConfig.triggerConfidence,
-        triggerAgreement: eduVlmConfig.triggerAgreement,
-        sampleFrames: eduVlmConfig.sampleCount
+      externalVlm: {
+        configured: externalVlmConfig.configured,
+        provider: externalVlmConfig.provider,
+        providerLabel: externalVlmConfig.providerLabel,
+        model: externalVlmConfig.model,
+        endpoint: externalVlmConfig.endpoint,
+        triggerConfidence: externalVlmConfig.triggerConfidence,
+        triggerAgreement: externalVlmConfig.triggerAgreement,
+        sampleFrames: externalVlmConfig.sampleCount
       }
     });
     return;
@@ -244,13 +254,13 @@ async function handleRequest(request, response) {
     try {
       originalName = decodeURIComponent(rawName);
     } catch {
-      sendJson(response, 400, { error: '檔案名稱格式不正確。' });
+      sendJson(response, 400, { error: '文件名称格式不正确。' });
       return;
     }
     originalName = path.basename(originalName);
     const kind = mediaKind(originalName);
     if (!kind) {
-      sendJson(response, 415, { error: '請上傳 JPG、PNG、WebP、MP4、MOV、MKV 或 WebM。' });
+      sendJson(response, 415, { error: '请上传 JPG、PNG、WebP、MP4、MOV、MKV 或 WebM。' });
       return;
     }
 
@@ -262,31 +272,31 @@ async function handleRequest(request, response) {
     const codecProfile = url.searchParams.get('codecProfile') || 'compatibility';
     const codecChoice = url.searchParams.get('codec') || 'auto';
     if (!['smallest', 'balanced', 'quality', 'target'].includes(goal) || !['original', '1080', '720', '480'].includes(resolution)) {
-      sendJson(response, 400, { error: '壓縮目標或解析度參數不正確。' });
+      sendJson(response, 400, { error: '压缩目标或分辨率参数不正确。' });
       return;
     }
     if (!Object.hasOwn(CODEC_PROFILES, codecProfile) || !['auto', ...Object.keys(CODECS)].includes(codecChoice)) {
-      sendJson(response, 400, { error: '編碼取向或進階編碼選擇不正確。' });
+      sendJson(response, 400, { error: '编码偏好或进阶编码选择不正确。' });
       return;
     }
-    if (!['features', 'v4-modelarts', 'modelarts-only', 'modelarts-edu', 'edu-only'].includes(strategy)) {
-      sendJson(response, 400, { error: '分析策略不正確。' });
+    if (!['features', 'v4-modelarts', 'modelarts-only', 'modelarts-edu', 'edu-only', 'ai-led'].includes(strategy)) {
+      sendJson(response, 400, { error: '分析策略不正确。' });
       return;
     }
     if (!Object.hasOwn(QUALITY_PROFILES, qualityMode)) {
-      sendJson(response, 400, { error: '畫質驗證模式不正確。' });
+      sendJson(response, 400, { error: '画质验证模式不正确。' });
       return;
     }
-    if (strategy !== 'features' && strategy !== 'edu-only' && !modelArtsClient) {
-      sendJson(response, 503, { error: 'ModelArts 策略尚未設定推論服務或認證憑據。' });
+    if (!['features', 'edu-only', 'ai-led'].includes(strategy) && !modelArtsClient) {
+      sendJson(response, 503, { error: 'ModelArts 策略尚未设定推理服务或认证凭据。' });
       return;
     }
-    if (['modelarts-edu', 'edu-only'].includes(strategy) && !eduVlmClient) {
-      sendJson(response, 503, { error: 'Edu VLM 深度分析尚未設定 EDU_API。' });
+    if (['modelarts-edu', 'edu-only', 'ai-led'].includes(strategy) && !externalVlmClient) {
+      sendJson(response, 503, { error: `${externalVlmConfig.providerLabel} 深度分析尚未设定 ${externalVlmConfig.credentialName}。` });
       return;
     }
     if (kind === 'video' && codecChoice !== 'auto' && !isCodecAvailable(codecChoice, await detectEncoders())) {
-      sendJson(response, 503, { error: `FFmpeg 未提供所選嘅 ${CODECS[codecChoice].label} 編碼器。` });
+      sendJson(response, 503, { error: `FFmpeg 未提供所选的 ${CODECS[codecChoice].label} 编码器。` });
       return;
     }
 
@@ -295,11 +305,11 @@ async function handleRequest(request, response) {
       const targetSizeMb = Number(url.searchParams.get('targetSizeMb'));
       const maximumTargetMb = maxUploadBytes / 1024 / 1024;
       if (kind !== 'video') {
-        sendJson(response, 400, { error: '指定檔案大小模式目前只支援影片。' });
+        sendJson(response, 400, { error: '指定文件大小模式目前只支持影片。' });
         return;
       }
       if (!Number.isFinite(targetSizeMb) || targetSizeMb < 1 || targetSizeMb > maximumTargetMb) {
-        sendJson(response, 400, { error: `目標大小必須介乎 1 至 ${maximumTargetMb} MB。` });
+        sendJson(response, 400, { error: `目标大小必须介于 1 至 ${maximumTargetMb} MB。` });
         return;
       }
       targetSizeBytes = Math.round(targetSizeMb * 1024 * 1024);
@@ -312,7 +322,7 @@ async function handleRequest(request, response) {
       const size = await saveUpload(request, inputPath, maxUploadBytes);
       if (targetSizeBytes && targetSizeBytes >= size) {
         await rm(inputPath, { force: true });
-        sendJson(response, 400, { error: '目標大小必須細過原片；原片已經符合指定上限。' });
+        sendJson(response, 400, { error: '目标大小必须小于原片；原片已经符合指定上限。' });
         return;
       }
       const job = await store.create({
@@ -350,7 +360,7 @@ async function handleRequest(request, response) {
     const [, id, action] = jobMatch;
     const job = store.get(id);
     if (!job) {
-      sendJson(response, 404, { error: '找不到任務。' });
+      sendJson(response, 404, { error: '找不到任务。' });
       return;
     }
 
@@ -360,7 +370,7 @@ async function handleRequest(request, response) {
     }
     if (request.method === 'POST' && pathname.endsWith('/cancel')) {
       const cancelled = queue.cancel(id);
-      sendJson(response, cancelled ? 200 : 409, cancelled ? { ok: true } : { error: '任務已結束或正在驗證，無法取消。' });
+      sendJson(response, cancelled ? 200 : 409, cancelled ? { ok: true } : { error: '任务已结束或正在验证，无法取消。' });
       return;
     }
     if (request.method === 'GET' && action === 'original') {
@@ -393,7 +403,7 @@ async function handleRequest(request, response) {
     }
   }
 
-  sendJson(response, 404, { error: '找不到端點。' });
+  sendJson(response, 404, { error: '找不到端点。' });
 }
 
 const server = createServer((request, response) => {
@@ -405,6 +415,10 @@ const server = createServer((request, response) => {
   });
 });
 
-server.listen(port, '0.0.0.0', () => {
-  console.log(`SmartPress listening on http://localhost:${port}`);
+// 默认只监听回环地址：公网入口一律经 Nginx 反向代理，避免 3000 端口被直连绕过边界。
+// 需要局域网直连时显式设置 HOST=0.0.0.0。
+const host = process.env.HOST || '127.0.0.1';
+
+server.listen(port, host, () => {
+  console.log(`SmartPress listening on http://${host}:${port}`);
 });

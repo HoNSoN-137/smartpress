@@ -38,7 +38,7 @@ function execute(command, args, timeoutMs = 120000) {
     const timer = setTimeout(() => {
       settled = true;
       child.kill('SIGKILL');
-      reject(new Error('畫質計算逾時。'));
+      reject(new Error('画质计算超时。'));
     }, timeoutMs);
 
     child.stderr.on('data', (chunk) => stderr.push(chunk));
@@ -113,7 +113,7 @@ async function calculateVmaf(original, compressed, ffmpegPath, enabled, {
     const report = JSON.parse(await readFile(reportPath, 'utf8'));
     const score = report.pooled_metrics?.vmaf?.mean ?? null;
     if (throwOnError && (typeof score !== 'number' || !Number.isFinite(score))) {
-      throw new Error('FFmpeg VMAF 報告沒有有效分數。');
+      throw new Error('FFmpeg VMAF 报告没有有效分数。');
     }
     return score;
   } catch (error) {
@@ -200,9 +200,9 @@ async function calculateLongVideoQuality({
     const vmaf = results[1].status === 'fulfilled' ? results[1].value : null;
 
     if (results[0].status === 'rejected') errors.ssim = errorMessage(results[0].reason);
-    else if (ssim === null) errors.ssim = 'FFmpeg SSIM 輸出沒有有效分數。';
+    else if (ssim === null) errors.ssim = 'FFmpeg SSIM 输出没有有效分数。';
     if (results[1].status === 'rejected') errors.vmaf = errorMessage(results[1].reason);
-    else if (enableVmaf && vmaf === null) errors.vmaf = 'FFmpeg VMAF 輸出沒有有效分數。';
+    else if (enableVmaf && vmaf === null) errors.vmaf = 'FFmpeg VMAF 输出没有有效分数。';
 
     if (Object.keys(errors).length) {
       failures.push({ ...segment, errors });
@@ -259,6 +259,23 @@ function fullVideoQualitySampling({ originalProbe, ssim, vmaf, qualityMode, vmaf
   };
 }
 
+export function sizeDelta(originalSize, compressedSize) {
+  const original = Number(originalSize);
+  const compressed = Number(compressedSize);
+  if (!Number.isFinite(original) || original <= 0 || !Number.isFinite(compressed)) {
+    return { sizeReductionPercent: 0, sizeGrowth: false, expandedPercent: 0 };
+  }
+  const rawReduction = (1 - compressed / original) * 100;
+  const grew = compressed >= original;
+  return {
+    // 真实的缩减百分比；文件变大时为负值，绝不用 0 掩盖增长。
+    sizeReductionPercent: Number(rawReduction.toFixed(4)),
+    // 是否出现「压缩后反而更大」，上层据此判失败并给出建议。
+    sizeGrowth: grew,
+    expandedPercent: grew ? Number((((compressed / original) - 1) * 100).toFixed(4)) : 0
+  };
+}
+
 export async function calculateMetrics({
   original,
   compressed,
@@ -290,7 +307,7 @@ export async function calculateMetrics({
     return {
       originalSize,
       compressedSize,
-      sizeReductionPercent: originalSize ? Math.max(0, (1 - compressedSize / originalSize) * 100) : 0,
+      ...sizeDelta(originalSize, compressedSize),
       ssim: quality.ssim,
       vmaf: quality.vmaf,
       originalDuration: originalProbe.duration,
@@ -316,7 +333,7 @@ export async function calculateMetrics({
   return {
     originalSize,
     compressedSize,
-    sizeReductionPercent: originalSize ? Math.max(0, (1 - compressedSize / originalSize) * 100) : 0,
+    ...sizeDelta(originalSize, compressedSize),
     ssim,
     vmaf,
     originalDuration: originalProbe.duration,

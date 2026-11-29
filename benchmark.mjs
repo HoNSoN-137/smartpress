@@ -4,13 +4,18 @@ import os from 'node:os';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { promisify } from 'node:util';
-import { analyzeMedia, probeMedia } from './src/analyzer.mjs';
+import { analyzeMedia, detectEncoders, probeMedia } from './src/analyzer.mjs';
 import { calculateMetrics } from './src/metrics.mjs';
 import { recommendHybridParameters } from './src/hybrid-recommender.mjs';
 import { inferMediaWithModelArts, ModelArtsClient, readModelArtsConfig } from './src/modelarts.mjs';
 import { recommendModelArtsParameters } from './src/modelarts-recommender.mjs';
 import { recommendParameters } from './src/recommender.mjs';
 import { needsQualityRefinement, QUALITY_TARGETS, refineVideoRecommendation } from './src/compressor.mjs';
+import { createExternalVlmClient, readExternalVlmConfig } from './src/maas-vlm.mjs';
+import { inferMediaWithEduVlm } from './src/edu-vlm.mjs';
+import { recommendAiLedParameters } from './src/ai-led-recommender.mjs';
+import { applyCodecPolicy, selectCodecPolicy } from './src/codec-policy.mjs';
+import { buildLabelPriorSemantics, SEMANTIC_LABELS as SEMANTIC_LABEL_TEXT } from './src/semantic-schema.mjs';
 
 const execFileAsync = promisify(execFile);
 const root = process.cwd();
@@ -26,9 +31,17 @@ const corpusManifestPath = path.resolve(root, optionValue('manifest') || (
 ));
 const mockModelArts = process.argv.includes('--mock-modelarts');
 const includeModelArts = process.argv.includes('--with-modelarts') || mockModelArts;
+const mockAiLed = process.argv.includes('--mock-ai-led');
+const includeAiLed = process.argv.includes('--with-ai-led') || mockAiLed;
+const clipLimit = Math.max(1, Number(optionValue('limit')) || Number.MAX_SAFE_INTEGER);
 const modelArtsConfig = readModelArtsConfig();
 const modelArtsClient = mockModelArts ? null : includeModelArts ? new ModelArtsClient(modelArtsConfig) : null;
 const modelArtsSampleFrames = Number(process.env.MODELARTS_SAMPLE_FRAMES || 3);
+const externalVlmConfig = readExternalVlmConfig();
+const externalVlmClient = includeAiLed && !mockAiLed ? createExternalVlmClient(externalVlmConfig) : null;
+if (includeAiLed && !mockAiLed && !externalVlmClient) {
+  throw new Error(`AI-led benchmark 需要设置 ${externalVlmConfig.credentialName}。`);
+}
 const temporaryDirectory = await mkdtemp(path.join(os.tmpdir(), 'smartpress-benchmark-'));
 const baselineVideo = {
   codec: 'libx264',
@@ -177,14 +190,22 @@ async function benchmarkRecommendationVideo({ name, input, metadata, inference, 
     extractionMs: rounded(inference.extractionMs, 1),
     inferenceMs: rounded(inference.inferenceMs, 1),
     analysisMs: rounded(analysisMs, 1),
+    usage: inference.usage || null,
     scores: inference.scores,
     samples: inference.samples,
     parameters: {
+      codec: finalRecommendation.codec,
+      codecChoice: finalRecommendation.codecChoice || null,
+      codecLabel: finalRecommendation.codecLabel || null,
+      rateControl: finalRecommendation.rateControl || 'crf',
       crf: finalRecommendation.crf,
       preset: finalRecommendation.preset,
       audioBitrate: finalRecommendation.audioBitrate
     },
     initialParameters: {
+      codec: recommendation.codec,
+      codecChoice: recommendation.codecChoice || null,
+      rateControl: recommendation.rateControl || 'crf',
       crf: recommendation.crf,
       preset: recommendation.preset,
       audioBitrate: recommendation.audioBitrate
@@ -211,7 +232,7 @@ const CATEGORY_LABELS = {
 function mockSemanticLabel(name, category) {
   if (CATEGORY_LABELS[category]) return CATEGORY_LABELS[category];
   if (name.includes('文字')) return 'text_screen';
-  if (name.includes('高動態')) return 'high_motion';
+  if (name.includes('高动态')) return 'high_motion';
   if (name.includes('暗光')) return 'low_light';
   if (name.includes('自然')) return 'nature_detail';
   return 'portrait';
@@ -282,6 +303,115 @@ async function benchmarkSemanticArms(name, input, analysis, v4AnalysisMs, catego
     analysisMs: v4AnalysisMs + inference.totalMs
   });
   return { modelArtsOnly, hybrid };
+}
+
+function createMockAiLedClient(name, category) {
+  const label = mockSemanticLabel(name, category);
+  const settings = {
+    text_screen: { codec: 'h264', crf: 20, preset: 'medium', audioBitrate: 128 },
+    portrait: { codec: 'h264', crf: 21, preset: 'medium', audioBitrate: 128 },
+    nature_detail: { codec: 'h265', crf: 20, preset: 'slow', audioBitrate: 128 },
+    high_motion: { codec: 'h264', crf: 21, preset: 'fast', audioBitrate: 128 },
+    low_light: { codec: 'h264', crf: 19, preset: 'medium', audioBitrate: 128 },
+    city_motion: { codec: 'h264', crf: 21, preset: 'fast', audioBitrate: 128 },
+    crowd_motion: { codec: 'h264', crf: 21, preset: 'fast', audioBitrate: 128 },
+    general: { codec: 'h264', crf: 22, preset: 'medium', audioBitrate: 128 }
+  }[label];
+  return {
+    async analyze() {
+      const confidence = 0.9;
+      return {
+        provider: 'local-mock-ai-led',
+        providerLabel: 'Local mock AI-led VLM',
+        modelId: 'local-mock-ai-led-v1',
+        label,
+        scenarioLabel: SEMANTIC_LABEL_TEXT[label],
+        confidence,
+        semanticProfile: buildLabelPriorSemantics({ label, confidence }, { provider: 'local-mock-ai-led', modelId: 'local-mock-ai-led-v1' }),
+        summary: `Deterministic local mock decision for ${label}; not a real model inference.`,
+        frameCount: 3,
+        frameAgreement: 1,
+        extractionMs: 1,
+        inferenceMs: 1,
+        totalMs: 2,
+        samples: [],
+        decision: {
+          schemaVersion: '1.0',
+          mediaKind: 'video',
+          confidence: 0.88,
+          rationale: [`Local mock policy protects visible ${label} content within bounded CRF and codec settings.`],
+          evidence: ['Mock evidence for pipeline validation only.'],
+          video: settings
+        }
+      };
+    }
+  };
+}
+
+async function benchmarkAiLed(name, input, analysis, category) {
+  const startedAt = performance.now();
+  try {
+    const availableEncoders = await detectEncoders();
+    const inference = await inferMediaWithEduVlm({
+      file: input,
+      kind: 'video',
+      metadata: analysis.metadata,
+      client: mockAiLed ? createMockAiLedClient(name, category) : externalVlmClient,
+      sampleCount: mockAiLed ? 3 : externalVlmConfig.sampleCount,
+      decisionMode: 'parameters',
+      goal: 'balanced',
+      resolution: 'original',
+      availableEncoders
+    });
+    const baseRecommendation = recommendAiLedParameters({
+      kind: 'video',
+      inference,
+      metadata: analysis.metadata,
+      goal: 'balanced',
+      resolution: 'original',
+      providerLabel: mockAiLed ? 'Local mock AI-led VLM' : externalVlmConfig.providerLabel
+    });
+    const codecPolicy = selectCodecPolicy({
+      profile: 'compatibility',
+      requestedCodec: baseRecommendation.codecChoice,
+      requestedBy: 'ai',
+      metadata: analysis.metadata,
+      features: null,
+      targetSizeMode: false,
+      availableEncoders
+    });
+    const recommendation = applyCodecPolicy(baseRecommendation, codecPolicy, { preserveAiDecision: true });
+    const result = await benchmarkRecommendationVideo({
+      name,
+      input,
+      metadata: analysis.metadata,
+      inference,
+      recommendation,
+      suffix: 'ai-led',
+      analysisMs: inference.totalMs
+    });
+    return {
+      ...result,
+      status: 'completed',
+      decisionSchemaVersion: recommendation.decision.schemaVersion,
+      numericAuthority: recommendation.decision.numericAuthority,
+      decisionConfidence: recommendation.decision.confidence,
+      decisionRationale: recommendation.decision.rationale,
+      decisionEvidence: recommendation.decision.evidence,
+      decisionFallbackUsed: false,
+      totalWallMs: rounded(performance.now() - startedAt, 1)
+    };
+  } catch (error) {
+    return {
+      name,
+      strategy: 'ai-led',
+      status: 'failed',
+      provider: mockAiLed ? 'local-mock-ai-led' : externalVlmConfig.provider,
+      modelId: mockAiLed ? 'local-mock-ai-led-v1' : externalVlmConfig.model,
+      error: String(error.message || error).slice(0, 500),
+      totalWallMs: rounded(performance.now() - startedAt, 1)
+    };
+  }
 }
 
 async function benchmarkVideo(name, input, synthetic, source = null, license = null, category = null, provenance = null) {
@@ -409,10 +539,19 @@ async function benchmarkVideo(name, input, synthetic, source = null, license = n
     result.hybridVsSmartpress = comparison(finalSmartpressMetrics, result.hybrid);
     result.hybridVsModelArtsOnly = comparison(result.modelArtsOnly, result.hybrid);
   }
+  if (includeAiLed) {
+    result.aiLed = await benchmarkAiLed(name, input, analysis, category);
+    if (result.aiLed.status === 'completed') {
+      result.aiLedVsV4 = comparison(finalSmartpressMetrics, result.aiLed);
+      if (result.hybrid) result.aiLedVsHybrid = comparison(result.hybrid, result.aiLed);
+      if (result.modelArtsOnly) result.aiLedVsModelArtsOnly = comparison(result.modelArtsOnly, result.aiLed);
+    }
+  }
   return result;
 }
 
 function formatBytes(bytes) {
+  if (!Number.isFinite(bytes)) return 'N/A';
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
@@ -482,8 +621,44 @@ function classificationSummary(results) {
   };
 }
 
+function aiLedClassificationSummary(results) {
+  const categoryLabels = {
+    'nature/detail': 'nature_detail',
+    'city/traffic': 'city_motion',
+    'people/talking-head': 'portrait',
+    'sports/high-motion': 'high_motion',
+    'night/low-light': 'low_light',
+    'water/crowds': 'crowd_motion',
+    'text/screens': 'text_screen'
+  };
+  const attempted = results.filter((result) => categoryLabels[result.category] && result.aiLed);
+  const completed = attempted.filter((result) => result.aiLed.status === 'completed');
+  const labels = [...new Set(completed.map((result) => categoryLabels[result.category]))];
+  const perLabel = {};
+  let correct = 0;
+  for (const label of labels) {
+    const truePositive = completed.filter((result) => categoryLabels[result.category] === label && result.aiLed.semanticLabel === label).length;
+    const falsePositive = completed.filter((result) => categoryLabels[result.category] !== label && result.aiLed.semanticLabel === label).length;
+    const falseNegative = completed.filter((result) => categoryLabels[result.category] === label && result.aiLed.semanticLabel !== label).length;
+    const precision = truePositive + falsePositive ? truePositive / (truePositive + falsePositive) : 0;
+    const recall = truePositive + falseNegative ? truePositive / (truePositive + falseNegative) : 0;
+    const f1 = precision + recall ? 2 * precision * recall / (precision + recall) : 0;
+    perLabel[label] = { precision: rounded(precision, 6), recall: rounded(recall, 6), f1: rounded(f1, 6), support: truePositive + falseNegative };
+    correct += truePositive;
+  }
+  return {
+    attemptedLabeledCount: attempted.length,
+    completedLabeledCount: completed.length,
+    failedLabeledCount: attempted.length - completed.length,
+    accuracy: completed.length ? rounded(correct / completed.length, 6) : null,
+    macroF1: labels.length ? rounded(labels.reduce((sum, label) => sum + perLabel[label].f1, 0) / labels.length, 6) : null,
+    perLabel,
+    note: 'Accuracy uses completed labeled decisions only; failed decisions are reported separately. Labels with no completed support are excluded from macro-F1.'
+  };
+}
+
 function armSummary(results, key) {
-  const arms = results.map((result) => result[key]).filter(Boolean);
+  const arms = results.map((result) => result[key]).filter((arm) => arm && arm.status !== 'failed');
   const target = QUALITY_TARGETS.balanced;
   return {
     sampleCount: arms.length,
@@ -534,9 +709,9 @@ function experimentSummaryMarkdown(experiment) {
   const comparisonName = { hybridVsV4: 'Hybrid vs v4', modelArtsOnlyVsV4: 'ModelArts-only vs v4', hybridVsModelArtsOnly: 'Hybrid vs ModelArts-only' };
   const lines = [
     '',
-    `推論來源：${experiment.execution}`,
+    `推理来源：${experiment.execution}`,
     '',
-    '| 策略 | 素材數 | 壓縮後大小中位數 | 畫質達標率 | 重編率 | 分析 ms 中位數 | 編碼 ms 中位數 |',
+    '| 策略 | 素材数 | 压缩后大小中位数 | 画质达标率 | 重编码率 | 分析 ms 中位数 | 编码 ms 中位数 |',
     '|---|---:|---:|---:|---:|---:|---:|'
   ];
   for (const key of ['v4', 'hybrid', 'modelArtsOnly']) {
@@ -545,7 +720,7 @@ function experimentSummaryMarkdown(experiment) {
   }
   lines.push(
     '',
-    '| 配對比較 | 中位體積差 | 中位 SSIM 差 | 中位 VMAF 差 | 較細／較大／相同 | SSIM 較高／較低／相同 |',
+    '| 配对比较 | 中位体积差 | 中位 SSIM 差 | 中位 VMAF 差 | 较小／较大／相同 | SSIM 较高／较低／相同 |',
     '|---|---:|---:|---:|---|---:|---:|'
   );
   for (const key of ['hybridVsV4', 'modelArtsOnlyVsV4', 'hybridVsModelArtsOnly']) {
@@ -562,11 +737,61 @@ function experimentSummaryMarkdown(experiment) {
   return lines.join('\n');
 }
 
+function aiLedSummaryMarkdown(experiment) {
+  const lines = [
+    '',
+    '## AI-led controlled decision experiment',
+    '',
+    `- Execution: ${experiment.execution}`,
+    `- Provider/model: ${experiment.provider} / ${experiment.modelId}`,
+    `- Attempted: ${experiment.attemptedCount}; completed: ${experiment.completedCount}; failure rate: ${percent(experiment.failureRate)}`,
+    `- Token usage: ${experiment.tokenUsage?.totalTokens ?? 'N/A'} total (${experiment.tokenUsage?.promptTokens ?? 'N/A'} prompt + ${experiment.tokenUsage?.completionTokens ?? 'N/A'} completion); monetary cost is not inferred.`,
+    `- Semantic accuracy: ${percent(experiment.semanticClassification?.accuracy)} on ${experiment.semanticClassification?.completedLabeledCount ?? 'N/A'} completed labeled clips; macro-F1 ${experiment.semanticClassification?.macroF1?.toFixed(4) ?? 'N/A'}; ${experiment.semanticClassification?.failedLabeledCount ?? 'N/A'} labeled decisions failed.`,
+    `- Warning: ${experiment.warning}`,
+    '',
+    '| Arm | Clips | Median bytes | Median size reduction | Median SSIM | Median VMAF | Quality pass rate | Refinement rate |',
+    '|---|---:|---:|---:|---:|---:|---:|---:|'
+  ];
+  for (const [name, arm] of [['v4', experiment.v4], ['AI-led', experiment.aiLed]]) {
+    lines.push(`| ${name} | ${arm.sampleCount} | ${formatBytes(arm.medianCompressedBytes)} | ${arm.medianSizeReductionPercent === null ? 'N/A' : `${arm.medianSizeReductionPercent.toFixed(2)}%`} | ${metricLabel(arm.medianSsim)} | ${metricLabel(arm.medianVmaf)} | ${percent(arm.qualityPassRate)} | ${percent(arm.refinementRate)} |`);
+  }
+  const comparisons = [
+    ['AI-led vs v4', experiment.aiLedVsV4],
+    ...(experiment.aiLedVsHybrid ? [['AI-led vs hybrid', experiment.aiLedVsHybrid]] : []),
+    ...(experiment.aiLedVsModelArtsOnly ? [['AI-led vs ModelArts-only', experiment.aiLedVsModelArtsOnly]] : [])
+  ];
+  lines.push(
+    '',
+    '| Paired comparison | Median byte delta | Median SSIM delta | Median VMAF delta | Smaller/larger/equal |',
+    '|---|---:|---:|---:|---:|---:|'
+  );
+  for (const [name, paired] of comparisons) {
+    lines.push(`| ${name} | ${formatByteDelta(paired.medianCompressedBytes)} | ${signedMetricLabel(paired.medianSsimDelta)} | ${signedMetricLabel(paired.medianVmafDelta)} | ${paired.smallerCount}/${paired.largerCount}/${paired.equalSizeCount} |`);
+  }
+  if (experiment.negativeResults.length) {
+    lines.push('', '### Decision failures', '');
+    for (const result of experiment.negativeResults) lines.push(`- ${result.name}: ${result.error}`);
+  }
+  if (experiment.qualityFailures?.length) {
+    lines.push('', '### Quality failures', '');
+    for (const result of experiment.qualityFailures) {
+      lines.push(`- ${result.name}: SSIM ${metricLabel(result.ssim)} (v4 ${metricLabel(result.v4Ssim)}), VMAF ${metricLabel(result.vmaf)} (v4 ${metricLabel(result.v4Vmaf)}), ${formatBytes(result.compressedBytes)} (v4 ${formatBytes(result.v4CompressedBytes)}).`);
+    }
+  }
+  if (experiment.sizeRegressions?.length) {
+    lines.push('', '### Size regressions', '');
+    for (const result of experiment.sizeRegressions) lines.push(`- ${result.name}: ${formatByteDelta(result.byteDelta)} versus v4.`);
+  }
+  lines.push('', 'AI-led is an initial-decision mode, not a new compression algorithm. CPU/FFmpeg remains the executor; SSIM/VMAF remains an engineering verification loop. Report gains and regressions together.');
+  return lines.join('\n');
+}
+
 function benchmarkSummaryMarkdown(report) {
   const arms = [
     ['Preset CRF 23', armSummary(report.results, 'baseline')],
     ['Fixed 700 kbps ABR', armSummary(report.results, 'fixedBitrate')],
-    ['SmartPress v4', armSummary(report.results, 'smartpress')]
+    ['SmartPress v4', armSummary(report.results, 'smartpress')],
+    ...(report.aiLedExperiment ? [['AI-led', armSummary(report.results, 'aiLed')]] : [])
   ];
   const lines = [
     '# SmartPress benchmark summary',
@@ -589,13 +814,18 @@ function benchmarkSummaryMarkdown(report) {
     '| Paired comparison | Median byte delta | Median SSIM delta | Median VMAF delta | Smaller/larger/equal |',
     '|---|---:|---:|---:|---:|'
   );
-  for (const [name, key] of [['SmartPress vs preset', 'smartpressVsBaseline'], ['SmartPress vs fixed ABR', 'smartpressVsFixedBitrate']]) {
+  const pairedComparisons = [
+    ['SmartPress vs preset', 'smartpressVsBaseline'],
+    ['SmartPress vs fixed ABR', 'smartpressVsFixedBitrate'],
+    ...(report.aiLedExperiment ? [['AI-led vs v4', 'aiLedVsV4']] : [])
+  ];
+  for (const [name, key] of pairedComparisons) {
     const paired = comparisonSummary(report.results, key);
     lines.push(`| ${name} | ${formatByteDelta(paired.medianCompressedBytes)} | ${signedMetricLabel(paired.medianSsimDelta)} | ${signedMetricLabel(paired.medianVmafDelta)} | ${paired.smallerCount}/${paired.sampleCount - paired.equalSizeCount - paired.smallerCount}/${paired.equalSizeCount} |`);
   }
   lines.push(
     '',
-    `Exploratory two-sided exact sign tests on output size (ties excluded): ${[['SmartPress vs preset', 'smartpressVsBaseline'], ['SmartPress vs fixed ABR', 'smartpressVsFixedBitrate']]
+    `Exploratory two-sided exact sign tests on output size (ties excluded): ${pairedComparisons
       .map(([name, key]) => {
         const paired = comparisonSummary(report.results, key);
         return `${name} p=${paired.signTestPValue?.toFixed(4) ?? 'N/A'}`;
@@ -609,6 +839,11 @@ function benchmarkSummaryMarkdown(report) {
     report.modelArtsExperiment
       ? `> ModelArts execution: ${report.modelArtsExperiment.execution}. ${report.modelArtsExperiment.warning}`
       : '> No ModelArts arm was run in this report.',
+    '',
+    ...(report.aiLedExperiment ? [
+      `> AI-led execution: ${report.aiLedExperiment.execution}. ${report.aiLedExperiment.warning}`,
+      `> AI-led decisions completed: ${report.aiLedExperiment.completedCount}/${report.aiLedExperiment.attemptedCount}; failure rate: ${percent(report.aiLedExperiment.failureRate)}.`
+    ] : []),
     ''
   );
   if (report.corpus.selection === 'holdout') {
@@ -624,7 +859,7 @@ function benchmarkSummaryMarkdown(report) {
 
 function markdownTable(results) {
   const lines = [
-    `| 素材 | 內容畫像 | 預設 CRF 23 | 固定 700 kbps | v4 AI 推薦 |${includeModelArts ? ' v4＋ModelArts | ModelArts-only |' : ''} AI 分析 ms |`,
+    `| 素材 | 内容画像 | 默认 CRF 23 | 固定 700 kbps | v4 AI 推荐 |${includeModelArts ? ' v4＋ModelArts | ModelArts-only |' : ''} AI 分析 ms |`,
     includeModelArts ? '|---|---|---|---|---|---|---|---|' : '|---|---|---|---|---|---|'
   ];
   for (const result of results) {
@@ -634,7 +869,7 @@ function markdownTable(results) {
 
   lines.push(
     '',
-    '| 素材 | 預設：大小／SSIM／VMAF | 固定碼率：大小／SSIM／VMAF | AI：大小／SSIM／VMAF | AI vs 固定碼率 |',
+    '| 素材 | 默认：大小／SSIM／VMAF | 固定码率：大小／SSIM／VMAF | AI：大小／SSIM／VMAF | AI vs 固定码率 |',
     '|---|---|---|---|---|'
   );
   for (const result of results) {
@@ -646,7 +881,7 @@ function markdownTable(results) {
 
   lines.push(
     '',
-    '| 素材 | 預設編碼 ms | 固定碼率編碼 ms | AI 編碼 ms | AI 分析＋編碼 ms |',
+    '| 素材 | 默认编码 ms | 固定码率编码 ms | AI 编码 ms | AI 分析＋编码 ms |',
     '|---|---:|---:|---:|---:|'
   );
   for (const result of results) {
@@ -668,13 +903,32 @@ function markdownTable(results) {
     }
     lines.push(
       '',
-      '| 素材 | ModelArts 語意 | 模型信心 | 幀一致度 | Hybrid 對齊 | v4 分析 ms | Hybrid 分析 ms | ModelArts-only 分析 ms | v4 編碼 ms | Hybrid 編碼 ms | ModelArts-only 編碼 ms |',
+      '| 素材 | ModelArts 语义 | 模型置信度 | 帧一致度 | Hybrid 对齐 | v4 分析 ms | Hybrid 分析 ms | ModelArts-only 分析 ms | v4 编码 ms | Hybrid 编码 ms | ModelArts-only 编码 ms |',
       '|---|---|---:|---:|---|---:|---:|---:|---:|---:|---:|'
     );
     for (const result of results) {
       const hybrid = result.hybrid;
       const semantic = result.modelArtsOnly;
       lines.push(`| ${result.name} | ${semantic.semanticLabel} | ${(semantic.semanticConfidence * 100).toFixed(1)}% | ${(semantic.frameAgreement * 100).toFixed(0)}% | ${hybrid.semanticAlignment} | ${result.smartpress.analysisMs.toFixed(1)} | ${hybrid.analysisMs.toFixed(1)} | ${semantic.analysisMs.toFixed(1)} | ${result.smartpress.encodingMs.toFixed(1)} | ${hybrid.encodingMs.toFixed(1)} | ${semantic.encodingMs.toFixed(1)} |`);
+    }
+  }
+  if (includeAiLed) {
+    lines.push(
+      '',
+      '| 素材 | AI-led 决策 | v4：大小／SSIM／VMAF | AI-led：大小／SSIM／VMAF | AI-led vs v4 | AI-led 分析＋编码 ms |',
+      '|---|---|---|---|---|---:|'
+    );
+    for (const result of results) {
+      const arm = result.aiLed;
+      if (arm?.status !== 'completed') {
+        lines.push(`| ${result.name} | 失败：${arm?.error || 'unknown error'} | ${formatBytes(result.smartpress.compressedSize)}／${metricLabel(result.smartpress.ssim)}／${metricLabel(result.smartpress.vmaf)} | N/A | N/A | N/A |`);
+        continue;
+      }
+      const delta = result.aiLedVsV4;
+      const parameters = arm.qualityLoop.adjusted
+        ? `CRF ${arm.initialParameters.crf}→${arm.parameters.crf}/${arm.parameters.preset}`
+        : `CRF ${arm.parameters.crf}/${arm.parameters.preset}`;
+      lines.push(`| ${result.name} | ${parameters} | ${formatBytes(result.smartpress.compressedSize)}／${metricLabel(result.smartpress.ssim)}／${metricLabel(result.smartpress.vmaf)} | ${formatBytes(arm.compressedSize)}／${metricLabel(arm.ssim)}／${metricLabel(arm.vmaf)} | ${formatByteDelta(delta.compressedBytes)}；SSIM ${signedMetricLabel(delta.ssim)}；VMAF ${signedMetricLabel(delta.vmaf)} | ${arm.analysisPlusEncodingMs.toFixed(1)} |`);
     }
   }
   return lines.join('\n');
@@ -686,13 +940,13 @@ try {
   if (corpusSelection === 'holdout') {
     realManifest = JSON.parse(await readFile(corpusManifestPath, 'utf8'));
     const holdoutItems = realManifest.filter((item) => (item.split || 'holdout') === 'holdout');
-    if (!holdoutItems.length) throw new Error('Holdout manifest 入面冇 split=holdout 素材。');
+    if (!holdoutItems.length) throw new Error('Holdout manifest 中没有 split=holdout 素材。');
     const developmentManifestPath = path.join(root, 'data/benchmark/real-manifest.json');
     let developmentSources = new Set();
     let developmentClipIds = new Set();
     try {
       const developmentManifest = JSON.parse(await readFile(developmentManifestPath, 'utf8'));
-      if (!Array.isArray(developmentManifest)) throw new Error('Development manifest 必須係陣列。');
+      if (!Array.isArray(developmentManifest)) throw new Error('Development manifest 必须是数组。');
       developmentSources = new Set(developmentManifest.map((item) => item.source).filter(Boolean));
       developmentClipIds = new Set(developmentManifest.map((item) => item.sourceClipId).filter(Boolean));
     } catch (error) {
@@ -701,14 +955,14 @@ try {
     const sourceIds = new Set();
     for (const item of holdoutItems) {
       if (!item.sourceClipId || !item.sourceProvider || !item.source || !item.license || !item.attribution) {
-        throw new Error(`Holdout 素材缺少來源或署名資料：${item.name || item.input}`);
+        throw new Error(`Holdout 素材缺少来源或署名资料：${item.name || item.input}`);
       }
       if (item.evaluationAllowed !== true || item.redistributionOfDerivedClipsAllowed !== true || !item.licenseUrl || !item.licenseEvidence) {
-        throw new Error(`Holdout 素材缺少評測授權證據：${item.sourceClipId}`);
+        throw new Error(`Holdout 素材缺少评测授权证据：${item.sourceClipId}`);
       }
-      if (sourceIds.has(item.sourceClipId)) throw new Error(`Holdout manifest 有重複 sourceClipId：${item.sourceClipId}`);
+      if (sourceIds.has(item.sourceClipId)) throw new Error(`Holdout manifest 有重复 sourceClipId：${item.sourceClipId}`);
       if (developmentClipIds.has(item.sourceClipId) || developmentSources.has(item.source)) {
-        throw new Error(`Holdout 素材同 development 來源重疊：${item.sourceClipId}`);
+        throw new Error(`Holdout 素材与 development 来源重叠：${item.sourceClipId}`);
       }
       sourceIds.add(item.sourceClipId);
     }
@@ -733,12 +987,12 @@ try {
     }));
   } else {
     videoInputs = [
-      { name: '人物訪談／課程', input: path.join(root, 'data/uploads/d41dc12e-e2ae-4318-bf03-b5752d185c92.mp4'), synthetic: false },
-      { name: '文字／銳利邊緣投影片', input: await generateVideo('text-slides', "nullsrc=s=640x360:r=24:d=6,geq=lum='if(lt(mod(X,40),3)+lt(mod(Y,48),3),255,16)':cb=128:cr=128"), synthetic: true },
-      { name: '高動態運動／預告', input: await generateVideo('high-motion', "nullsrc=s=640x360:r=24:d=6,geq=lum='if(lt(mod(X+T*137,80),40),255,16)':cb=128:cr=128"), synthetic: true },
-      { name: '暗光夜景顆粒', input: await generateVideo('low-light', 'color=c=0x080808:s=640x360:r=24:d=6,noise=alls=24:allf=t+u'), synthetic: true },
+      { name: '人物访谈／课程', input: path.join(root, 'data/uploads/d41dc12e-e2ae-4318-bf03-b5752d185c92.mp4'), synthetic: false },
+      { name: '文字／锐利边缘投影片', input: await generateVideo('text-slides', "nullsrc=s=640x360:r=24:d=6,geq=lum='if(lt(mod(X,40),3)+lt(mod(Y,48),3),255,16)':cb=128:cr=128"), synthetic: true },
+      { name: '高动态运动／预告', input: await generateVideo('high-motion', "nullsrc=s=640x360:r=24:d=6,geq=lum='if(lt(mod(X+T*137,80),40),255,16)':cb=128:cr=128"), synthetic: true },
+      { name: '暗光夜景颗粒', input: await generateVideo('low-light', 'color=c=0x080808:s=640x360:r=24:d=6,noise=alls=24:allf=t+u'), synthetic: true },
       {
-        name: '高細節自然風景',
+        name: '高细节自然风景',
         input: path.join(root, 'data/benchmark/flower.mp4'),
         synthetic: false,
         source: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
@@ -759,11 +1013,44 @@ try {
   }
 
   const results = [];
-  for (const item of videoInputs) {
+  for (const item of videoInputs.slice(0, clipLimit)) {
     results.push(await benchmarkVideo(item.name, item.input, item.synthetic, item.source, item.license, item.category, item.provenance));
   }
 
   const { stdout: ffmpegVersion } = await execFileAsync('ffmpeg', ['-version']);
+  const aiLedTokenUsage = results
+    .map((result) => result.aiLed?.usage)
+    .filter(Boolean)
+    .reduce((totals, usage) => ({
+      promptTokens: totals.promptTokens + Number(usage.prompt_tokens || 0),
+      completionTokens: totals.completionTokens + Number(usage.completion_tokens || 0),
+      totalTokens: totals.totalTokens + Number(usage.total_tokens || 0)
+    }), { promptTokens: 0, completionTokens: 0, totalTokens: 0 });
+  const aiLedQualityFailures = results
+    .filter((result) => result.aiLed?.status === 'completed' && (
+      !Number.isFinite(result.aiLed.ssim)
+      || result.aiLed.ssim < QUALITY_TARGETS.balanced.ssim
+      || (Number.isFinite(result.aiLed.vmaf) && result.aiLed.vmaf < QUALITY_TARGETS.balanced.vmaf)
+    ))
+    .map((result) => ({
+      name: result.name,
+      input: result.input,
+      ssim: result.aiLed.ssim,
+      vmaf: result.aiLed.vmaf,
+      v4Ssim: result.smartpress.ssim,
+      v4Vmaf: result.smartpress.vmaf,
+      compressedBytes: result.aiLed.compressedSize,
+      v4CompressedBytes: result.smartpress.compressedSize
+    }));
+  const aiLedSizeRegressions = results
+    .filter((result) => result.aiLedVsV4?.compressedBytes > 0)
+    .map((result) => ({
+      name: result.name,
+      input: result.input,
+      byteDelta: result.aiLedVsV4.compressedBytes,
+      aiLedBytes: result.aiLed.compressedSize,
+      v4Bytes: result.smartpress.compressedSize
+    }));
   const report = {
     generatedAt: new Date().toISOString(),
     environment: {
@@ -811,6 +1098,11 @@ try {
           : null,
         modelArtsOnly: includeModelArts
           ? 'Huawei ModelArts semantic classification of resized JPEG frames + semantic schema v2 label priors + rule-based parameter mapping; no v4 visual features; explicit failure without fallback; one automatic CRF refinement when SSIM/VMAF targets are missed'
+          : null,
+        aiLed: includeAiLed
+          ? mockAiLed
+            ? 'Deterministic local mock VLM proposes bounded codec/CRF/preset/audio decisions; schema and range validation plus the same CPU encoding and SSIM/VMAF refinement are exercised. Pipeline validation only; not real AI evidence.'
+            : 'External multimodal VLM proposes bounded codec/CRF/preset/audio decisions; schema, enum, range, audio and encoder availability checks are mandatory; CPU/FFmpeg executes only validated values; one automatic CRF refinement uses the same SSIM/VMAF targets.'
           : null
       },
       sampleComposition: {
@@ -844,10 +1136,19 @@ try {
             sampleFramesPerVideo: modelArtsSampleFrames,
             sharedInferenceWithModelArtsOnly: true,
             responsibilities: ['retain v4 feature profiles and scene segmentation', 'reuse the ModelArts-only inference result', 'apply only conservative semantic CRF or image-quality refinement']
+          } : null,
+          aiLed: includeAiLed ? {
+            implementation: mockAiLed ? 'deterministic local mock VLM + smartpress-ai-led-v1' : `${externalVlmConfig.providerLabel} + smartpress-ai-led-v1`,
+            provider: mockAiLed ? 'local-mock-ai-led' : externalVlmConfig.provider,
+            modelId: mockAiLed ? 'local-mock-ai-led-v1' : externalVlmConfig.model,
+            sampleFramesPerVideo: mockAiLed ? 3 : externalVlmConfig.sampleCount,
+            decisionSchemaVersion: '1.0',
+            numericAuthority: 'external-vlm-constrained',
+            responsibilities: ['observe semantic content and compression risks', 'propose bounded codec, CRF, preset and audio settings', 'emit rationale and visual evidence', 'record invalid decisions as negative results instead of hiding failures']
           } : null
         },
         cpu: {
-          implementation: 'FFmpeg libx264/AAC',
+          implementation: 'FFmpeg libx264/libx265/available AV1 encoder + AAC',
           responsibilities: ['encode video and audio', 'apply resolution and pixel-format settings', 'write faststart MP4', 'execute the optional refinement pass', 'calculate post-compression SSIM/VMAF']
         }
       },
@@ -872,35 +1173,62 @@ try {
         hybridVsModelArtsOnly: comparisonSummary(results, 'hybridVsModelArtsOnly'),
         semanticClassification: classificationSummary(results)
       }
+    } : {}),
+    ...(includeAiLed ? {
+      aiLedExperiment: {
+        execution: mockAiLed ? 'local-mock pipeline validation; not a real VLM experiment' : `${externalVlmConfig.providerLabel} real-time inference`,
+        provider: mockAiLed ? 'local-mock-ai-led' : externalVlmConfig.provider,
+        modelId: mockAiLed ? 'local-mock-ai-led-v1' : externalVlmConfig.model,
+        corpus: corpusSelection === 'holdout' ? 'dedicated unseen holdout corpus; source-clip-level separation from development' : 'development corpus only; not final unseen-test evidence',
+        warning: mockAiLed
+          ? 'Deterministic local mock decisions validate pipeline behavior only. These numbers must not be presented as real AI effectiveness evidence.'
+          : 'Real VLM decisions on the selected corpus. Report invalid decisions, latency, cost evidence, and negative outcomes alongside quality gains.',
+        attemptedCount: results.filter((result) => result.aiLed).length,
+        completedCount: results.filter((result) => result.aiLed?.status === 'completed').length,
+        failureRate: results.length
+          ? rounded(results.filter((result) => result.aiLed?.status === 'failed').length / results.length, 6)
+          : null,
+        tokenUsage: aiLedTokenUsage,
+        v4: armSummary(results, 'smartpress'),
+        aiLed: armSummary(results, 'aiLed'),
+        aiLedVsV4: comparisonSummary(results, 'aiLedVsV4'),
+        ...(includeModelArts ? {
+          hybrid: armSummary(results, 'hybrid'),
+          modelArtsOnly: armSummary(results, 'modelArtsOnly'),
+          aiLedVsHybrid: comparisonSummary(results, 'aiLedVsHybrid'),
+          aiLedVsModelArtsOnly: comparisonSummary(results, 'aiLedVsModelArtsOnly')
+        } : {}),
+        negativeResults: results.filter((result) => result.aiLed?.status === 'failed').map((result) => ({
+          name: result.name,
+          input: result.input,
+          error: result.aiLed.error
+        })),
+        qualityFailures: aiLedQualityFailures,
+        sizeRegressions: aiLedSizeRegressions,
+        semanticClassification: aiLedClassificationSummary(results)
+      }
     } : {})
   };
 
+  const modelArtsSuffix = mockModelArts ? '-modelarts-mock' : includeModelArts ? '-modelarts' : '';
+  const aiLedSuffix = includeAiLed ? '-ai-led' : '';
   const reportPath = optionValue('output')
     ? path.resolve(root, optionValue('output'))
-    : corpusSelection === 'holdout'
-      ? path.join(root, mockModelArts ? 'data/benchmark-holdout-modelarts-mock.json' : includeModelArts ? 'data/benchmark-holdout-modelarts.json' : 'data/benchmark-holdout.json')
-      : mockModelArts
-        ? path.join(root, 'data/benchmark-results-modelarts-mock.json')
-        : includeModelArts ? path.join(root, 'data/benchmark-results-modelarts.json') : path.join(root, 'data/benchmark-results.json');
+    : path.join(root, corpusSelection === 'holdout'
+      ? `data/benchmark-holdout${modelArtsSuffix}${aiLedSuffix}.json`
+      : `data/benchmark-results${modelArtsSuffix}${aiLedSuffix}.json`);
   await mkdir(path.dirname(reportPath), { recursive: true });
   await writeFile(reportPath, `${JSON.stringify(report, null, 2)}\n`);
   const summary = benchmarkSummaryMarkdown(report);
   const details = markdownTable(results);
   const semanticSummary = report.modelArtsExperiment ? experimentSummaryMarkdown(report.modelArtsExperiment) : '';
-  const markdown = [summary, details, semanticSummary].filter(Boolean).join('\n');
+  const aiLedSummary = report.aiLedExperiment ? aiLedSummaryMarkdown(report.aiLedExperiment) : '';
+  const markdown = [summary, details, semanticSummary, aiLedSummary].filter(Boolean).join('\n');
   const markdownPath = optionValue('markdown')
     ? path.resolve(root, optionValue('markdown'))
-    : corpusSelection === 'holdout'
-      ? path.join(root, mockModelArts
-        ? 'data/benchmark-holdout-modelarts-mock-summary.md'
-        : includeModelArts
-          ? 'data/benchmark-holdout-modelarts-summary.md'
-          : 'data/benchmark-holdout-summary.md')
-      : path.join(root, mockModelArts
-        ? 'data/benchmark-summary-modelarts-mock.md'
-        : includeModelArts
-          ? 'data/benchmark-summary-modelarts.md'
-          : 'data/benchmark-summary.md');
+    : path.join(root, corpusSelection === 'holdout'
+      ? `data/benchmark-holdout${modelArtsSuffix}${aiLedSuffix}-summary.md`
+      : `data/benchmark-summary${modelArtsSuffix}${aiLedSuffix}.md`);
   await mkdir(path.dirname(markdownPath), { recursive: true });
   await writeFile(markdownPath, `${markdown}\n`);
   console.log(markdown);

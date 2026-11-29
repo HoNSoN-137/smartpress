@@ -75,7 +75,7 @@ test('mixed scenes use conservative segment features and expose confidence', () 
   assert.equal(recommendation.scenarioDistribution.length, 2);
   assert.ok(recommendation.policyFeatures.textRisk > 0.35);
   assert.ok(recommendation.confidence >= 35 && recommendation.confidence <= 96);
-  assert.ok(recommendation.reasons.some((reason) => reason.includes('內容片段')));
+  assert.ok(recommendation.reasons.some((reason) => reason.includes('内容片段')));
 });
 
 test('quality policy triggers one conservative video refinement', () => {
@@ -83,7 +83,7 @@ test('quality policy triggers one conservative video refinement', () => {
   assert.equal(needsQualityRefinement(metrics, 'balanced'), true);
   const recommendation = refineVideoRecommendation({ crf: 23, reasons: [] }, 'balanced');
   assert.equal(recommendation.crf, 21);
-  assert.ok(recommendation.reasons.some((reason) => reason.includes('重編')));
+  assert.ok(recommendation.reasons.some((reason) => reason.includes('重编')));
 });
 
 test('image recommendation respects requested resolution', () => {
@@ -177,7 +177,7 @@ test('video analysis, compression and quality verification complete', async () =
     assert.ok(completed.initialRecommendation.crf > completed.recommendation.crf);
     assert.ok(completed.metrics.compressedSize > 0);
     assert.ok(completed.metrics.ssim !== null);
-    assert.ok(completed.explanation.limitations.some((item) => item.includes('快速驗證') && item.includes('VMAF')));
+    assert.ok(completed.explanation.limitations.some((item) => item.includes('快速验证') && item.includes('VMAF')));
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

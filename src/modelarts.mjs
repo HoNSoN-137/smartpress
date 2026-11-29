@@ -65,7 +65,7 @@ export function normalizeModelArtsPrediction(payload) {
     }
   }
 
-  if (!scores.size) throw new Error('ModelArts 回應未包含支援嘅語意分數。');
+  if (!scores.size) throw new Error('ModelArts 回应未包含支持的语义分数。');
   const sorted = [...scores.entries()].sort((a, b) => b[1] - a[1]);
   const label = SEMANTIC_LABELS[predictedLabel] ? predictedLabel : sorted[0][0];
   const confidence = scores.get(label) ?? sorted[0][1];
@@ -160,7 +160,7 @@ async function fetchWithInsecureTls(input, init = {}) {
     }
     return response;
   }
-  throw new Error('ModelArts 重新導向次數過多。');
+  throw new Error('ModelArts 重新導向次数过多。');
 }
 
 export class ModelArtsClient {
@@ -176,12 +176,12 @@ export class ModelArtsClient {
   } = {}) {
     if (!endpoint) throw new Error('缺少 MODELARTS_ENDPOINT。');
     const normalizedAuthType = String(authType).trim().toLowerCase();
-    if (!['token', 'api-key'].includes(normalizedAuthType)) throw new Error('不支援嘅 ModelArts 認證方式。');
+    if (!['token', 'api-key'].includes(normalizedAuthType)) throw new Error('不支持的 ModelArts 认证方式。');
     if (normalizedAuthType === 'api-key' && !apiKey) throw new Error('缺少 MODELARTS_API_KEY。');
     if (normalizedAuthType === 'token' && !token) throw new Error('缺少 MODELARTS_TOKEN。');
     const url = new URL(endpoint);
     const local = ['localhost', '127.0.0.1', '::1'].includes(url.hostname);
-    if (url.protocol !== 'https:' && !local) throw new Error('ModelArts endpoint 必須使用 HTTPS。');
+    if (url.protocol !== 'https:' && !local) throw new Error('ModelArts endpoint 必须使用 HTTPS。');
     this.endpoint = url.toString();
     this.authType = normalizedAuthType;
     this.token = token || null;
@@ -193,7 +193,7 @@ export class ModelArtsClient {
   }
 
   async predict(image, { signal } = {}) {
-    if (!Buffer.isBuffer(image) || image.length < 2) throw new Error('ModelArts 輸入影像無效。');
+    if (!Buffer.isBuffer(image) || image.length < 2) throw new Error('ModelArts 输入影像无效。');
     const body = new FormData();
     body.append(this.field, new Blob([image], { type: 'image/jpeg' }), 'frame.jpg');
     let response;
@@ -208,12 +208,12 @@ export class ModelArtsClient {
       });
     } catch (error) {
       if (signal?.aborted) throw new Error('CANCELLED');
-      if (error?.name === 'TimeoutError' || error?.name === 'AbortError') throw new Error('ModelArts 推論逾時。');
+      if (error?.name === 'TimeoutError' || error?.name === 'AbortError') throw new Error('ModelArts 推理超时。');
       const certificateCodes = ['DEPTH_ZERO_SELF_SIGNED_CERT', 'SELF_SIGNED_CERT_IN_CHAIN', 'ERR_TLS_CERT_ALTNAME_INVALID', 'UNABLE_TO_VERIFY_LEAF_SIGNATURE'];
       if (certificateCodes.includes(error?.cause?.code)) {
-        throw new Error('ModelArts TLS 憑證驗證失敗。如使用華為 IP 端點，可於本機 .env 設定 MODELARTS_INSECURE_TLS=1 後重啟（僅建議用於測試）。');
+        throw new Error('ModelArts TLS 凭证验证失败。如使用华为 IP 端点，可于本机 .env 设定 MODELARTS_INSECURE_TLS=1 后重启（仅建议用于测试）。');
       }
-      throw new Error(`ModelArts 連線失敗：${error.message}`);
+      throw new Error(`ModelArts 连线失败：${error.message}`);
     }
     if (!response.ok) {
       let detail = '';
@@ -230,13 +230,13 @@ export class ModelArtsClient {
       } catch {
         // Non-JSON provider errors retain the HTTP status only.
       }
-      throw new Error(`ModelArts 推論失敗（HTTP ${response.status}）${detail}`);
+      throw new Error(`ModelArts 推理失败（HTTP ${response.status}）${detail}`);
     }
     let payload;
     try {
       payload = await response.json();
     } catch {
-      throw new Error('ModelArts 回應並非有效 JSON。');
+      throw new Error('ModelArts 回应并非有效 JSON。');
     }
     return normalizeModelArtsPrediction(payload);
   }

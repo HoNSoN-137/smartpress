@@ -129,7 +129,7 @@ test('ten-minute video uses uniform frame and quality samples', { timeout: 12000
   const missingFfmpeg = path.join(directory, 'missing-ffmpeg');
   await assert.rejects(
     analyzeMedia(original, 'video', { ffmpegPath: missingFfmpeg }),
-    /長影片於 .* 秒抽幀失敗/
+    /长影片于 .* 秒抽帧失败/
   );
 });
 

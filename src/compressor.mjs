@@ -12,6 +12,7 @@ import { recommendModelArtsParameters } from './modelarts-recommender.mjs';
 import { recommendParameters } from './recommender.mjs';
 import { adjustTargetSizeRecommendation, recommendTargetSizeParameters, targetSizeResult } from './target-size.mjs';
 import { applyCodecPolicy, selectCodecPolicy } from './codec-policy.mjs';
+import { recommendAiLedParameters } from './ai-led-recommender.mjs';
 
 export const QUALITY_TARGETS = {
   smallest: { ssim: 0.94, vmaf: 78, crfStep: 1 },
@@ -28,16 +29,25 @@ export function needsQualityRefinement(metrics, goal, targets = QUALITY_TARGETS)
 
 export function refineVideoRecommendation(recommendation, goal, targets = QUALITY_TARGETS) {
   const target = targets[goal];
-  const goalLabel = goal === 'quality' ? '高' : goal === 'smallest' ? '精簡' : '平衡';
+  const goalLabel = goal === 'quality' ? '高' : goal === 'smallest' ? '精简' : '平衡';
   const refined = {
     ...recommendation,
     crf: Math.max(16, recommendation.crf - target.crfStep),
     reasons: [
       ...recommendation.reasons,
-      `首次編碼未達${goalLabel}畫質門檻，CRF 由 ${recommendation.crf} 降至 ${Math.max(16, recommendation.crf - target.crfStep)} 後重編。`
+      `首次编码未达${goalLabel}画质门槛，CRF 由 ${recommendation.crf} 降至 ${Math.max(16, recommendation.crf - target.crfStep)} 后重编。`
     ]
   };
   return refined;
+}
+
+function externalVlmInfo(client = null, options = {}) {
+  return {
+    provider: client?.provider || options.provider || 'edu-qwen-vlm',
+    providerLabel: client?.providerLabel || options.providerLabel || 'Edu VLM',
+    modelId: client?.model || options.modelId || null,
+    credentialName: client?.credentialName || options.credentialName || 'EDU_API'
+  };
 }
 
 function imageArguments(job, recommendation, outputPath = job.outputPath) {
@@ -158,7 +168,9 @@ export class CompressionQueue {
     modelArtsClient = null,
     modelArtsOptions = {},
     eduVlmClient = null,
-    eduVlmOptions = {}
+    eduVlmOptions = {},
+    vlmClient = null,
+    vlmOptions = null
   }) {
     this.store = store;
     this.maxConcurrent = maxConcurrent;
@@ -172,6 +184,8 @@ export class CompressionQueue {
     this.modelArtsOptions = modelArtsOptions;
     this.eduVlmClient = eduVlmClient;
     this.eduVlmOptions = eduVlmOptions;
+    this.vlmClient = vlmClient ?? eduVlmClient;
+    this.vlmOptions = vlmOptions ?? eduVlmOptions;
     this.pending = [];
     this.active = new Map();
     this.inferenceControllers = new Map();
@@ -222,12 +236,14 @@ export class CompressionQueue {
       const strategy = job.strategy || 'features';
       const qualityMode = (job.qualityMode || this.qualityMode) === 'full' ? 'full' : 'fast';
       const targetSizeMode = job.goal === 'target';
-      if (!['features', 'modelarts-only', 'v4-modelarts', 'modelarts-edu', 'edu-only'].includes(strategy)) throw new Error('不支援嘅分析策略。');
-      if (targetSizeMode && job.kind !== 'video') throw new Error('指定檔案大小模式目前只支援影片。');
+      const policyGoal = targetSizeMode ? 'balanced' : job.goal;
+      if (!['features', 'modelarts-only', 'v4-modelarts', 'modelarts-edu', 'edu-only', 'ai-led'].includes(strategy)) throw new Error('不支持的分析策略。');
+      const vlmInfo = externalVlmInfo(this.vlmClient, this.vlmOptions);
+      if (targetSizeMode && job.kind !== 'video') throw new Error('指定文件大小模式目前只支持影片。');
       if (targetSizeMode && (!Number.isFinite(Number(job.targetSizeBytes)) || Number(job.targetSizeBytes) <= 0)) {
-        throw new Error('目標檔案大小不正確。');
+        throw new Error('目标文件大小不正确。');
       }
-      if (strategy === 'modelarts-only' || strategy === 'edu-only') {
+      if (['modelarts-only', 'edu-only', 'ai-led'].includes(strategy)) {
         const metadata = await probeMedia(job.inputPath);
         job.analysis = {
           metadata,
@@ -243,11 +259,11 @@ export class CompressionQueue {
         job.analysis.strategy = strategy;
       }
       if (targetSizeMode && job.analysis.metadata.size && Number(job.targetSizeBytes) >= job.analysis.metadata.size) {
-        throw new Error('目標大小必須細過原片；原片已經符合指定上限。');
+        throw new Error('目标大小必须小于原片；原片已经符合指定上限。');
       }
       await this.store.update(job.id, { analysis: job.analysis, progress: 18 });
 
-      if (strategy !== 'features' && strategy !== 'edu-only') {
+      if (!['features', 'edu-only', 'ai-led'].includes(strategy)) {
         await this.store.update(job.id, { status: 'inferencing', stage: 'inferencing', progress: 22 });
         const controller = new AbortController();
         this.inferenceControllers.set(job.id, controller);
@@ -266,8 +282,8 @@ export class CompressionQueue {
         await this.store.update(job.id, { modelArts: job.modelArts, progress: 29 });
       }
 
-      if (strategy === 'edu-only') {
-        if (!this.eduVlmClient) throw new Error('Edu VLM 策略未設定 EDU_API。');
+      if (strategy === 'edu-only' || strategy === 'ai-led') {
+        if (!this.vlmClient) throw new Error(`${vlmInfo.providerLabel} 策略未设定 ${vlmInfo.credentialName}。`);
         await this.store.update(job.id, { status: 'inferencing', stage: 'inferencing', progress: 29 });
         const controller = new AbortController();
         this.inferenceControllers.set(job.id, controller);
@@ -276,14 +292,22 @@ export class CompressionQueue {
             file: job.inputPath,
             kind: job.kind,
             metadata: job.analysis.metadata,
-            client: this.eduVlmClient,
+            client: this.vlmClient,
             signal: controller.signal,
-            sampleCount: this.eduVlmOptions.sampleCount || 3
+            sampleCount: this.vlmOptions.sampleCount || 3,
+            decisionMode: strategy === 'ai-led' ? 'parameters' : 'semantic',
+            goal: policyGoal,
+            resolution: job.resolution,
+            targetSizeMb: targetSizeMode ? Number(job.targetSizeBytes) / 1024 / 1024 : null,
+            ...(strategy === 'ai-led' ? { availableEncoders: await detectEncoders() } : {})
           });
           job.eduVlm = {
             triggered: true,
             status: 'completed',
-            reason: '用戶選擇 Edu VLM 語意策略；本次按需呼叫外部 API。',
+            reason: strategy === 'ai-led'
+              ? `用户选择 ${vlmInfo.providerLabel} AI 主导决策策略；本次按需调用外部 API。`
+              : `用户选择 ${vlmInfo.providerLabel} 语义策略；本次按需调用外部 API。`,
+            providerLabel: vlmInfo.providerLabel,
             ...eduResult
           };
         } finally {
@@ -295,25 +319,27 @@ export class CompressionQueue {
       if (strategy === 'modelarts-edu') {
         const trigger = shouldTriggerEduVlm(job.modelArts, {
           force: Boolean(job.deepAnalysis),
-          triggerConfidence: this.eduVlmOptions.triggerConfidence,
-          triggerAgreement: this.eduVlmOptions.triggerAgreement
+          triggerConfidence: this.vlmOptions.triggerConfidence,
+          triggerAgreement: this.vlmOptions.triggerAgreement
         });
         if (!trigger.triggered) {
           job.eduVlm = {
             triggered: false,
             status: 'skipped',
             reason: trigger.reason,
-            provider: 'edu-qwen-vlm',
-            modelId: this.eduVlmOptions.modelId || null
+            provider: vlmInfo.provider,
+            providerLabel: vlmInfo.providerLabel,
+            modelId: vlmInfo.modelId
           };
-        } else if (!this.eduVlmClient) {
+        } else if (!this.vlmClient) {
           job.eduVlm = {
             triggered: true,
             status: 'unavailable',
             reason: trigger.reason,
-            error: '未設定 EDU_API，已沿用 ModelArts 結果。',
-            provider: 'edu-qwen-vlm',
-            modelId: this.eduVlmOptions.modelId || null
+            error: `未设定 ${vlmInfo.credentialName}，已沿用 ModelArts 结果。`,
+            provider: vlmInfo.provider,
+            providerLabel: vlmInfo.providerLabel,
+            modelId: vlmInfo.modelId
           };
         } else {
           const controller = new AbortController();
@@ -323,14 +349,15 @@ export class CompressionQueue {
               file: job.inputPath,
               kind: job.kind,
               metadata: job.analysis.metadata,
-              client: this.eduVlmClient,
+              client: this.vlmClient,
               signal: controller.signal,
-              sampleCount: this.eduVlmOptions.sampleCount || this.modelArtsOptions.sampleCount || 3
+              sampleCount: this.vlmOptions.sampleCount || this.modelArtsOptions.sampleCount || 3
             });
             job.eduVlm = {
               triggered: true,
               status: 'completed',
               reason: trigger.reason,
+              providerLabel: vlmInfo.providerLabel,
               ...eduResult
             };
           } catch (error) {
@@ -339,8 +366,9 @@ export class CompressionQueue {
               status: error.message === 'CANCELLED' ? 'cancelled' : 'fallback',
               reason: trigger.reason,
               error: error.message === 'CANCELLED' ? null : error.message,
-              provider: 'edu-qwen-vlm',
-              modelId: this.eduVlmOptions.modelId || null
+              provider: vlmInfo.provider,
+              providerLabel: vlmInfo.providerLabel,
+              modelId: vlmInfo.modelId
             };
             if (error.message === 'CANCELLED') throw error;
           } finally {
@@ -351,9 +379,16 @@ export class CompressionQueue {
       }
 
       await this.store.update(job.id, { status: 'recommending', stage: 'recommending', progress: 31 });
-      const policyGoal = targetSizeMode ? 'balanced' : job.goal;
+      const activeVlmInfo = job.eduVlm?.status === 'completed'
+        ? {
+            ...vlmInfo,
+            provider: job.eduVlm.provider || vlmInfo.provider,
+            providerLabel: job.eduVlm.providerLabel || vlmInfo.providerLabel,
+            modelId: job.eduVlm.modelId || vlmInfo.modelId
+          }
+        : vlmInfo;
       const recommendationInference = job.eduVlm?.status === 'completed'
-        ? strategy === 'edu-only'
+        ? strategy === 'edu-only' || strategy === 'ai-led'
           ? job.eduVlm
           : {
               ...job.modelArts,
@@ -361,10 +396,62 @@ export class CompressionQueue {
               scenarioLabel: job.eduVlm.scenarioLabel,
               confidence: job.eduVlm.confidence,
               semanticProfile: job.eduVlm.semanticProfile,
-              provider: 'huawei-modelarts+edu-qwen-vlm'
+              provider: `huawei-modelarts+${job.eduVlm.provider}`
             }
         : job.modelArts;
-      if (strategy === 'modelarts-only' || strategy === 'modelarts-edu' || strategy === 'edu-only') {
+      const usesMaasVlm = activeVlmInfo.provider.includes('maas');
+      if (strategy === 'ai-led') {
+        try {
+          job.recommendation = recommendAiLedParameters({
+            kind: job.kind,
+            inference: job.eduVlm,
+            metadata: job.analysis.metadata,
+            goal: policyGoal,
+            resolution: job.resolution,
+            strategy,
+            providerLabel: activeVlmInfo.providerLabel
+          });
+          job.aiDecision = {
+            status: 'completed',
+            schemaVersion: job.recommendation.decision.schemaVersion,
+            numericAuthority: 'external-vlm-constrained',
+            provider: activeVlmInfo.provider,
+            providerLabel: activeVlmInfo.providerLabel,
+            modelId: activeVlmInfo.modelId,
+            fallbackUsed: false
+          };
+        } catch (error) {
+          job.aiDecision = {
+            status: 'fallback',
+            numericAuthority: 'rule-engine-fallback',
+            provider: activeVlmInfo.provider,
+            providerLabel: activeVlmInfo.providerLabel,
+            modelId: activeVlmInfo.modelId,
+            fallbackUsed: true,
+            reason: error.message
+          };
+          job.recommendation = recommendModelArtsParameters({
+            kind: job.kind,
+            inference: recommendationInference,
+            metadata: job.analysis.metadata,
+            goal: policyGoal,
+            resolution: job.resolution,
+            strategy,
+            providerLabel: activeVlmInfo.providerLabel,
+            model: 'smartpress-ai-led-fallback-v1'
+          });
+          job.recommendation.decision = {
+            ...job.recommendation.decision,
+            numericAuthority: 'rule-engine-fallback',
+            fallbackUsed: true,
+            fallbackReason: error.message
+          };
+          job.recommendation.reasons = [
+            `AI 决策未通过安全校验，已回退到语义规则策略：${error.message}`,
+            ...job.recommendation.reasons
+          ];
+        }
+      } else if (strategy === 'modelarts-only' || strategy === 'modelarts-edu' || strategy === 'edu-only') {
         job.recommendation = recommendModelArtsParameters({
           kind: job.kind,
           inference: recommendationInference,
@@ -373,14 +460,14 @@ export class CompressionQueue {
           resolution: job.resolution,
           strategy,
           providerLabel: strategy === 'edu-only'
-            ? 'Edu VLM'
+            ? activeVlmInfo.providerLabel
             : strategy === 'modelarts-edu' && job.eduVlm?.status === 'completed'
-              ? 'ModelArts＋Edu VLM'
+              ? `ModelArts＋${activeVlmInfo.providerLabel}`
               : 'ModelArts',
           model: strategy === 'edu-only'
-            ? 'smartpress-edu-vlm-v1'
+            ? usesMaasVlm ? 'smartpress-maas-vlm-v1' : 'smartpress-edu-vlm-v1'
             : strategy === 'modelarts-edu'
-              ? 'smartpress-modelarts-edu-v1'
+              ? usesMaasVlm ? 'smartpress-modelarts-maas-v1' : 'smartpress-modelarts-edu-v1'
               : 'smartpress-modelarts-only-v2'
         });
       } else if (strategy === 'v4-modelarts') {
@@ -404,9 +491,14 @@ export class CompressionQueue {
         });
       }
       if (job.kind === 'video') {
+        const aiCodec = strategy === 'ai-led' && job.aiDecision?.status === 'completed'
+          ? job.eduVlm.decision.video.codec
+          : null;
+        const aiSelectsCodec = Boolean(aiCodec && job.codecChoice === 'auto');
         const codecPolicy = selectCodecPolicy({
           profile: job.codecProfile || 'compatibility',
-          requestedCodec: job.codecChoice || 'auto',
+          requestedCodec: aiSelectsCodec ? aiCodec : job.codecChoice || 'auto',
+          requestedBy: aiSelectsCodec ? 'ai' : 'user',
           metadata: job.analysis.metadata,
           features: job.analysis.features,
           targetSizeMode,
@@ -419,18 +511,29 @@ export class CompressionQueue {
               targetSizeBytes: Number(job.targetSizeBytes),
               codecPolicy
             })
-          : applyCodecPolicy(job.recommendation, codecPolicy);
+          : applyCodecPolicy(job.recommendation, codecPolicy, {
+              preserveAiDecision: strategy === 'ai-led' && job.aiDecision?.status === 'completed' && job.codecChoice === 'auto'
+            });
       }
       if (job.kind === 'image') {
         const encoders = await detectEncoders();
         if (job.recommendation.format === 'webp' && !encoders.has('libwebp')) {
           job.recommendation.format = 'jpeg';
-          job.recommendation.reasons.push('目前 FFmpeg 未啟用 WebP 編碼器，已自動改用 JPEG。');
+          job.recommendation.reasons.push('当前 FFmpeg 未启用 WebP 编码器，已自动改用 JPEG；AI 提出的其他参数保持不变。');
+          if (job.aiDecision) {
+            job.aiDecision.runtimeAdjustments = ['webp-encoder-unavailable->jpeg'];
+            job.recommendation.decision.runtimeAdjustments = ['webp-encoder-unavailable->jpeg'];
+          }
         }
       }
       const outputExtension = job.kind === 'image' ? job.recommendation.format : job.recommendation.container;
       job.outputPath = path.join(this.store.directories.outputs, `${job.id}.${outputExtension}`);
-      await this.store.update(job.id, { recommendation: job.recommendation, outputPath: job.outputPath, progress: 32 });
+      await this.store.update(job.id, {
+        recommendation: job.recommendation,
+        outputPath: job.outputPath,
+        ...(job.aiDecision ? { aiDecision: job.aiDecision } : {}),
+        progress: 32
+      });
 
       const encodeOutput = async (recommendation, outputPath, progressStart, progressSpan) => {
         const durationMicroseconds = job.analysis.metadata.duration * 1_000_000;
@@ -544,10 +647,10 @@ export class CompressionQueue {
           metrics: { ...job.metrics }
         });
         sizeLoop.reason = firstSizeResult.passed && qualityPassed
-          ? '首次編碼已符合目標大小及畫質門檻。'
+          ? '首次编码已符合目标大小及画质门槛。'
           : firstSizeResult.passed
-            ? '首次編碼已細過目標，但畫質未達門檻。'
-            : '首次編碼超出目標檔案大小。';
+            ? '首次编码已小于目标，但画质未达门槛。'
+            : '首次编码超出目标文件大小。';
         await this.store.update(job.id, { metrics: job.metrics, qualityLoop, sizeLoop });
 
         const adjusted = firstSizeResult.passed && qualityPassed
@@ -598,23 +701,27 @@ export class CompressionQueue {
               qualityPassed: retryQualityPassed,
               metrics: { ...job.metrics }
             });
-            if (!retrySizeResult.passed) sizeLoop.reason += ' 第二次編碼後仍未達到目標大小。';
-            if (!retryQualityPassed) sizeLoop.reason += ' 第二次編碼後畫質仍未達標。';
+            if (!retrySizeResult.passed) sizeLoop.reason += ' 第二次编码后仍未达到目标大小。';
+            if (!retryQualityPassed) {
+              sizeLoop.reason += retrySizeResult.passed
+                ? ' 第二次编码后画质仍未达标：目标大小与画质门槛在此素材上无法同时满足。'
+                : ' 第二次编码后画质仍未达标。';
+            }
           } catch (error) {
             await rm(retryPath, { force: true });
             throw error;
           }
         } else if (!firstSizeResult.passed) {
-          sizeLoop.reason = '已到達最低影片碼率，無法再縮細；最終檔案仍超過目標。';
+          sizeLoop.reason = '已到达最低影片码率，无法再缩小；最终文件仍超过目标。';
         } else if (!qualityPassed) {
-          sizeLoop.reason = '首次編碼已細過目標，但可用碼率餘量不足以再提升畫質。';
+          sizeLoop.reason = '首次编码已小于目标，但可用码率餘量不足以再提升画质。';
         }
       } else {
         await this.store.update(job.id, { metrics: job.metrics, qualityLoop });
         if (job.kind === 'video' && job.recommendation.crf > 16 && needsQualityRefinement(job.metrics, job.goal, this.qualityTargets)) {
           job.initialRecommendation = structuredClone(job.recommendation);
           qualityLoop.adjusted = true;
-          qualityLoop.reason = '首次編碼未達到用戶目標嘅畫質門檻，已自動降低 CRF 並重編一次。';
+          qualityLoop.reason = '首次编码未达到用户目标的画质门槛，已自动降低 CRF 并重编一次。';
           await this.store.update(job.id, {
             status: 'refining',
             stage: 'refining',
@@ -658,6 +765,7 @@ export class CompressionQueue {
         qualityLoop,
         ...(sizeLoop ? { sizeLoop } : {}),
         ...(job.eduVlm ? { eduVlm: job.eduVlm } : {}),
+        ...(job.aiDecision ? { aiDecision: job.aiDecision } : {}),
         explanation: job.explanation,
         completedAt: new Date().toISOString()
       });

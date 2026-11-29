@@ -72,7 +72,7 @@ test('storage auto can use metadata without pretending to measure v4 motion', ()
     availableEncoders: new Set(['libx264', 'libx265', 'libsvtav1'])
   });
   assert.equal(policy.codec, 'av1');
-  assert.ok(policy.reason.includes('沒有使用 v4 運動特徵'));
+  assert.ok(policy.reason.includes('没有使用 v4 运动特征'));
 });
 
 test('manual H.265 and AV1 choices override automatic profile decisions', () => {
@@ -83,7 +83,7 @@ test('manual H.265 and AV1 choices override automatic profile decisions', () => 
   });
   assert.equal(h265.codec, 'h265');
   assert.equal(h265.auto, false);
-  assert.ok(h265.reason.includes('用戶進階指定'));
+  assert.ok(h265.reason.includes('用户进阶指定'));
 
   const av1 = selectCodecPolicy({
     profile: 'compatibility',
@@ -101,7 +101,7 @@ test('manual unavailable codec fails explicitly instead of silently falling back
       requestedCodec: 'av1',
       availableEncoders: new Set(['libx264', 'libx265'])
     }),
-    /FFmpeg 未提供所選嘅 AV1 編碼器/
+    /FFmpeg 未提供所选的 AV1 编码器/
   );
 });
 
@@ -118,7 +118,7 @@ test('automatic selection may fall back when its preferred encoder is unavailabl
 
 test('codec policy applies bounded CRF mapping and removes stale numeric reasons', () => {
   const base = baseRecommendation();
-  base.reasons.push('語意策略表將 CRF 設為 22、Preset 設為 medium。');
+  base.reasons.push('语义策略表将 CRF 设为 22、Preset 设为 medium。');
   const policy = selectCodecPolicy({
     profile: 'storage',
     requestedCodec: 'h265',
@@ -132,8 +132,8 @@ test('codec policy applies bounded CRF mapping and removes stale numeric reasons
   assert.equal(recommendation.crf, Math.min(CODECS.h265.maxCrf, base.crf + CODECS.h265.crfOffset));
   assert.equal(recommendation.preset, 'medium');
   assert.equal(recommendation.rateControl, 'crf');
-  assert.ok(!recommendation.reasons.some((reason) => reason.includes('CRF 設為 22')));
-  assert.ok(recommendation.reasons.some((reason) => reason.includes('用戶進階指定')));
+  assert.ok(!recommendation.reasons.some((reason) => reason.includes('CRF 设为 22')));
+  assert.ok(recommendation.reasons.some((reason) => reason.includes('用户进阶指定')));
 });
 
 for (const codec of ['h264', 'h265', 'av1']) {
@@ -181,11 +181,11 @@ for (const codec of ['h264', 'h265', 'av1']) {
       assert.equal(completed.explanation.parameters.codec, encoder);
       assert.ok(completed.explanation.parameterEvidence.some((item) => item.parameter === 'codec' && item.basis === 'codec-policy'));
       assert.ok(completed.explanation.parameterEvidence.find((item) => item.parameter === 'codec').evidence.some((text) => (
-        isDefault ? text.includes('自動選擇') : text.includes('用戶進階指定')
+        isDefault ? text.includes('自动选择') : text.includes('用户进阶指定')
       )));
       assert.equal(completed.explanation.provenance.externalLlmUsed, false);
       if (codec === 'av1') {
-        assert.ok(completed.explanation.limitations.some((item) => item.includes('AV1 CPU 編碼時間')));
+        assert.ok(completed.explanation.limitations.some((item) => item.includes('AV1 CPU 编码时间')));
       }
     } finally {
       await rm(directory, { recursive: true, force: true });

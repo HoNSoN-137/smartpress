@@ -35,10 +35,10 @@ test('target-size CLI validates ratios, repetitions and output paths', () => {
   assert.equal(custom.repetitions, 3);
   assert.equal(custom.markdownPath, '/tmp/target.md');
 
-  assert.throws(() => parseOptions(['--ratios=0.7,1']), /0 同 1/);
+  assert.throws(() => parseOptions(['--ratios=0.7,1']), /0 和 1/);
   assert.throws(() => parseOptions(['--ratios=0.5,0.5']), /重複/);
-  assert.throws(() => parseOptions(['--repetitions=0']), /正整數/);
-  assert.throws(() => parseOptions(['--markdown=']), /空路徑/);
+  assert.throws(() => parseOptions(['--repetitions=0']), /正整数/);
+  assert.throws(() => parseOptions(['--markdown=']), /空路径/);
 });
 
 test('target-cap pass is the primary paired comparison criterion', () => {
@@ -94,7 +94,7 @@ test('method statistics use completed runs and explicit measured denominators', 
 test('target-size markdown labels development results and records comparison rules', () => {
   const markdown = compactMarkdown({
     environment: {
-      label: '本機',
+      label: '本机',
       platform: 'darwin arm64',
       node: process.version,
       ffmpegVersion: 'ffmpeg version test',
@@ -151,7 +151,7 @@ test('target-size markdown labels development results and records comparison rul
     errors: []
   });
   assert.match(markdown, /development corpus/);
-  assert.match(markdown, /本機同 ECS 都唔係 unseen test/);
-  assert.match(markdown, /W\/T\/L 規則/);
+  assert.match(markdown, /本机和 ECS 都不是 unseen test/);
+  assert.match(markdown, /W\/T\/L 规则/);
   assert.match(markdown, /data\/target-size-benchmark\.md/);
 });

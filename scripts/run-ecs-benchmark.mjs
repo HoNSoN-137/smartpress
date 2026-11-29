@@ -7,14 +7,17 @@ const args = process.argv.slice(2);
 const repetitionsArgument = args.find((argument) => argument.startsWith('--repetitions='));
 const repetitions = Math.max(1, Number(repetitionsArgument?.slice('--repetitions='.length)) || 3);
 const withModelArts = args.includes('--with-modelarts');
+const withAiLed = args.includes('--with-ai-led');
+const outputSuffix = withAiLed ? '-ai-led' : '';
 const benchmarkArguments = [
   ...(existsSync(path.join(root, '.env')) ? ['--env-file=.env'] : []),
   'benchmark.mjs',
   '--corpus=holdout',
   `--repetitions=${repetitions}`,
-  '--output=data/benchmark-holdout-ecs.json',
-  '--markdown=data/benchmark-holdout-ecs-summary.md',
-  ...(withModelArts ? ['--with-modelarts'] : [])
+  `--output=data/benchmark-holdout-ecs${outputSuffix}.json`,
+  `--markdown=data/benchmark-holdout-ecs${outputSuffix}-summary.md`,
+  ...(withModelArts ? ['--with-modelarts'] : []),
+  ...(withAiLed ? ['--with-ai-led'] : [])
 ];
 
 console.log('Declaring this run as Huawei ECS. Attach console or metadata evidence before presenting it as verified cloud evidence.');

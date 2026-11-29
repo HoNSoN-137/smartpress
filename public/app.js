@@ -64,20 +64,21 @@ const I18N = {
     'qualityMode.fast': '快速（推荐）',
     'qualityMode.full': '完整（比赛证据）',
     'qualityMode.hint': '快速模式采用较短均匀片段，VMAF 每 2 帧计算；完整模式保留 6 × 30 秒精细验证。',
-    'strategy.label': 'AI 分析方式（默认内容特征）',
+    'strategy.label': 'AI 分析与决策方式（默认内容特征）',
     'strategy.features': 'v4 内容特征策略',
-    'strategy.eduOnly': 'Edu VLM 语义策略（按需）',
+    'strategy.eduOnly': '{provider} 语义策略（按需）',
+    'strategy.aiLed': '{provider} AI 主导决策（实验）',
     'strategy.v4Modelarts': 'v4＋ModelArts 混合策略',
     'strategy.modelartsOnly': 'ModelArts-only 语义策略',
-    'strategy.modelartsEdu': 'ModelArts＋Edu VLM 深度分析',
+    'strategy.modelartsEdu': 'ModelArts＋{provider} 深度分析',
     'strategy.checking': '正在检查 ModelArts 服务状态…',
-    'strategy.both': '已配置 · {model}＋Edu VLM 按需分析',
-    'strategy.modelarts': '已配置 · {model}；Edu VLM 未配置',
-    'strategy.edu': 'Edu VLM 已配置；ModelArts 未配置，可使用 Edu VLM 或 v4 策略。',
-    'strategy.neither': '未配置 ModelArts／Edu VLM；请先使用 v4 策略。',
-    'strategy.unavailable': '无法确认 ModelArts／Edu VLM 状态；请先使用 v4 策略。',
+    'strategy.both': '已配置 · {model}＋{provider} 按需分析',
+    'strategy.modelarts': '已配置 · {model}；{provider} 未配置',
+    'strategy.edu': '{provider} 已配置；ModelArts 未配置，可使用 VLM 语义、AI 主导决策或 v4 策略。',
+    'strategy.neither': '未配置 ModelArts／VLM；请先使用 v4 策略。',
+    'strategy.unavailable': '无法确认 ModelArts／VLM 状态；请先使用 v4 策略。',
     'deep.label': '强制 AI 深度分析',
-    'deep.hint': '仅适用于 Edu VLM 策略；低置信度时会自动触发，勾选后每次都会调用。',
+    'deep.hint': '仅适用于 VLM 深度分析策略；低置信度时会自动触发，勾选后每次都会调用。',
     'job.newTask': '新建任务',
     'job.cancel': '取消任务',
     'job.selectionLabel': '本次任务参数',
@@ -194,16 +195,19 @@ const I18N = {
     'provenance.provider': 'Provider 结构化观测',
     'provenance.legacy': '旧版七类语义结果；未包含结构化属性。',
     'provenance.rules': '数值参数由规则引擎决定',
+    'provenance.aiDecision': 'AI 提出数值决策 · 白名单与范围校验',
     'edu.completed': '已完成',
     'edu.skipped': '未触发',
     'edu.unavailable': '未配置',
     'edu.fallback': '已回退',
     'edu.cancelled': '已取消',
-    'edu.defaultSummary': 'Edu VLM 已完成额外语义分析。',
-    'edu.noResult': '没有额外 Edu VLM 结果。',
+    'edu.defaultSummary': 'VLM 已完成额外语义分析。',
+    'edu.noResult': '没有额外 VLM 结果。',
     'edu.provenance': '{provider} · {model}{frames}{confidence} · 仅提供语义属性，压缩参数仍由规则引擎决定',
-    'edu.skippedNote': '为控制 API 成本，本次未调用 Edu VLM；沿用 ModelArts 语义结果。',
-    'edu.fallbackNote': 'Edu VLM 没有可用结果；本次沿用 ModelArts 语义结果，压缩流程不会中断。',
+    'edu.provenanceAiLed': '{provider} · {model}{frames}{confidence} · AI 主导数值决策，已通过安全校验',
+    'edu.provenanceAiLedFallback': '{provider} · {model}{frames}{confidence} · AI 决策未通过安全校验，已回退：{reason}',
+    'edu.skippedNote': '为控制 API 成本，本次未调用 VLM；沿用 ModelArts 语义结果。',
+    'edu.fallbackNote': 'VLM 没有可用结果；本次沿用 ModelArts 语义结果，压缩流程不会中断。',
     'recommend.codec': '视频编码器',
     'recommend.target': '最大目标大小',
     'recommend.rateControl': '码率控制模式',
@@ -225,13 +229,15 @@ const I18N = {
     'basis.codecPolicy': '编码策略',
     'basis.sizeBudget': '大小预算',
     'basis.ruleEngine': '规则引擎',
+    'basis.aiDecision': 'AI 决策（已校验）',
     'basis.sizeLoop': '大小闭环',
     'basis.qualityLoop': '画质闭环',
     'basis.userMetadata': '用户设置与元数据',
     'evidence.noRisks': '没有额外语义风险。',
     'evidence.noFeatures': '没有可用实测特征。',
-    'evidence.noFeaturesEdu': 'Edu VLM-only 刻意不使用 v4 实测特征。',
-    'evidence.noFeaturesHybrid': 'ModelArts＋Edu VLM 策略刻意不使用 v4 实测特征。',
+    'evidence.noFeaturesEdu': '{provider}-only 刻意不使用 v4 实测特征。',
+    'evidence.noFeaturesAiLed': 'AI 主导决策策略不使用 v4 实测特征，以保持决策路径独立。',
+    'evidence.noFeaturesHybrid': 'ModelArts＋{provider} 策略刻意不使用 v4 实测特征。',
     'evidence.noFeaturesModelarts': 'ModelArts-only 刻意不使用 v4 实测特征。',
     'evidence.noVerification': '没有可用画质验证结果。',
     'evidence.pass': '通过',
@@ -253,8 +259,10 @@ const I18N = {
     'summary.semanticObserved': '语义“{label}”提供结构化内容观测',
     'summary.features': 'v4 实测内容特征',
     'limitation.prior': '当前七类 ModelArts 分类器只返回顶层语义；多标签风险由类别先验推导，不能视为独立影像测量。',
-    'limitation.edu': 'AI 深度语义分析由 Edu VLM 提供；CRF、码率及编码参数仍由规则引擎决定。',
-    'limitation.eduFallback': 'Edu VLM 深度分析未完成，已沿用 ModelArts 结果：{reason}',
+    'limitation.edu': 'AI 深度语义分析由 VLM 提供；CRF、码率及编码参数仍由规则引擎决定。',
+    'limitation.aiLed': 'AI 主导决策由 VLM 提供；数值经过白名单与范围校验，CPU／FFmpeg 只负责执行，画质闭环仍可自动重编一次。',
+    'limitation.aiLedFallback': 'AI 决策未通过安全校验，已回退到语义规则策略：{reason}',
+    'limitation.eduFallback': 'VLM 深度分析未完成，已沿用 ModelArts 结果：{reason}',
     'limitation.semanticOnly': '此语义策略刻意不使用 v4 纹理、运动或暗部特征，以维持语义推荐路径的独立性。',
     'limitation.av1': 'AV1 CPU 编码时间通常较长，旧设备或播放器未必支持；下载前请确认目标播放环境。',
     'limitation.analysisSampling': '长片内容分析使用 {count} 个均匀时间点抽帧，降低只分析片头的偏差。',
@@ -395,20 +403,21 @@ const I18N = {
     'qualityMode.fast': 'Fast (recommended)',
     'qualityMode.full': 'Full (competition evidence)',
     'qualityMode.hint': 'Fast uses shorter uniform samples and VMAF every second frame. Full keeps up to 6 × 30-second detailed verification.',
-    'strategy.label': 'AI strategy (content features by default)',
+    'strategy.label': 'AI analysis and decision mode (content features by default)',
     'strategy.features': 'v4 content-feature strategy',
-    'strategy.eduOnly': 'Edu VLM semantic strategy (on demand)',
+    'strategy.eduOnly': '{provider} semantic strategy (on demand)',
+    'strategy.aiLed': '{provider} AI-led decision mode (experimental)',
     'strategy.v4Modelarts': 'v4 + ModelArts hybrid strategy',
     'strategy.modelartsOnly': 'ModelArts-only semantic strategy',
-    'strategy.modelartsEdu': 'ModelArts + Edu VLM deep analysis',
+    'strategy.modelartsEdu': 'ModelArts + {provider} deep analysis',
     'strategy.checking': 'Checking ModelArts service status…',
-    'strategy.both': 'Configured · {model} + on-demand Edu VLM analysis',
-    'strategy.modelarts': 'Configured · {model}; Edu VLM is not configured',
-    'strategy.edu': 'Edu VLM is configured; ModelArts is not. Edu VLM or v4 can be used.',
-    'strategy.neither': 'ModelArts / Edu VLM are not configured. Please use the v4 strategy.',
-    'strategy.unavailable': 'Unable to confirm ModelArts / Edu VLM status. Please use the v4 strategy.',
+    'strategy.both': 'Configured · {model} + on-demand {provider} analysis',
+    'strategy.modelarts': 'Configured · {model}; {provider} is not configured',
+    'strategy.edu': '{provider} is configured; ModelArts is not. VLM semantics, AI-led decisions, or v4 can be used.',
+    'strategy.neither': 'ModelArts / VLM are not configured. Please use the v4 strategy.',
+    'strategy.unavailable': 'Unable to confirm ModelArts / VLM status. Please use the v4 strategy.',
     'deep.label': 'Force AI deep analysis',
-    'deep.hint': 'For Edu VLM strategies only. Low confidence triggers it automatically; checking this box calls it every time.',
+    'deep.hint': 'For VLM deep-analysis strategies only. Low confidence triggers it automatically; checking this box calls it every time.',
     'job.newTask': 'New task',
     'job.cancel': 'Cancel task',
     'job.selectionLabel': 'Settings for this task',
@@ -525,16 +534,19 @@ const I18N = {
     'provenance.provider': 'Provider structured observation',
     'provenance.legacy': 'Legacy seven-class result; no structured attributes.',
     'provenance.rules': 'Numeric settings are determined by the rule engine',
+    'provenance.aiDecision': 'AI-proposed numeric decision · allowlist and bounds validated',
     'edu.completed': 'Completed',
     'edu.skipped': 'Not triggered',
     'edu.unavailable': 'Not configured',
     'edu.fallback': 'Fallback used',
     'edu.cancelled': 'Cancelled',
-    'edu.defaultSummary': 'Edu VLM completed additional semantic analysis.',
-    'edu.noResult': 'No additional Edu VLM result is available.',
+    'edu.defaultSummary': 'VLM completed additional semantic analysis.',
+    'edu.noResult': 'No additional VLM result is available.',
     'edu.provenance': '{provider} · {model}{frames}{confidence} · Semantic attributes only; compression settings remain rule-based',
-    'edu.skippedNote': 'Edu VLM was not called to control API cost. ModelArts semantics were reused.',
-    'edu.fallbackNote': 'No usable Edu VLM result was available. ModelArts semantics were reused and compression continued.',
+    'edu.provenanceAiLed': '{provider} · {model}{frames}{confidence} · AI led the numeric decision; safety validation passed',
+    'edu.provenanceAiLedFallback': '{provider} · {model}{frames}{confidence} · AI decision failed safety validation and fell back: {reason}',
+    'edu.skippedNote': 'VLM was not called to control API cost. ModelArts semantics were reused.',
+    'edu.fallbackNote': 'No usable VLM result was available. ModelArts semantics were reused and compression continued.',
     'recommend.codec': 'Video encoder',
     'recommend.target': 'Maximum target size',
     'recommend.rateControl': 'Rate-control mode',
@@ -556,13 +568,15 @@ const I18N = {
     'basis.codecPolicy': 'Codec policy',
     'basis.sizeBudget': 'Size budget',
     'basis.ruleEngine': 'Rule engine',
+    'basis.aiDecision': 'AI decision (validated)',
     'basis.sizeLoop': 'Size closed loop',
     'basis.qualityLoop': 'Quality closed loop',
     'basis.userMetadata': 'User settings and metadata',
     'evidence.noRisks': 'No additional semantic risks.',
     'evidence.noFeatures': 'No measured features are available.',
-    'evidence.noFeaturesEdu': 'Edu VLM-only deliberately does not use v4 measured features.',
-    'evidence.noFeaturesHybrid': 'ModelArts + Edu VLM deliberately does not use v4 measured features.',
+    'evidence.noFeaturesEdu': '{provider}-only deliberately does not use v4 measured features.',
+    'evidence.noFeaturesAiLed': 'AI-led decision mode does not use v4 measured features, keeping the decision path independent.',
+    'evidence.noFeaturesHybrid': 'ModelArts + {provider} deliberately does not use v4 measured features.',
     'evidence.noFeaturesModelarts': 'ModelArts-only deliberately does not use v4 measured features.',
     'evidence.noVerification': 'No usable quality verification is available.',
     'evidence.pass': 'Passed',
@@ -584,8 +598,10 @@ const I18N = {
     'summary.semanticObserved': 'Semantic class “{label}” supplies structured content observations',
     'summary.features': 'v4 measured content features',
     'limitation.prior': 'The seven-class ModelArts classifier returns only top-level semantics. Multi-label risks are derived from class priors and are not independent image measurements.',
-    'limitation.edu': 'Edu VLM provides deep semantic analysis. CRF, bitrate, and encoding settings remain rule-based.',
-    'limitation.eduFallback': 'Edu VLM deep analysis did not complete. ModelArts results were reused: {reason}',
+    'limitation.edu': 'VLM provides deep semantic analysis. CRF, bitrate, and encoding settings remain rule-based.',
+    'limitation.aiLed': 'VLM led the numeric decision. Values were allowlist- and bounds-validated; CPU/FFmpeg only executes them, and the quality loop may still re-encode once.',
+    'limitation.aiLedFallback': 'The AI decision failed safety validation and fell back to the semantic rule policy: {reason}',
+    'limitation.eduFallback': 'VLM deep analysis did not complete. ModelArts results were reused: {reason}',
     'limitation.semanticOnly': 'This semantic strategy deliberately omits v4 texture, motion, and dark-area features to keep the semantic recommendation path independent.',
     'limitation.av1': 'AV1 CPU encoding is usually slower and older devices may not support playback. Confirm the target playback environment before downloading.',
     'limitation.analysisSampling': 'Long-video analysis uses {count} uniform timestamps to reduce bias toward the beginning of the clip.',
@@ -696,7 +712,8 @@ const state = {
   currentJob: null,
   pollTimer: null,
   modelArtsConfigured: false,
-  eduVlmConfigured: false,
+  externalVlmConfigured: false,
+  externalVlmLabel: '',
   codecAvailability: {},
   health: null,
   currentView: 'compress',
@@ -708,6 +725,10 @@ const state = {
 function t(key, values = {}) {
   const template = I18N[state.language][key] ?? I18N['zh-CN'][key] ?? key;
   return template.replace(/\{(\w+)\}/g, (_, name) => values[name] ?? `{${name}}`);
+}
+
+function externalVlmName() {
+  return state.externalVlmLabel || (state.language === 'en' ? 'Multimodal VLM' : '多模态 VLM');
 }
 
 function localizedValue(key, fallback) {
@@ -744,7 +765,13 @@ function applyTranslations() {
     : 'SmartPress AI 自适应媒体压缩工作台';
 
   for (const node of document.querySelectorAll('[data-i18n]')) {
-    node.textContent = t(node.dataset.i18n);
+    node.textContent = node.dataset.i18n === 'strategy.eduOnly'
+      ? strategyLabel('edu-only')
+      : node.dataset.i18n === 'strategy.aiLed'
+        ? strategyLabel('ai-led')
+        : node.dataset.i18n === 'strategy.modelartsEdu'
+          ? strategyLabel('modelarts-edu')
+          : t(node.dataset.i18n);
   }
   for (const node of document.querySelectorAll('[data-i18n-html]')) {
     node.innerHTML = t(node.dataset.i18nHtml);
@@ -861,8 +888,8 @@ function setFile(file) {
 
 function strategyAvailable(strategy = strategySelect.value) {
   if (strategy === 'features') return true;
-  if (strategy === 'edu-only') return state.eduVlmConfigured;
-  if (strategy === 'modelarts-edu') return state.modelArtsConfigured && state.eduVlmConfigured;
+  if (strategy === 'edu-only' || strategy === 'ai-led') return state.externalVlmConfigured;
+  if (strategy === 'modelarts-edu') return state.modelArtsConfigured && state.externalVlmConfigured;
   return state.modelArtsConfigured;
 }
 
@@ -936,6 +963,7 @@ function strategyKey(strategy) {
   return {
     features: 'strategy.features',
     'edu-only': 'strategy.eduOnly',
+    'ai-led': 'strategy.aiLed',
     'v4-modelarts': 'strategy.v4Modelarts',
     'modelarts-only': 'strategy.modelartsOnly',
     'modelarts-edu': 'strategy.modelartsEdu'
@@ -943,6 +971,9 @@ function strategyKey(strategy) {
 }
 
 function strategyLabel(strategy) {
+  if (strategy === 'edu-only') return t('strategy.eduOnly', { provider: externalVlmName() });
+  if (strategy === 'ai-led') return t('strategy.aiLed', { provider: externalVlmName() });
+  if (strategy === 'modelarts-edu') return t('strategy.modelartsEdu', { provider: externalVlmName() });
   return t(strategyKey(strategy));
 }
 
@@ -1059,12 +1090,18 @@ function renderEduVlm(job) {
 
   if (result.status === 'completed') {
     const confidence = Number.isFinite(result.confidence) ? ` · ${t('common.confidence', { value: (result.confidence * 100).toFixed(1) })}` : '';
-    const frames = Number.isFinite(result.frameCount) ? ` · ${t('common.frames', { count: result.frameCount })}` : '';
-    $('#edu-vlm-provenance').textContent = t('edu.provenance', {
-      provider: result.provider || 'edu-qwen-vlm',
+    const frames = Number.isFinite(result.frameCount)
+      ? ` · ${state.language === 'en' ? `${result.frameCount} ${result.frameCount === 1 ? 'frame' : 'frames'}` : t('common.frames', { count: result.frameCount })}`
+      : '';
+    const provenanceKey = job.strategy === 'ai-led'
+      ? job.aiDecision?.status === 'fallback' ? 'edu.provenanceAiLedFallback' : 'edu.provenanceAiLed'
+      : 'edu.provenance';
+    $('#edu-vlm-provenance').textContent = t(provenanceKey, {
+      provider: result.providerLabel || result.provider || externalVlmName(),
       model: result.modelId || result.responseModel || t('model.notSpecified'),
       frames,
-      confidence
+      confidence,
+      reason: job.aiDecision?.reason || t('value.unknown')
     });
   } else {
     $('#edu-vlm-provenance').textContent = result.status === 'skipped' ? t('edu.skippedNote') : t('edu.fallbackNote');
@@ -1082,10 +1119,11 @@ function renderRecommendation(job) {
   const recommendation = job.recommendation;
   section.hidden = false;
   grid.replaceChildren();
-  $('#scenario-label').textContent = job.strategy === 'modelarts-only' || job.strategy === 'edu-only'
-    ? `${recommendation.scenarioLabel} · ${job.strategy === 'edu-only' ? 'Edu VLM' : 'ModelArts'} · ${recommendation.confidence}%`
+  const vlmLabel = job.eduVlm?.providerLabel || externalVlmName();
+  $('#scenario-label').textContent = job.strategy === 'modelarts-only' || job.strategy === 'edu-only' || job.strategy === 'ai-led'
+    ? `${recommendation.scenarioLabel} · ${job.strategy === 'modelarts-only' ? 'ModelArts' : vlmLabel} · ${recommendation.confidence}%`
     : job.strategy === 'modelarts-edu'
-      ? `${recommendation.scenarioLabel} · ${job.eduVlm?.status === 'completed' ? 'Edu VLM' : 'ModelArts'} · ${recommendation.confidence}%`
+      ? `${recommendation.scenarioLabel} · ${job.eduVlm?.status === 'completed' ? vlmLabel : 'ModelArts'} · ${recommendation.confidence}%`
       : job.strategy === 'v4-modelarts'
         ? `${recommendation.scenarioLabel} + ${recommendation.semanticScenarioLabel} · ${Math.round(recommendation.semanticConfidence * 100)}%`
         : recommendation.confidence === undefined
@@ -1171,11 +1209,17 @@ function buildLimitations(job, explanation) {
     : job.modelArts?.semanticProfile || job.recommendation?.semanticProfile || null;
   const items = [];
   if (profile?.source === 'label-prior') items.push(t('limitation.prior'));
-  if (job.eduVlm?.status === 'completed') items.push(t('limitation.edu'));
+  if (job.strategy === 'ai-led') {
+    items.push(job.aiDecision?.status === 'fallback'
+      ? t('limitation.aiLedFallback', { reason: job.aiDecision.reason || t('value.unknown') })
+      : t('limitation.aiLed'));
+  } else if (job.eduVlm?.status === 'completed') {
+    items.push(t('limitation.edu'));
+  }
   if (['fallback', 'unavailable'].includes(job.eduVlm?.status)) {
     items.push(t('limitation.eduFallback', { reason: job.eduVlm.error || job.eduVlm.reason || 'provider unavailable' }));
   }
-  if (['modelarts-only', 'modelarts-edu', 'edu-only'].includes(job.strategy)) items.push(t('limitation.semanticOnly'));
+  if (['modelarts-only', 'modelarts-edu', 'edu-only', 'ai-led'].includes(job.strategy)) items.push(t('limitation.semanticOnly'));
   if (job.recommendation?.codecChoice === 'av1') items.push(t('limitation.av1'));
   if (job.analysis?.samplingStrategy === 'uniform-adaptive') {
     items.push(t('limitation.analysisSampling', { count: job.analysis.sampleCount }));
@@ -1218,14 +1262,16 @@ function renderExplanation(job) {
   $('#semantic-evidence').replaceChildren(...(semanticItems.length ? semanticItems : [evidenceItem(t('evidence.noRisks'))]));
 
   const featureItems = (explanation.measuredFeatures || []).map((feature) => evidenceItem(`${t(`feature.${feature.feature}`)}: ${feature.displayValue}`));
-  const noFeatureKey = job.strategy === 'edu-only'
-    ? 'evidence.noFeaturesEdu'
-    : job.strategy === 'modelarts-edu'
+  const noFeatureKey = job.strategy === 'ai-led'
+    ? 'evidence.noFeaturesAiLed'
+    : job.strategy === 'edu-only'
+      ? 'evidence.noFeaturesEdu'
+      : job.strategy === 'modelarts-edu'
       ? 'evidence.noFeaturesHybrid'
       : job.strategy === 'modelarts-only'
         ? 'evidence.noFeaturesModelarts'
         : 'evidence.noFeatures';
-  $('#feature-evidence').replaceChildren(...(featureItems.length ? featureItems : [evidenceItem(t(noFeatureKey))]));
+  $('#feature-evidence').replaceChildren(...(featureItems.length ? featureItems : [evidenceItem(t(noFeatureKey, { provider: job.eduVlm?.providerLabel || externalVlmName() }))]));
 
   const verification = explanation.verification;
   const verificationItems = verification ? [
@@ -1266,12 +1312,30 @@ function renderMetrics(job) {
   section.hidden = false;
   grid.hidden = false;
   grid.replaceChildren();
-  const reduction = Math.max(0, Number(metrics.sizeReductionPercent) || 0);
-  const saved = Math.max(0, metrics.originalSize - metrics.compressedSize);
-  $('#reduction-value').textContent = `−${reduction.toFixed(1)}%`;
+  const rawReduction = Number(metrics.sizeReductionPercent) || 0;
+  const grew = metrics.sizeGrowth === true || rawReduction < 0;
+  const reduction = Math.abs(rawReduction);
+  const saved = Math.abs(Number(metrics.originalSize) - Number(metrics.compressedSize)) || 0;
+  $('#reduction-value').textContent = grew ? `+${reduction.toFixed(1)}%` : `−${reduction.toFixed(1)}%`;
+  $('#reduction-value').classList.toggle('is-growth', grew);
+  const normalLabel = $('#reduction-label-normal');
+  const growthLabel = $('#reduction-label-growth');
+  if (normalLabel) normalLabel.hidden = grew;
+  if (growthLabel) {
+    growthLabel.hidden = !grew;
+    growthLabel.textContent = state.language === 'en'
+      ? 'File grew — not suitable for delivery'
+      : '文件变大，不建议采用';
+  }
   $('#size-before').textContent = formatBytes(metrics.originalSize);
   $('#size-after').textContent = formatBytes(metrics.compressedSize);
-  $('#size-saved').textContent = formatBytes(saved);
+  $('#size-saved').textContent = grew ? `+${formatBytes(saved)}` : formatBytes(saved);
+  const savedLabel = document.querySelector('.size-change .saved small');
+  if (savedLabel) {
+    savedLabel.textContent = grew
+      ? (state.language === 'en' ? 'Size increase' : '体积增大')
+      : t('result.saved');
+  }
 
   card(grid, metrics.ssim === null ? t('common.na') : metrics.ssim.toFixed(4), t('metric.ssim'), metrics.ssim !== null && metrics.ssim >= (job.qualityLoop?.target?.ssim ?? 0.97));
   card(grid, metrics.vmaf === null ? t('common.na') : metrics.vmaf.toFixed(1), t('metric.vmaf'), metrics.vmaf !== null && metrics.vmaf >= (job.qualityLoop?.target?.vmaf ?? 90));
@@ -1313,6 +1377,11 @@ function renderMetrics(job) {
   const download = $('#download-button');
   download.href = job.downloadUrl;
   download.download = '';
+  // 体积没有变小的结果不作为默认交付，改成明确的次要操作。
+  download.classList.toggle('is-secondary', grew);
+  download.textContent = grew
+    ? (state.language === 'en' ? 'Download anyway (larger than original)' : '仍要下载（比原文件更大）')
+    : t('result.download');
 }
 
 function metricValue(value, digits = 4) {
@@ -1391,7 +1460,7 @@ function renderJob(job) {
   cancelButton.hidden = !['queued', 'analyzing', 'inferencing', 'recommending', 'encoding', 'refining'].includes(job.status);
   newTaskBottom.hidden = false;
 
-  $('#analysis-section').hidden = !job.analysis || ['modelarts-only', 'edu-only'].includes(job.strategy);
+  $('#analysis-section').hidden = !job.analysis || ['modelarts-only', 'edu-only', 'ai-led'].includes(job.strategy);
   $('#modelarts-section').hidden = !job.modelArts;
   $('#edu-vlm-section').hidden = !job.eduVlm;
   $('#recommendation-section').hidden = !job.recommendation;
@@ -1400,7 +1469,7 @@ function renderJob(job) {
   $('#metric-grid').hidden = job.status !== 'completed' || !job.metrics;
   $('#comparison-section').hidden = job.status !== 'completed' || !job.metrics;
   $('#quality-loop-section').hidden = true;
-  if (job.analysis && !['modelarts-only', 'edu-only'].includes(job.strategy)) renderAnalysis(job);
+  if (job.analysis && !['modelarts-only', 'edu-only', 'ai-led'].includes(job.strategy)) renderAnalysis(job);
   renderModelArts(job);
   renderEduVlm(job);
   if (job.recommendation) renderRecommendation(job);
@@ -1568,21 +1637,25 @@ function renderStrategyStatus() {
     return;
   }
   const model = state.health.modelArts?.modelId || state.health.modelArts?.serviceId || 'ModelArts';
-  if (state.modelArtsConfigured && state.eduVlmConfigured) status.textContent = t('strategy.both', { model });
-  else if (state.modelArtsConfigured) status.textContent = t('strategy.modelarts', { model });
-  else if (state.eduVlmConfigured) status.textContent = t('strategy.edu');
+  const provider = externalVlmName();
+  if (state.modelArtsConfigured && state.externalVlmConfigured) status.textContent = t('strategy.both', { model, provider });
+  else if (state.modelArtsConfigured) status.textContent = t('strategy.modelarts', { model, provider });
+  else if (state.externalVlmConfigured) status.textContent = t('strategy.edu', { provider });
   else status.textContent = t('strategy.neither');
 }
 
 async function loadHealth() {
-  const options = strategySelect.querySelectorAll('option[value="modelarts-only"], option[value="v4-modelarts"], option[value="modelarts-edu"], option[value="edu-only"]');
+  const options = strategySelect.querySelectorAll('option[value="modelarts-only"], option[value="v4-modelarts"], option[value="modelarts-edu"], option[value="edu-only"], option[value="ai-led"]');
   try {
     const response = await fetch('/api/health');
     const health = await response.json();
     if (!response.ok) throw new Error();
     state.health = health;
     state.modelArtsConfigured = Boolean(health.modelArts?.configured);
-    state.eduVlmConfigured = Boolean(health.eduVlm?.configured);
+    const externalVlm = health.externalVlm || health.eduVlm || null;
+    state.externalVlmConfigured = Boolean(externalVlm?.configured);
+    state.externalVlmLabel = externalVlm?.providerLabel || '';
+    applyTranslations();
     options.forEach((option) => {
       option.disabled = !strategyAvailable(option.value);
     });
@@ -1597,7 +1670,8 @@ async function loadHealth() {
   } catch {
     state.health = { failed: true };
     state.modelArtsConfigured = false;
-    state.eduVlmConfigured = false;
+    state.externalVlmConfigured = false;
+    state.externalVlmLabel = '';
     options.forEach((option) => { option.disabled = true; });
     state.codecAvailability = {};
     for (const option of codecChoiceSelect.options) option.disabled = option.value !== 'auto';

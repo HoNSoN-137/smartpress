@@ -33,16 +33,16 @@ function contentProfile(features) {
   const dark = darkRatio > 0.65;
   const grainy = noise > 0.15;
 
-  if (sceneCutRatio > 0.15) return { id: 'fast_cuts', label: '頻繁切換／高動態' };
-  if (highMotion && highDetail) return { id: 'detail_motion', label: '高細節＋高動態' };
-  if (highMotion && dark) return { id: 'dark_motion', label: '暗部＋高動態' };
-  if (highMotion) return { id: 'high_motion', label: '高動態內容' };
-  if (highDetail && dark) return { id: 'dark_detail', label: '暗部＋高細節' };
-  if (highDetail) return { id: 'high_detail', label: '高細節／銳利邊緣' };
-  if (dark) return { id: 'dark', label: '暗部內容' };
-  if (grainy) return { id: 'grain', label: '高顆粒內容' };
-  if (motion < 0.03) return { id: 'low_motion', label: '低動態內容' };
-  return { id: 'general', label: '一般內容' };
+  if (sceneCutRatio > 0.15) return { id: 'fast_cuts', label: '频繁切换／高动态' };
+  if (highMotion && highDetail) return { id: 'detail_motion', label: '高细节＋高动态' };
+  if (highMotion && dark) return { id: 'dark_motion', label: '暗部＋高动态' };
+  if (highMotion) return { id: 'high_motion', label: '高动态内容' };
+  if (highDetail && dark) return { id: 'dark_detail', label: '暗部＋高细节' };
+  if (highDetail) return { id: 'high_detail', label: '高细节／锐利边缘' };
+  if (dark) return { id: 'dark', label: '暗部内容' };
+  if (grainy) return { id: 'grain', label: '高颗粒内容' };
+  if (motion < 0.03) return { id: 'low_motion', label: '低动态内容' };
+  return { id: 'general', label: '一般内容' };
 }
 
 function classifySegments(segments) {
@@ -120,19 +120,19 @@ function imageRecommendation(features, goal, resolution, metadata) {
   const useWebp = goal !== 'quality';
   let quality = goal === 'smallest' ? 68 : goal === 'quality' ? 88 : 80;
   const profile = contentProfile(features);
-  const reasons = [`圖片內容畫像為「${profile.label}」。`];
+  const reasons = [`图片内容画像为「${profile.label}」。`];
   if (features.textRisk > 0.5) {
     quality += 5;
-    reasons.push(`文字／邊緣比例較高（${Math.round(features.textRisk * 100)}%），提高品質參數保護邊緣。`);
+    reasons.push(`文字／边缘比例较高（${Math.round(features.textRisk * 100)}%），提高品质参数保护边缘。`);
   }
   if (features.noise > 0.28 && goal === 'smallest') {
     quality -= 4;
-    reasons.push('畫面顆粒較明顯，適度降低品質以換取更大檔案縮減。');
+    reasons.push('画面颗粒较明显，适度降低品质以换取更大文件缩减。');
   }
   quality = clamp(quality, 55, 95);
   const scale = targetScale(metadata, resolution);
-  if (scale) reasons.push(`輸出高度限制為 ${resolution}p，減少不必要的像素運算。`);
-  if (reasons.length === 1) reasons.push(goal === 'quality' ? '以高品質編碼優先，保留更多原始細節。' : '內容複雜度適中，採用平衡編碼參數。');
+  if (scale) reasons.push(`输出高度限制为 ${resolution}p，减少不必要的像素运算。`);
+  if (reasons.length === 1) reasons.push(goal === 'quality' ? '以高品质编码优先，保留更多原始细节。' : '内容复杂度适中，采用平衡编码参数。');
 
   return {
     mediaKind: 'image',
@@ -153,43 +153,43 @@ function imageRecommendation(features, goal, resolution, metadata) {
 
 function videoRecommendation(features, goal, resolution, metadata, decision) {
   let crf = BASE_CRF[goal];
-  const reasons = [`已從 ${decision.sampleCount} 幀均勻抽樣建立內容畫像：「${decision.profile.label}」。`];
+  const reasons = [`已从 ${decision.sampleCount} 帧均匀抽样建立内容画像：「${decision.profile.label}」。`];
 
   if (decision.mixedContent) {
-    reasons.push(`檢測到 ${decision.segmentCount} 個內容片段、${decision.profileDistribution.length} 種特徵畫像，已採用偏保守嘅特徵分位數，避免高風險片段被平均蓋過。`);
+    reasons.push(`检测到 ${decision.segmentCount} 个内容片段、${decision.profileDistribution.length} 种特征画像，已采用偏保守的特征分位数，避免高风险片段被平均盖过。`);
   }
-  reasons.push(`抽樣完整度 ${decision.confidence}%。`);
+  reasons.push(`抽样完整度 ${decision.confidence}%。`);
 
   if (features.textRisk > 0.7) {
     crf -= 2;
-    reasons.push('文字或銳利邊緣較多，降低 CRF 減少邊緣涂抹。');
+    reasons.push('文字或锐利边缘较多，降低 CRF 减少边缘涂抹。');
   } else if (features.textRisk > 0.5) {
     crf -= 1;
-    reasons.push('邊緣細節比例偏高，輕微降低 CRF 保護細節。');
+    reasons.push('边缘细节比例偏高，轻微降低 CRF 保护细节。');
   }
   if (features.complexity > 0.09) {
     crf -= 1;
-    reasons.push('紋理複雜度較高，降低 CRF 保留細碎細節。');
+    reasons.push('纹理复杂度较高，降低 CRF 保留细碎细节。');
   }
   if (features.darkRatio > 0.65) {
     crf -= 1;
-    reasons.push('暗部比例較高，降低 CRF 以減低色帶風險。');
+    reasons.push('暗部比例较高，降低 CRF 以减低色带风险。');
   }
   if (features.noise > 0.15) {
     crf += goal === 'smallest' ? 2 : -1;
-    reasons.push(goal === 'smallest' ? '顆粒訊號較多，提高 CRF 優先移除難以壓縮嘅噪點。' : '需要保留顆粒細節，因此採用較保守 CRF。');
+    reasons.push(goal === 'smallest' ? '颗粒讯号较多，提高 CRF 优先移除难以压缩的噪点。' : '需要保留颗粒细节，因此采用较保守 CRF。');
   }
   if (features.motion > 0.12 && goal === 'smallest') {
     crf += 1;
-    reasons.push('運動幅度較高，適度提高 CRF 換取更大檔案縮減。');
+    reasons.push('运动幅度较高，适度提高 CRF 换取更大文件缩减。');
   }
   if (features.sceneCutRatio > 0.2) {
     crf -= 1;
-    reasons.push('場景切換頻繁，輕微降低 CRF 保護轉場幀。');
+    reasons.push('场景切换频繁，轻微降低 CRF 保护转场帧。');
   }
   if (features.motion < 0.02 && features.complexity < 0.04 && goal !== 'smallest') {
     crf += 1;
-    reasons.push('畫面靜態且細節較少，適度提高 CRF 減少空間浪費。');
+    reasons.push('画面静态且细节较少，适度提高 CRF 减少空间浪费。');
   }
 
   crf = clamp(crf, 16, 30);
@@ -200,8 +200,8 @@ function videoRecommendation(features, goal, resolution, metadata, decision) {
 
   const audioBitrate = metadata.hasAudio ? (goal === 'smallest' ? 96 : goal === 'quality' ? 192 : 128) : null;
   const scale = targetScale(metadata, resolution);
-  if (scale) reasons.push(`輸出高度限制為 ${resolution}p。`);
-  if (audioBitrate) reasons.push(`音軌採用 AAC ${audioBitrate} kbps，配合${goal === 'quality' ? '高' : goal === 'smallest' ? '精簡' : '平衡'}媒體目標。`);
+  if (scale) reasons.push(`输出高度限制为 ${resolution}p。`);
+  if (audioBitrate) reasons.push(`音轨采用 AAC ${audioBitrate} kbps，配合${goal === 'quality' ? '高' : goal === 'smallest' ? '精简' : '平衡'}媒体目标。`);
 
   return {
     mediaKind: 'video',
@@ -226,8 +226,8 @@ function videoRecommendation(features, goal, resolution, metadata, decision) {
 }
 
 export function recommendParameters({ kind, features, metadata, goal = 'balanced', resolution = 'original', segments = [] }) {
-  if (!GOALS.has(goal)) throw new Error('不支援嘅壓縮目標。');
-  if (!RESOLUTIONS.has(resolution)) throw new Error('不支援嘅輸出解析度。');
+  if (!GOALS.has(goal)) throw new Error('不支持的压缩目标。');
+  if (!RESOLUTIONS.has(resolution)) throw new Error('不支持的输出分辨率。');
   if (kind === 'image') return imageRecommendation(features, goal, resolution, metadata);
   const decision = contentDecision(features, segments);
   return videoRecommendation(decision.features, goal, resolution, metadata, decision);

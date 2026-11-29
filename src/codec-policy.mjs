@@ -1,13 +1,13 @@
 export const CODEC_PROFILES = {
   compatibility: {
     id: 'compatibility',
-    label: '相容性優先',
-    description: '預設自動使用 H.264，播放器支援最廣泛。'
+    label: '兼容性优先',
+    description: '预设自动使用 H.264，播放器支持最广泛。'
   },
   storage: {
     id: 'storage',
-    label: '儲存優先',
-    description: '自動在 H.265／AV1 之間取捨，偏向更細檔案。'
+    label: '存储优先',
+    description: '自动在 H.265／AV1 之间取舍，偏向更小文件。'
   }
 };
 
@@ -25,7 +25,7 @@ export const CODECS = {
     crfOffset: 0,
     minCrf: 16,
     maxCrf: 30,
-    tradeoff: '相容性最好；壓縮效率一般較 H.265／AV1 低。'
+    tradeoff: '兼容性最好；压缩效率一般较 H.265／AV1 低。'
   },
   h265: {
     id: 'h265',
@@ -40,7 +40,7 @@ export const CODECS = {
     crfOffset: 2,
     minCrf: 16,
     maxCrf: 32,
-    tradeoff: '壓縮效率同編碼速度較平衡；支援可靠嘅 Two-pass ABR。'
+    tradeoff: '压缩效率和编码速度较平衡；支持可靠的 Two-pass ABR。'
   },
   av1: {
     id: 'av1',
@@ -55,7 +55,7 @@ export const CODECS = {
     crfOffset: 8,
     minCrf: 16,
     maxCrf: 40,
-    tradeoff: '壓縮潛力高，但 CPU 編碼時間通常較長；舊播放器未必支援。'
+    tradeoff: '压缩潜力高，但 CPU 编码时间通常较长；旧播放器未必支持。'
   }
 };
 
@@ -64,12 +64,12 @@ function clamp(value, minimum, maximum) {
 }
 
 export function getCodecProfile(profile = 'compatibility') {
-  if (!Object.hasOwn(CODEC_PROFILES, profile)) throw new Error('不支援嘅編碼取向。');
+  if (!Object.hasOwn(CODEC_PROFILES, profile)) throw new Error('不支持的编码偏好。');
   return CODEC_PROFILES[profile];
 }
 
 export function getCodec(codec) {
-  if (!Object.hasOwn(CODECS, codec)) throw new Error('不支援嘅影片編碼。');
+  if (!Object.hasOwn(CODECS, codec)) throw new Error('不支持的视频编码。');
   return CODECS[codec];
 }
 
@@ -80,7 +80,7 @@ export function selectEncoder(codec, availableEncoders) {
     : new Set(availableEncoders || []);
   const encoder = definition.encoders.find((candidate) => available.has(candidate));
   if (!encoder) {
-    throw new Error(`FFmpeg 未提供 ${definition.label} 編碼器；可安裝 ${definition.encoders.join('／')} 後再試。`);
+    throw new Error(`FFmpeg 未提供 ${definition.label} 编码器；可安装 ${definition.encoders.join('／')} 后再试。`);
   }
   return encoder;
 }
@@ -109,43 +109,46 @@ function available(codec, availableEncoders) {
 export function selectCodecPolicy({
   profile = 'compatibility',
   requestedCodec = 'auto',
+  requestedBy = 'auto',
   metadata = {},
   features = null,
   targetSizeMode = false,
   availableEncoders = new Set()
 } = {}) {
   const profileDefinition = getCodecProfile(profile);
-  if (!['auto', ...Object.keys(CODECS)].includes(requestedCodec)) throw new Error('不支援嘅影片編碼選擇。');
+  if (!['auto', ...Object.keys(CODECS)].includes(requestedCodec)) throw new Error('不支持的视频编码选择。');
 
   let codec;
   let reason;
   if (requestedCodec !== 'auto') {
     codec = requestedCodec;
-    reason = `用戶進階指定 ${getCodec(codec).label}，覆寫自動編碼決策。`;
+    reason = requestedBy === 'ai'
+      ? `AI 决策选择 ${getCodec(codec).label}，已通过编码器可用性检查。`
+      : `用户进阶指定 ${getCodec(codec).label}，覆盖自动编码决策。`;
   } else if (profile === 'compatibility') {
     codec = 'h264';
-    reason = '相容性優先 profile 固定自動選擇 H.264，確保較廣泛播放器支援。';
+    reason = '兼容性优先 profile 固定自动选择 H.264，确保较广泛播放器支持。';
   } else if (targetSizeMode) {
     codec = 'h265';
-    reason = '指定大小模式需要穩定碼率控制，自動選用支援 Two-pass ABR 嘅 H.265。';
+    reason = '指定大小模式需要稳定码率控制，自动选用支持 Two-pass ABR 的 H.265。';
   } else if (available('av1', availableEncoders) && av1AutoCandidate(metadata, features)) {
     codec = 'av1';
     reason = Number.isFinite(Number(features?.motion))
-      ? '素材較短、解析度較低，而且運動幅度較溫和，AV1 編碼開銷較可控，自動選 AV1 追求壓縮效率。'
-      : '素材較短、解析度較低，AV1 編碼開銷較可控，自動選 AV1 追求壓縮效率；沒有使用 v4 運動特徵。';
+      ? '素材较短、分辨率较低，而且运动幅度较温和，AV1 编码开销较可控，自动选择 AV1 追求压缩效率。'
+      : '素材较短、分辨率较低，AV1 编码开销较可控，自动选择 AV1 追求压缩效率；没有使用 v4 运动特征。';
   } else {
     codec = 'h265';
-    reason = '儲存優先 profile 自動選 H.265，在壓縮效率同 CPU 編碼速度之間取得平衡。';
+    reason = '存储优先 profile 自动选择 H.265，在压缩效率和 CPU 编码速度之间取得平衡。';
   }
 
   const manuallyRequested = requestedCodec !== 'auto';
   if (!available(codec, availableEncoders)) {
     if (manuallyRequested) {
-      throw new Error(`FFmpeg 未提供所選嘅 ${getCodec(codec).label} 編碼器；請改用自動選擇或安裝所需編碼器。`);
+      throw new Error(`FFmpeg 未提供所选的 ${getCodec(codec).label} 编码器；请改用自动选择或安装所需编码器。`);
     }
     const fallback = ['h265', 'h264'].find((candidate) => available(candidate, availableEncoders));
-    if (!fallback) throw new Error('FFmpeg 未提供 H.264、H.265 或 AV1 編碼器。');
-    reason += ` 目前缺少 ${getCodec(codec).label} 編碼器，已退回 ${getCodec(fallback).label}。`;
+    if (!fallback) throw new Error('FFmpeg 未提供 H.264、H.265 或 AV1 编码器。');
+    reason += ` 目前缺少 ${getCodec(codec).label} 编码器，已退回 ${getCodec(fallback).label}。`;
     codec = fallback;
   }
 
@@ -155,8 +158,8 @@ export function selectCodecPolicy({
   const vbvSupported = definition.vbvEncoders.includes(encoder);
   if (targetSizeMode && !twoPass) {
     reason += vbvSupported
-      ? ' 此編碼器不支援 Two-pass，改用單次 ABR＋VBV，並在編碼後核對實際大小。'
-      : ' 此編碼器不支援 Two-pass 或目前 ABR 模式嘅 VBV 限制，改用單次 ABR，並在編碼後核對實際大小。';
+      ? ' 此编码器不支持 Two-pass，改用单次 ABR＋VBV，并在编码后核对实际大小。'
+      : ' 此编码器不支持 Two-pass 或目前 ABR 模式的 VBV 限制，改用单次 ABR，并在编码后核对实际大小。';
   }
 
   return {
@@ -165,7 +168,8 @@ export function selectCodecPolicy({
     codec,
     codecLabel: definition.label,
     encoder,
-    auto: requestedCodec === 'auto',
+    auto: requestedCodec === 'auto' && requestedBy !== 'ai',
+    requestedBy,
     requestedCodec,
     reason,
     preset: definition.presets[encoder],
@@ -178,15 +182,17 @@ export function selectCodecPolicy({
   };
 }
 
-export function applyCodecPolicy(baseRecommendation, policy) {
-  if (baseRecommendation?.mediaKind !== 'video') throw new Error('編碼取向目前只支援影片。');
-  if (policy?.rateControl !== 'crf') throw new Error('CRF 模式缺少有效編碼取向。');
+export function applyCodecPolicy(baseRecommendation, policy, { preserveAiDecision = false } = {}) {
+  if (baseRecommendation?.mediaKind !== 'video') throw new Error('编码偏好目前只支持影片。');
+  if (policy?.rateControl !== 'crf') throw new Error('CRF 模式缺少有效编码偏好。');
   const definition = getCodec(policy.codec);
-  const crf = clamp(Math.round(Number(baseRecommendation.crf) + definition.crfOffset), definition.minCrf, definition.maxCrf);
-  const preset = policy.codec === 'h264' ? baseRecommendation.preset : policy.preset;
-  const presetLabel = policy.codec === 'h264' ? String(baseRecommendation.preset) : policy.presetLabel;
+  const aiLed = preserveAiDecision && baseRecommendation?.decision?.numericAuthority === 'external-vlm-constrained';
+  const crf = clamp(Math.round(Number(baseRecommendation.crf) + (aiLed ? 0 : definition.crfOffset)), definition.minCrf, definition.maxCrf);
+  const preservePreset = aiLed && policy.codec !== 'av1';
+  const preset = preservePreset ? baseRecommendation.preset : policy.codec === 'h264' ? baseRecommendation.preset : policy.preset;
+  const presetLabel = preservePreset ? String(baseRecommendation.preset) : policy.codec === 'h264' ? String(baseRecommendation.preset) : policy.presetLabel;
   const reasons = (baseRecommendation.reasons || []).filter((reason) => (
-    !/CRF 設為|CRF 由|Preset 設為|Preset 保留/.test(reason)
+    !/CRF 设为|CRF 由|Preset 设为|Preset 保留/.test(reason)
   ));
 
   return {
@@ -196,6 +202,8 @@ export function applyCodecPolicy(baseRecommendation, policy) {
     codecLabel: policy.codecLabel,
     codecProfile: policy.profile,
     codecAuto: policy.auto,
+    codecRequestedBy: policy.requestedBy || 'user',
+    aiDecisionPreserved: aiLed,
     codecReason: policy.reason,
     container: policy.container,
     pixelFormat: policy.pixelFormat,
@@ -203,11 +211,11 @@ export function applyCodecPolicy(baseRecommendation, policy) {
     crf,
     preset,
     presetLabel,
-    model: 'smartpress-codec-policy-v1',
+    model: aiLed ? 'smartpress-ai-led-codec-v1' : 'smartpress-codec-policy-v1',
     reasons: [
       ...reasons,
-      `編碼取向：${policy.profileLabel}。${policy.reason}`,
-      `實際採用 ${policy.codecLabel}（${policy.encoder}）、CRF ${crf}、Preset ${presetLabel}。`,
+      `编码偏好：${policy.profileLabel}。${policy.reason}`,
+      `实际采用 ${policy.codecLabel}（${policy.encoder}）、CRF ${crf}、Preset ${presetLabel}。`,
       definition.tradeoff
     ]
   };

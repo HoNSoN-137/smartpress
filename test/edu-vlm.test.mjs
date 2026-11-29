@@ -31,14 +31,14 @@ function validPayload(overrides = {}) {
   return {
     label: 'text_screen',
     confidence: 88,
-    summary: '畫面中央有高密度文字。',
+    summary: '画面中央有高密度文字。',
     attributes: {
-      textDetail: { value: 'high', confidence: 0.95, evidence: '畫面中央有細小文字' },
+      textDetail: { value: 'high', confidence: 0.95, evidence: '画面中央有细小文字' },
       cameraShake: false,
       motion: 'low'
     },
-    risks: [{ id: 'text_edge_bleed', severity: 'high', evidence: '文字邊緣需要保護' }],
-    evidence: ['簡報畫面含有大量文字'],
+    risks: [{ id: 'text_edge_bleed', severity: 'high', evidence: '文字边緣需要保护' }],
+    evidence: ['简报画面含有大量文字'],
     ...overrides
   };
 }
@@ -104,7 +104,7 @@ test('Edu VLM client parses fenced JSON and strips unsupported numeric advice fr
     apiKey: 'test-secret',
     fetchImpl: async () => new Response(JSON.stringify(responsePayload(`\`\`\`json\n${JSON.stringify(validPayload({
       summary: '可見文字；CRF 12 已忽略',
-      evidence: 'GOP 30 不應該成為系統參數'
+      evidence: 'GOP 30 不应该成为系统参数'
     }))}\n\`\`\``)), { status: 200 })
   });
   const result = await client.analyze([Buffer.from('ffd8ff')]);
@@ -133,7 +133,7 @@ test('Edu VLM client rejects unsupported semantic attribute values explicitly', 
       attributes: { motion: 'extreme' }
     }))), { status: 200 })
   });
-  await assert.rejects(() => client.analyze([Buffer.from('ffd8ff')]), /不支援嘅語意屬性值/);
+  await assert.rejects(() => client.analyze([Buffer.from('ffd8ff')]), /不支持的语义属性值/);
 });
 
 test('Edu VLM trigger is on-demand unless confidence or frame agreement is low', () => {
@@ -212,7 +212,7 @@ function structuredEduResult(overrides = {}) {
     semanticProfile: normalizeStructuredSemantics({
       attributes: {
         textDetail: { value: 'high', confidence: 0.95, evidence: '高密度文字' },
-        fineTexture: { value: 'moderate', confidence: 0.8, evidence: '圖表細節' }
+        fineTexture: { value: 'moderate', confidence: 0.8, evidence: '圖表细节' }
       },
       risks: [],
       evidence: ['可見高密度文字']
@@ -306,7 +306,7 @@ test('modelarts-edu falls back to ModelArts when the external API fails', async 
       modelArtsClient: {
         predict: async () => normalizeModelArtsPrediction({ predicted_label: 'general', scores: [['general', 0.4], ['portrait', 0.35], ['text_screen', 0.25]] })
       },
-      eduVlmClient: { analyze: async () => { throw new Error('Edu VLM 測試失敗'); } },
+      eduVlmClient: { analyze: async () => { throw new Error('Edu VLM 测试失败'); } },
       modelArtsOptions: { sampleCount: 1 },
       eduVlmOptions: { sampleCount: 1, modelId: 'test-vlm', triggerConfidence: 0.55, triggerAgreement: 0.67 }
     });
@@ -314,7 +314,7 @@ test('modelarts-edu falls back to ModelArts when the external API fails', async 
     const completed = store.get(job.id);
     assert.equal(completed.status, 'completed', completed.error);
     assert.equal(completed.eduVlm.status, 'fallback');
-    assert.match(completed.eduVlm.error, /測試失敗/);
+    assert.match(completed.eduVlm.error, /测试失败/);
     assert.equal(completed.recommendation.strategy, 'modelarts-edu');
     assert.equal(completed.recommendation.scenario, 'general');
     assert.equal(completed.explanation.provenance.provider, 'huawei-modelarts');

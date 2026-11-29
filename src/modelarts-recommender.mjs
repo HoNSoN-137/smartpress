@@ -31,10 +31,11 @@ function targetScale(metadata, resolution) {
   return `scale=-2:${resolution}`;
 }
 
-function presetFor(goal, policy) {
-  if (goal === 'quality') return policy.motion ? 'medium' : 'slow';
-  if (goal === 'balanced') return policy.motion ? 'fast' : 'medium';
-  return policy.motion ? 'fast' : 'veryfast';
+// 实测结论：纯语义路径若用标签的 motion 旗标去挑 preset，会在高动态标签上掉到 fast，
+// 额外损失远超 CRF ±1 的收益（实测 notes8 +65.7%、mandel8 +3.8%）。
+// preset 属编码效率参数，不是内容风险参数，因此语义路径改为取中性默认值，不猜。
+function presetFor(goal) {
+  return goal === 'smallest' ? 'veryfast' : 'medium';
 }
 
 function structuredAttributeAdjustments(profile, goal) {
@@ -49,35 +50,35 @@ function structuredAttributeAdjustments(profile, goal) {
   if (is('textDetail', 'high')) {
     crfDelta -= 1;
     imageDelta += 4;
-    reasons.push('結構化文字密度高，輕微降低 CRF／提高圖片品質以保護字邊。');
+    reasons.push('结构化文字密度高，轻微降低 CRF／提高图片品质以保护字边。');
   }
   if (is('fineTexture', 'high')) {
     crfDelta -= 1;
     imageDelta += 2;
-    reasons.push('結構化細緻紋理高，保留更多高頻細節。');
+    reasons.push('结构化细致纹理高，保留更多高频细节。');
   }
   if (is('darkGradients', 'high') || is('bandingRisk', 'high')) {
     crfDelta -= 1;
     imageDelta += 2;
-    reasons.push('結構化暗部漸層／色帶風險高，採用較保守畫質參數。');
+    reasons.push('结构化暗部渐变／色带风险高，采用较保守画质参数。');
   }
   if (is('motion', 'high')) {
     crfDelta -= 1;
-    reasons.push('結構化運動強度高，降低 CRF 以減少動態方塊。');
+    reasons.push('结构化运动强度高，降低 CRF 以减少动态方块。');
   }
   if (is('noiseGrain', 'high')) {
     if (goal === 'smallest') {
       crfDelta += 1;
-      reasons.push('結構化噪點高且以檔案最小為目標，適度提高 CRF。');
+      reasons.push('结构化噪点高且以文件最小为目标，适度提高 CRF。');
     } else {
       crfDelta -= 1;
       imageDelta += 1;
-      reasons.push('結構化噪點高，避免過度平滑造成顆粒細節流失。');
+      reasons.push('结构化噪点高，避免过度平滑造成颗粒细节流失。');
     }
   }
   if (is('sceneCuts', 'high')) {
     crfDelta -= 1;
-    reasons.push('結構化場景切換頻繁，輕微降低 CRF 保護轉場幀。');
+    reasons.push('结构化场景切换频繁，轻微降低 CRF 保护转场帧。');
   }
 
   crfDelta = clamp(crfDelta, -2, 1);
@@ -91,7 +92,7 @@ function structuredAttributeAdjustments(profile, goal) {
 }
 
 export function getSemanticPolicy(inference, goal = 'balanced') {
-  if (!inference?.label || !LABEL_POLICY[inference.label]) throw new Error('語意提供者未返回支援嘅語意標籤。');
+  if (!inference?.label || !LABEL_POLICY[inference.label]) throw new Error('语义提供者未返回支持的语义标签。');
   const semanticProfile = inference.semanticProfile || buildLabelPriorSemantics(inference);
   return {
     label: inference.label,
@@ -105,27 +106,27 @@ export function getSemanticPolicy(inference, goal = 'balanced') {
 }
 
 function commonRecommendation({ kind, inference, goal, resolution, metadata, strategy = 'modelarts-only', providerLabel = 'ModelArts', model = 'smartpress-modelarts-only-v2' }) {
-  if (!GOALS.has(goal)) throw new Error('不支援嘅壓縮目標。');
-  if (!RESOLUTIONS.has(resolution)) throw new Error('不支援嘅輸出解析度。');
+  if (!GOALS.has(goal)) throw new Error('不支持的压缩目标。');
+  if (!RESOLUTIONS.has(resolution)) throw new Error('不支持的输出分辨率。');
   const semantic = getSemanticPolicy(inference, goal);
   const { policy, confidence, scenarioLabel, semanticProfile, attributeAdjustments } = semantic;
   const scale = targetScale(metadata, resolution);
   const reasons = [
-    `${providerLabel} 將內容辨識為「${scenarioLabel}」，信心 ${(confidence * 100).toFixed(1)}%。`,
-    `本策略只使用語意標籤、模型信心、用戶目標及輸出解析度，不使用 v4 紋理／運動特徵。`
+    `${providerLabel} 将内容辨识为「${scenarioLabel}」，信心 ${(confidence * 100).toFixed(1)}%。`,
+    `本策略只使用语义标签、模型置信度、用户目标及输出分辨率，不使用 v4 纹理／运动特征。`
   ];
   if (inference.frameCount > 1) {
     if (Number.isFinite(inference.frameAgreement)) {
-      reasons.push(`已合併 ${inference.frameCount} 個全片抽樣幀，標籤一致度 ${(inference.frameAgreement * 100).toFixed(0)}%。`);
+      reasons.push(`已合并 ${inference.frameCount} 个全片抽样帧，标签一致度 ${(inference.frameAgreement * 100).toFixed(0)}%。`);
     } else {
-      reasons.push(`外部 VLM 同時分析 ${inference.frameCount} 個全片抽樣幀；不提供逐幀分類一致度。`);
+      reasons.push(`外部 VLM 同时分析 ${inference.frameCount} 个全片抽样帧；不提供逐帧分类一致度。`);
     }
   }
-  if (confidence < 0.45) reasons.push('模型信心偏低，已相應收窄語意標籤對 CRF 的調整幅度。');
-  if (scale) reasons.push(`輸出高度限制為 ${resolution}p。`);
+  if (confidence < 0.45) reasons.push('模型置信度偏低，已相应收窄语义标签对 CRF 的调整幅度。');
+  if (scale) reasons.push(`输出高度限制为 ${resolution}p。`);
   reasons.push(semanticProfile.source === 'label-prior'
-    ? '多標籤風險由七類先驗推導，只作解釋依據，唔當作獨立影像量測。'
-    : '已接收 provider 嘅結構化語意屬性；數值參數仍由規則引擎決定。');
+    ? '多标签风险由七类先验推导，只作解释依据，不当作独立图像测量。'
+    : '已接收 provider 的结构化语义属性；数值参数仍由规则引擎决定。');
   reasons.push(...attributeAdjustments.reasons);
 
   return {
@@ -179,10 +180,11 @@ export function recommendModelArtsParameters({
   }
 
   const crf = clamp(Math.round(BASE_CRF[goal] + policy.crfDelta * confidence + adjustments.crfDelta), 16, 30);
-  const preset = presetFor(goal, policy);
+  const preset = presetFor(goal);
   const audioBitrate = metadata.hasAudio ? (goal === 'smallest' ? 96 : goal === 'quality' ? 192 : 128) : null;
-  common.reasons.push(`語意策略表將 CRF 設為 ${crf}、Preset 設為 ${preset}。`);
-  if (audioBitrate) common.reasons.push(`音軌採用 AAC ${audioBitrate} kbps。`);
+  common.reasons.push(`语义策略表将 CRF 设为 ${crf}、Preset 设为 ${preset}。`);
+  common.reasons.push('Preset 采用目标档位的中性默认值：preset 属编码效率参数，不随语义标签变动，避免为语义猜测额外付出体积代价。');
+  if (audioBitrate) common.reasons.push(`音轨采用 AAC ${audioBitrate} kbps。`);
 
   return {
     ...common,

@@ -1,5 +1,6 @@
 import { performance } from 'node:perf_hooks';
 import { extractInferenceFrames } from './analyzer.mjs';
+import { buildAiLedPrompt, normalizeAiDecision } from './ai-led-recommender.mjs';
 import {
   normalizeSemanticLabel,
   normalizeStructuredSemantics,
@@ -59,20 +60,20 @@ function extractMessageContent(payload) {
   return '';
 }
 
-function parseJsonObject(content) {
+function parseJsonObject(content, providerLabel = 'Edu VLM') {
   const text = String(content || '').trim();
-  if (!text) throw new Error('Edu VLM 回應內容為空。');
+  if (!text) throw new Error(`${providerLabel} 回应内容为空。`);
   const unfenced = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
   try {
     return JSON.parse(unfenced);
   } catch {
     const start = unfenced.indexOf('{');
     const end = unfenced.lastIndexOf('}');
-    if (start < 0 || end <= start) throw new Error('Edu VLM 回應並非有效 JSON。');
+    if (start < 0 || end <= start) throw new Error(`${providerLabel} 回应并非有效 JSON。`);
     try {
       return JSON.parse(unfenced.slice(start, end + 1));
     } catch {
-      throw new Error('Edu VLM 回應並非有效 JSON。');
+      throw new Error(`${providerLabel} 回应并非有效 JSON。`);
     }
   }
 }
@@ -140,37 +141,58 @@ export function readEduVlmConfig(env = process.env) {
 }
 
 export function shouldTriggerEduVlm(inference, { force = false, triggerConfidence = DEFAULT_TRIGGER_CONFIDENCE, triggerAgreement = DEFAULT_TRIGGER_AGREEMENT } = {}) {
-  if (force) return { triggered: true, reason: '用戶手動要求 AI 深度分析。' };
+  if (force) return { triggered: true, reason: '用户手动要求 AI 深度分析。' };
   const confidence = Number(inference?.confidence);
   const agreement = Number(inference?.frameAgreement);
   if (Number.isFinite(confidence) && confidence < triggerConfidence) {
-    return { triggered: true, reason: `ModelArts 語意信心 ${(confidence * 100).toFixed(1)}% 低於 ${(triggerConfidence * 100).toFixed(0)}% 門檻。` };
+    return { triggered: true, reason: `ModelArts 语义信心 ${(confidence * 100).toFixed(1)}% 低于 ${(triggerConfidence * 100).toFixed(0)}% 门槛。` };
   }
   if (Number.isFinite(agreement) && agreement < triggerAgreement) {
-    return { triggered: true, reason: `ModelArts 抽樣幀一致度 ${(agreement * 100).toFixed(1)}% 低於 ${(triggerAgreement * 100).toFixed(0)}% 門檻。` };
+    return { triggered: true, reason: `ModelArts 抽样帧一致度 ${(agreement * 100).toFixed(1)}% 低于 ${(triggerAgreement * 100).toFixed(0)}% 门槛。` };
   }
-  return { triggered: false, reason: 'ModelArts 信心及幀一致度充足，未觸發額外 API。' };
+  return { triggered: false, reason: 'ModelArts 信心及帧一致度充足，未觸发額外 API。' };
 }
 
 export class EduVlmClient {
-  constructor({ apiKey, endpoint = DEFAULT_ENDPOINT, model = DEFAULT_MODEL, timeoutMs = DEFAULT_TIMEOUT_MS, fetchImpl = fetch } = {}) {
-    if (!apiKey) throw new Error('缺少 EDU_API。');
+  constructor({
+    apiKey,
+    endpoint = DEFAULT_ENDPOINT,
+    model = DEFAULT_MODEL,
+    timeoutMs = DEFAULT_TIMEOUT_MS,
+    thinking,
+    maxCompletionTokens,
+    fetchImpl = fetch,
+    provider = 'edu-qwen-vlm',
+    providerLabel = 'Edu VLM',
+    credentialName = 'EDU_API'
+  } = {}) {
+    if (!apiKey) throw new Error(`缺少 ${credentialName}。`);
     const url = new URL(endpoint);
     if (url.protocol !== 'https:' && !['localhost', '127.0.0.1', '::1'].includes(url.hostname)) {
-      throw new Error('Edu VLM endpoint 必須使用 HTTPS。');
+      throw new Error(`${providerLabel} endpoint 必须使用 HTTPS。`);
     }
     this.apiKey = apiKey;
     this.endpoint = url.toString();
     this.model = model;
     this.timeoutMs = timeoutMs;
+    this.thinking = thinking;
+    this.maxCompletionTokens = maxCompletionTokens;
     this.fetchImpl = fetchImpl;
+    this.provider = provider;
+    this.providerLabel = providerLabel;
+    this.credentialName = credentialName;
   }
 
-  async analyze(images, { signal, prompt = buildEduVlmPrompt() } = {}) {
-    if (!Array.isArray(images) || !images.length) throw new Error('Edu VLM 輸入影像為空。');
-    if (images.length > 6) throw new Error('Edu VLM 單次最多分析 6 幀。');
+  async analyze(images, options = {}) {
+    const { signal, decisionMode = 'semantic' } = options;
+    if (!['semantic', 'parameters'].includes(decisionMode)) throw new Error(`${this.providerLabel} 不支持的分析模式。`);
+    const prompt = options.prompt || (decisionMode === 'parameters'
+      ? buildAiLedPrompt(options)
+      : buildEduVlmPrompt());
+    if (!Array.isArray(images) || !images.length) throw new Error(`${this.providerLabel} 输入影像为空。`);
+    if (images.length > 6) throw new Error(`${this.providerLabel} 单次最多分析 6 帧。`);
     for (const image of images) {
-      if (!Buffer.isBuffer(image) || image.length < 2) throw new Error('Edu VLM 輸入影像無效。');
+      if (!Buffer.isBuffer(image) || image.length < 2) throw new Error(`${this.providerLabel} 输入影像无效。`);
     }
 
     const content = [
@@ -183,7 +205,11 @@ export class EduVlmClient {
     const body = {
       model: this.model,
       messages: [{ role: 'user', content }],
-      stream: false
+      stream: false,
+      ...(this.thinking ? { thinking: this.thinking } : {}),
+      ...(Number.isFinite(Number(this.maxCompletionTokens))
+        ? { max_completion_tokens: Number(this.maxCompletionTokens) }
+        : {})
     };
 
     let response;
@@ -200,8 +226,8 @@ export class EduVlmClient {
       });
     } catch (error) {
       if (signal?.aborted) throw new Error('CANCELLED');
-      if (error?.name === 'TimeoutError' || error?.name === 'AbortError') throw new Error('Edu VLM 推論逾時。');
-      throw new Error(`Edu VLM 連線失敗：${redact(error.message, this.apiKey)}`);
+      if (error?.name === 'TimeoutError' || error?.name === 'AbortError') throw new Error(`${this.providerLabel} 推理超时。`);
+      throw new Error(`${this.providerLabel} 连线失败：${redact(error.message, this.apiKey)}`);
     }
 
     const responseText = await response.text();
@@ -209,18 +235,18 @@ export class EduVlmClient {
     try {
       payload = JSON.parse(responseText);
     } catch {
-      throw new Error(`Edu VLM 回應並非有效 JSON（HTTP ${response.status}）。`);
+      throw new Error(`${this.providerLabel} 回应并非有效 JSON（HTTP ${response.status}）。`);
     }
 
     if (!response.ok || payload?.value === 'error' || payload?.error) {
       const detail = payload?.msg || payload?.error?.message || payload?.error || response.statusText || 'unknown error';
-      throw new Error(`Edu VLM 推論失敗（HTTP ${response.status}）：${redact(detail, this.apiKey).slice(0, 300)}`);
+      throw new Error(`${this.providerLabel} 推理失败（HTTP ${response.status}）：${redact(detail, this.apiKey).slice(0, 300)}`);
     }
 
     const messageContent = extractMessageContent(payload);
-    const raw = parseJsonObject(messageContent);
+    const raw = parseJsonObject(messageContent, this.providerLabel);
     const label = normalizeSemanticLabel(raw.label || raw.predicted_label || raw.class);
-    if (!SEMANTIC_LABELS[label]) throw new Error(`Edu VLM 返回不支援嘅語意標籤：${label || 'empty'}`);
+    if (!SEMANTIC_LABELS[label]) throw new Error(`${this.providerLabel} 返回不支持的语义标签：${label || 'empty'}`);
     const confidence = normalizeConfidence(raw.confidence ?? raw.predicted_confidence, 0.5);
     const summary = sanitizeSemanticEvidence(raw.summary || '');
     const evidence = cleanEvidence([summary, ...(Array.isArray(raw.evidence) ? raw.evidence : raw.evidence ? [raw.evidence] : [])]);
@@ -231,13 +257,28 @@ export class EduVlmClient {
     }, {
       label,
       confidence,
-      provider: 'edu-qwen-vlm',
+      provider: this.provider,
       modelId: this.model,
       strict: true
     });
 
+    let decision = null;
+    let decisionError = null;
+    if (decisionMode === 'parameters') {
+      try {
+        decision = normalizeAiDecision(raw.decision, {
+          kind: options.kind,
+          metadata: options.metadata,
+          goal: options.goal,
+          resolution: options.resolution,
+          availableEncoders: options.availableEncoders
+        });
+      } catch (error) {
+        decisionError = error.message;
+      }
+    }
     return {
-      provider: 'edu-qwen-vlm',
+      provider: this.provider,
       modelId: this.model,
       responseModel: payload.model || null,
       label,
@@ -246,6 +287,8 @@ export class EduVlmClient {
       scores: [{ label, score: confidence }],
       semanticProfile,
       summary,
+      ...(decision ? { decision } : {}),
+      ...(decisionError ? { decisionError } : {}),
       usage: payload.usage || null
     };
   }
@@ -258,14 +301,28 @@ export async function inferMediaWithEduVlm({
   client,
   extractFrames = extractInferenceFrames,
   sampleCount = 3,
-  signal
+  signal,
+  decisionMode = 'semantic',
+  goal = 'balanced',
+  resolution = 'original',
+  targetSizeMb = null,
+  availableEncoders = null
 }) {
-  if (!client?.analyze) throw new Error('Edu VLM 策略未設定推論用戶端。');
+  if (!client?.analyze) throw new Error(`${client?.providerLabel || '外部 VLM'} 策略未设定推理用户端。`);
   const extractionStartedAt = performance.now();
   const frames = await extractFrames(file, kind, metadata, { sampleCount });
   const extractionMs = performance.now() - extractionStartedAt;
   const inferenceStartedAt = performance.now();
-  const result = await client.analyze(frames.map((frame) => frame.buffer), { signal });
+  const result = await client.analyze(frames.map((frame) => frame.buffer), {
+    signal,
+    decisionMode,
+    kind,
+    metadata,
+    goal,
+    resolution,
+    targetSizeMb,
+    availableEncoders
+  });
   const inferenceMs = performance.now() - inferenceStartedAt;
   return {
     ...result,

@@ -6,7 +6,8 @@ import { performance } from 'node:perf_hooks';
 import { promisify } from 'node:util';
 import { probeMedia } from '../src/analyzer.mjs';
 import { needsQualityRefinement, QUALITY_TARGETS, refineVideoRecommendation } from '../src/compressor.mjs';
-import { EduVlmClient, inferMediaWithEduVlm, readEduVlmConfig, shouldTriggerEduVlm } from '../src/edu-vlm.mjs';
+import { inferMediaWithEduVlm, shouldTriggerEduVlm } from '../src/edu-vlm.mjs';
+import { createExternalVlmClient, readExternalVlmConfig } from '../src/maas-vlm.mjs';
 import { calculateMetrics } from '../src/metrics.mjs';
 import { recommendModelArtsParameters } from '../src/modelarts-recommender.mjs';
 
@@ -21,9 +22,9 @@ const outputPath = path.resolve(root, optionValue('output') || 'data/benchmark-h
 const dryRun = argumentsList.includes('--dry-run');
 const limit = Math.max(0, Number(optionValue('limit')) || 0);
 const sourceReport = JSON.parse(await readFile(inputPath, 'utf8'));
-const eduConfig = readEduVlmConfig();
-if (!eduConfig.configured) throw new Error('缺少 EDU_API，無法執行真实 Edu VLM 对照实验。');
-const eduClient = new EduVlmClient(eduConfig);
+const externalVlmConfig = readExternalVlmConfig();
+if (!externalVlmConfig.configured) throw new Error('缺少 MAAS_API 或 EDU_API，無法執行真实 VLM 对照实验。');
+const externalVlmClient = createExternalVlmClient(externalVlmConfig);
 const temporaryDirectory = await mkdtemp(path.join(os.tmpdir(), 'smartpress-edu-rescue-'));
 const categoryLabels = {
   'nature/detail': 'nature_detail',
@@ -233,8 +234,8 @@ const selectedRows = sourceReport.results.slice(0, limit || undefined);
 const triggerPreview = selectedRows.map((row) => ({
   name: row.name,
   ...shouldTriggerEduVlm(reconstructModelArtsInference(row.modelArtsOnly), {
-    triggerConfidence: eduConfig.triggerConfidence,
-    triggerAgreement: eduConfig.triggerAgreement
+    triggerConfidence: externalVlmConfig.triggerConfidence,
+    triggerAgreement: externalVlmConfig.triggerAgreement
   })
 }));
 if (dryRun) {
@@ -242,8 +243,8 @@ if (dryRun) {
     input: path.relative(root, inputPath),
     rows: selectedRows.length,
     triggered: triggerPreview.filter((row) => row.triggered).length,
-    triggerConfidence: eduConfig.triggerConfidence,
-    triggerAgreement: eduConfig.triggerAgreement,
+    triggerConfidence: externalVlmConfig.triggerConfidence,
+    triggerAgreement: externalVlmConfig.triggerAgreement,
     rowsDetail: triggerPreview
   }, null, 2));
   await rm(temporaryDirectory, { recursive: true, force: true });
@@ -255,15 +256,15 @@ for (const [index, row] of selectedRows.entries()) {
   const modelArtsOnly = row.modelArtsOnly;
   const modelArtsInference = reconstructModelArtsInference(modelArtsOnly);
   const trigger = shouldTriggerEduVlm(modelArtsInference, {
-    triggerConfidence: eduConfig.triggerConfidence,
-    triggerAgreement: eduConfig.triggerAgreement
+    triggerConfidence: externalVlmConfig.triggerConfidence,
+    triggerAgreement: externalVlmConfig.triggerAgreement
   });
   let eduVlm = {
     triggered: trigger.triggered,
     status: trigger.triggered ? 'pending' : 'skipped',
     reason: trigger.reason,
     provider: 'edu-qwen-vlm',
-    modelId: eduConfig.model
+    modelId: externalVlmConfig.model
   };
   let gated;
   if (!trigger.triggered) {
@@ -274,8 +275,8 @@ for (const [index, row] of selectedRows.entries()) {
         file: path.resolve(root, row.input),
         kind: 'video',
         metadata: await probeMedia(path.resolve(root, row.input)),
-        client: eduClient,
-        sampleCount: eduConfig.sampleCount
+        client: externalVlmClient,
+        sampleCount: externalVlmConfig.sampleCount
       });
       eduVlm = {
         triggered: true,
@@ -434,12 +435,12 @@ const report = {
     codec: 'libx264',
     repetitions: 1,
     qualityTargets: QUALITY_TARGETS.balanced,
-    triggerConfidence: eduConfig.triggerConfidence,
-    triggerAgreement: eduConfig.triggerAgreement,
+    triggerConfidence: externalVlmConfig.triggerConfidence,
+    triggerAgreement: externalVlmConfig.triggerAgreement,
     triggerRule: 'Call Edu VLM when ModelArts confidence is below the threshold OR frame agreement is below the threshold.',
-    eduModel: eduConfig.model,
-    eduEndpoint: eduConfig.endpoint,
-    eduSampleFrames: eduConfig.sampleCount,
+    eduModel: externalVlmConfig.model,
+    eduEndpoint: externalVlmConfig.endpoint,
+    eduSampleFrames: externalVlmConfig.sampleCount,
     fallbackRule: 'If Edu VLM fails or is not triggered, reuse the ModelArts-only recommendation and output; record the status explicitly.',
     baselineReuse: 'v4, Hybrid and ModelArts-only metrics come from the same source holdout report; gated skipped rows reuse ModelArts-only output instead of re-encoding identical parameters.',
     classificationProxy: 'Category-derived labels are a proxy, not human frame-level ground truth.',

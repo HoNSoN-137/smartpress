@@ -50,7 +50,7 @@ export function deriveCompressionAttributes(features = {}) {
       crowd: { value: 'unknown', confidence: 0, source: 'unobserved', evidence: ['需要语义提供者证据；运动高不等于人群密集'] },
       foliage: { value: 'unknown', confidence: 0, source: 'unobserved', evidence: ['需要语义提供者证据'] },
       water: { value: 'unknown', confidence: 0, source: 'unobserved', evidence: ['需要语义提供者证据'] },
-      screenContent: { value: 'unknown', confidence: 0, source: 'unobserved', evidence: ['文字风险不等同于屏幕内容检测'] },
+      screenContent: { value: 'unknown', confidence: 0, source: 'unobserved', evidence: ['文字风险不等于屏幕内容检测'] },
       bandingRisk: observed(level(banding, 0.12, 0.28), banding, [`暗部与低对比组合指标 ${(banding * 100).toFixed(1)}%`]),
       blockingRisk: observed(level(motion * detail, 0.015, 0.05), motion * detail, [`运动与细节组合指标 ${((motion * detail) * 100).toFixed(1)}%`])
     },

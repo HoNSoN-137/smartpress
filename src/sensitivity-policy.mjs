@@ -199,9 +199,9 @@ export function recommendSensitivityParameters({
   goal = 'balanced',
   resolution = 'original'
 }) {
-  if (kind !== 'video') throw new Error('壓縮敏感度模型目前只支援影片。');
-  if (goal !== 'balanced') throw new Error('壓縮敏感度 v1 只在 balanced 目標下完成校準。');
-  if (resolution !== 'original') throw new Error('壓縮敏感度 v1 只在原始解析度下完成校準。');
+  if (kind !== 'video') throw new Error('压缩敏感度模型目前只支持影片。');
+  if (goal !== 'balanced') throw new Error('压缩敏感度 v1 只在 balanced 目标下完成校准。');
+  if (resolution !== 'original') throw new Error('压缩敏感度 v1 只在原始分辨率下完成校准。');
   const head = model?.heads?.[objective];
   if (!head) throw new Error(`Sensitivity model does not provide the ${objective} objective.`);
   const semanticFeatureLabels = head.featureNames
@@ -235,7 +235,7 @@ export function recommendSensitivityParameters({
     model: model.modelId,
     strategy: 'sensitivity',
     scenario: 'compression_sensitivity',
-    scenarioLabel: '壓縮敏感度預測',
+    scenarioLabel: '压缩敏感度预测',
     semanticLabel: effectiveInference?.label || null,
     semanticConfidence: finite(effectiveInference?.confidence),
     frameAgreement: effectiveInference?.frameAgreement ?? null,
@@ -257,10 +257,10 @@ export function recommendSensitivityParameters({
       measuredAttributeSummary: prediction.attributeSummary
     },
     reasons: [
-      `輕量回歸模型以「${objectiveLabel}」為目標，預測 CRF ${prediction.crf}。`,
-      `輸入包含 v4 實測特徵${semanticFeatureLabels.length ? '、measured-feature softmax 語義分數' : ''}；最終大小與畫質仍由 FFmpeg 編碼後驗證。`,
-      `實測壓縮屬性：${prediction.attributeSummary}。`,
-      audioBitrate ? '音軌採用 AAC 128 kbps。' : '輸入沒有音軌。'
+      `轻量回归模型以「${objectiveLabel}」为目标，预测 CRF ${prediction.crf}。`,
+      `输入包含 v4 实测特征${semanticFeatureLabels.length ? '、measured-feature softmax 语义分数' : ''}；最终大小与画质仍由 FFmpeg 编码后验证。`,
+      `实测压缩属性：${prediction.attributeSummary}。`,
+      audioBitrate ? '音轨采用 AAC 128 kbps。' : '输入没有音轨。'
     ]
   };
 }

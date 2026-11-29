@@ -1,6 +1,6 @@
 {
   "name": "smartpress",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,12 +10,15 @@
     "benchmark": "node benchmark.mjs",
     "benchmark:modelarts": "node --env-file=.env benchmark.mjs --with-modelarts",
     "benchmark:modelarts-mock": "node benchmark.mjs --mock-modelarts",
+    "benchmark:ai-led": "node --env-file=.env benchmark.mjs --with-ai-led",
+    "benchmark:ai-led-mock": "node benchmark.mjs --mock-ai-led",
     "benchmark:holdout": "node benchmark.mjs --corpus=holdout",
     "benchmark:holdout-modelarts": "node --env-file=.env benchmark.mjs --corpus=holdout --with-modelarts",
     "benchmark:holdout-modelarts-mock": "node benchmark.mjs --corpus=holdout --mock-modelarts",
     "benchmark:target-size": "node target-size-benchmark.mjs",
     "benchmark:target-size:full": "node target-size-benchmark.mjs --full",
     "benchmark:ecs": "node scripts/run-ecs-benchmark.mjs",
+    "benchmark:ecs-ai-led": "node scripts/run-ecs-benchmark.mjs --with-ai-led",
     "prepare:holdout": "node scripts/prepare-holdout-corpus.mjs",
     "summarize:semantic-rescue": "node scripts/summarize-semantic-rescue.mjs",
     "summarize:semantic-rescue:holdout": "node scripts/summarize-semantic-rescue.mjs --input=data/benchmark-holdout-modelarts.json --output=data/semantic-rescue-holdout-summary.json --markdown=data/semantic-rescue-holdout-summary.md",
@@ -31,5 +34,10 @@
   },
   "engines": {
     "node": ">=20"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/HoNSoN-137/smartpress.git"
   }
 }

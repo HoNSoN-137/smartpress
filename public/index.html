@@ -26,18 +26,7 @@
   </header>
 
   <main class="page-shell">
-    <nav class="view-tabs" role="tablist" aria-label="功能页面" data-i18n-aria-label="tabs.label">
-      <button type="button" role="tab" id="compress-tab" aria-controls="compress-view" aria-selected="true" data-view-tab="compress">
-        <span class="tab-icon" aria-hidden="true">↘</span>
-        <span data-i18n="tabs.compress">压缩工作台</span>
-      </button>
-      <button type="button" role="tab" id="codec-tab" aria-controls="codec-view" aria-selected="false" data-view-tab="codec">
-        <span class="tab-icon" aria-hidden="true">▷</span>
-        <span data-i18n="tabs.codec">编码试播</span>
-      </button>
-    </nav>
-
-    <section id="compress-view" class="view-panel" role="tabpanel" aria-labelledby="compress-tab">
+    <section id="compress-view" class="view-panel">
       <div id="page-intro" class="page-intro">
         <div class="intro-copy">
           <p class="eyebrow">CONTENT-AWARE COMPRESSION</p>
@@ -91,25 +80,6 @@
           <fieldset id="codec-fieldset" class="codec-fieldset">
             <legend data-i18n="codecPick.legend">用什么编码？</legend>
             <div class="codec-pick-grid" id="codec-pick-grid">
-              <label class="codec-pick" data-codec-pick="h265">
-                <input type="radio" name="codec" value="h265" checked>
-                <div class="codec-pick-body">
-                  <div class="codec-pick-head">
-                    <strong>H.265 <span class="codec-badge" data-i18n="codecPick.recommended">推荐</span></strong>
-                    <span class="support-pill checking" data-codec-support="h265">检查中</span>
-                  </div>
-                  <small data-i18n="codecPick.h265Hint">同画质下比 H.264 小 30–50%，适合存档与投稿。</small>
-                  <div class="codec-preview">
-                    <video data-codec-video="h265" src="/samples/h265-compat.mp4" playsinline preload="none" muted loop aria-hidden="true"></video>
-                    <button class="codec-play-button" type="button" data-codec-play="h265">
-                      <span class="play-icon" aria-hidden="true">▶</span>
-                      <span data-codec-play-label="h265" data-i18n="codecPick.tryPlay">即时试播</span>
-                    </button>
-                    <small class="codec-play-status" data-playback-status="h265" data-i18n="codecPick.notTested">未试播</small>
-                  </div>
-                </div>
-              </label>
-
               <label class="codec-pick" data-codec-pick="h264">
                 <input type="radio" name="codec" value="h264">
                 <div class="codec-pick-body">
@@ -117,7 +87,7 @@
                     <strong>H.264</strong>
                     <span class="support-pill checking" data-codec-support="h264">检查中</span>
                   </div>
-                  <small data-i18n="codecPick.h264Hint">兼容性最高，任何设备都能播放；文件相对大。</small>
+                  <small data-i18n="codecPick.h264Hint">兼容性最好，但体积较大</small>
                   <div class="codec-preview">
                     <video data-codec-video="h264" src="/samples/h264-compat.mp4" playsinline preload="none" muted loop aria-hidden="true"></video>
                     <button class="codec-play-button" type="button" data-codec-play="h264">
@@ -129,6 +99,25 @@
                 </div>
               </label>
 
+              <label class="codec-pick" data-codec-pick="h265">
+                <input type="radio" name="codec" value="h265" checked>
+                <div class="codec-pick-body">
+                  <div class="codec-pick-head">
+                    <strong>H.265 <span class="codec-badge" data-i18n="codecPick.recommended">推荐</span></strong>
+                    <span class="support-pill checking" data-codec-support="h265">检查中</span>
+                  </div>
+                  <small data-i18n="codecPick.h265Hint">平衡，兼顾体积与兼容</small>
+                  <div class="codec-preview">
+                    <video data-codec-video="h265" src="/samples/h265-compat.mp4" playsinline preload="none" muted loop aria-hidden="true"></video>
+                    <button class="codec-play-button" type="button" data-codec-play="h265">
+                      <span class="play-icon" aria-hidden="true">▶</span>
+                      <span data-codec-play-label="h265" data-i18n="codecPick.tryPlay">即时试播</span>
+                    </button>
+                    <small class="codec-play-status" data-playback-status="h265" data-i18n="codecPick.notTested">未试播</small>
+                  </div>
+                </div>
+              </label>
+
               <label class="codec-pick" data-codec-pick="av1">
                 <input type="radio" name="codec" value="av1">
                 <div class="codec-pick-body">
@@ -136,7 +125,7 @@
                     <strong>AV1</strong>
                     <span class="support-pill checking" data-codec-support="av1">检查中</span>
                   </div>
-                  <small data-i18n="codecPick.av1Hint">压缩率最高，但编码慢、旧设备可能播不了。</small>
+                  <small data-i18n="codecPick.av1Hint">兼容性可能较差，但压缩率最高</small>
                   <div class="codec-preview">
                     <video data-codec-video="av1" src="/samples/av1-compat.mp4" playsinline preload="none" muted loop aria-hidden="true"></video>
                     <button class="codec-play-button" type="button" data-codec-play="av1">
@@ -345,60 +334,6 @@
         <div><span>01</span><p><strong data-i18n="principle.content">内容感知</strong><span data-i18n="principle.contentHint">不同片段，采用不同压缩策略。</span></p></div>
         <div><span>02</span><p><strong data-i18n="principle.reason">理由透明</strong><span data-i18n="principle.reasonHint">每个参数都能说明依据。</span></p></div>
         <div><span>03</span><p><strong data-i18n="principle.verify">结果可验证</strong><span data-i18n="principle.verifyHint">用 SSIM／VMAF 检查，未达标自动重编。</span></p></div>
-      </section>
-    </section>
-
-    <section id="codec-view" class="view-panel" role="tabpanel" aria-labelledby="codec-tab" hidden>
-      <div class="section-intro">
-        <p class="eyebrow">BROWSER CODEC CHECK</p>
-        <h1 data-i18n="codec.title">先试播，再确认设备支持。</h1>
-        <p data-i18n="codec.intro">SmartPress 会读取浏览器的编码支持情况，再让你亲手试播。浏览器回报仅供参考，实际能否解码和播放才是最终依据。</p>
-      </div>
-
-      <section class="codec-checker" aria-labelledby="codec-check-title">
-        <div class="codec-check-heading">
-          <div><p class="eyebrow">PLAYBACK LAB</p><h2 id="codec-check-title" data-i18n="codec.labTitle">浏览器编码试播实验室</h2></div>
-          <span class="local-badge" data-i18n="codec.samples">3 段实测样本</span>
-        </div>
-
-        <div class="codec-check-grid">
-          <article class="codec-check-card" data-codec-card="h264">
-            <div class="codec-card-heading"><strong>H.264</strong><span class="support-pill checking" data-codec-support="h264">检查中</span></div>
-            <video src="/samples/h264-compat.mp4" controls playsinline preload="metadata" aria-label="H.264 兼容性测试片段" data-i18n-aria-label="codec.h264Video"></video>
-            <p data-i18n="codec.h264Hint">最常用、兼容性最高，适合一般分享。</p>
-            <div class="codec-card-actions">
-              <button class="secondary-button" type="button" data-codec-test="h264" data-i18n="codec.test">试播 1 秒</button>
-              <small data-playback-status="h264" data-i18n="codec.notTested">未试播</small>
-            </div>
-          </article>
-
-          <article class="codec-check-card" data-codec-card="h265">
-            <div class="codec-card-heading"><strong>H.265</strong><span class="support-pill checking" data-codec-support="h265">检查中</span></div>
-            <video src="/samples/h265-compat.mp4" controls playsinline preload="metadata" aria-label="H.265 兼容性测试片段" data-i18n-aria-label="codec.h265Video"></video>
-            <p data-i18n="codec.h265Hint">通常更节省空间，但旧电脑或播放器未必支持。</p>
-            <div class="codec-card-actions">
-              <button class="secondary-button" type="button" data-codec-test="h265" data-i18n="codec.test">试播 1 秒</button>
-              <small data-playback-status="h265" data-i18n="codec.notTested">未试播</small>
-            </div>
-          </article>
-
-          <article class="codec-check-card" data-codec-card="av1">
-            <div class="codec-card-heading"><strong>AV1</strong><span class="support-pill checking" data-codec-support="av1">检查中</span></div>
-            <video src="/samples/av1-compat.mp4" controls playsinline preload="metadata" aria-label="AV1 兼容性测试片段" data-i18n-aria-label="codec.av1Video"></video>
-            <p data-i18n="codec.av1Hint">新一代压缩，支持情况取决于浏览器、系统和硬件。</p>
-            <div class="codec-card-actions">
-              <button class="secondary-button" type="button" data-codec-test="av1" data-i18n="codec.test">试播 1 秒</button>
-              <small data-playback-status="av1" data-i18n="codec.notTested">未试播</small>
-            </div>
-          </article>
-        </div>
-        <p class="codec-check-note" data-i18n="codec.note">结果仅反映当前浏览器、操作系统和设备，不代表所有播放器的表现。</p>
-      </section>
-
-      <section class="codec-guide">
-        <div><span>01</span><h3 data-i18n="codecGuide.browser">浏览器支持</h3><p data-i18n="codecGuide.browserHint">先看系统给出的支持标记。</p></div>
-        <div><span>02</span><h3 data-i18n="codecGuide.play">实际试播</h3><p data-i18n="codecGuide.playHint">点击按钮，验证样本能否解码播放。</p></div>
-        <div><span>03</span><h3 data-i18n="codecGuide.choose">选择编码</h3><p data-i18n="codecGuide.chooseHint">回到压缩工作台设置编码取向。</p></div>
       </section>
     </section>
   </main>

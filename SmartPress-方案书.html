@@ -882,14 +882,14 @@
 <section class="page">
   <div class="section-head">
     <div>
-      <div class="eyebrow">08 · 六策略与对照实验</div>
-      <h2>第三次实验：12 条素材，两种决策方式</h2>
+      <div class="eyebrow">08 · 六策略与统计检验</div>
+      <h2>48 次六策略全表，24 素材单挑与显著性检验</h2>
     </div>
     <div class="section-no">08</div>
   </div>
 
-<div class="note warn"><b>前两次实验都只有 4 条素材，结论容易翻车。</b>这次先补 48 次六策略全表，再用 <b>12 条素材</b>单挑 <code>features</code> 与 <code>ai-led</code>。</div>
-<p><b>六策略全表：4 条素材 × 6 策略 × 2 目标 = 48 次实测（47 完成 / 1 超时）。</b> 缩减为负＝输出比原片更大：<code>edu-only</code>、<code>modelarts-edu</code> 在画质优先时明显保守——语义增强换稳定，不换体积。</p>
+<div class="note warn"><b>前两次实验都只有 4 条素材，结论容易翻车。</b>这一节做两组实测：先补 <b>48 次六策略全表</b>看清各策略产出，再用 <b>24 条素材 / 48 次提交</b>单挑默认的 <code>features</code> 与实验性的 <code>ai-led</code>，并做显著性检验。</div>
+<p><b>六策略全表：4 素材 × 6 策略 × 2 目标 = 48 次（47 完成 / 1 超时）。</b> 缩减为负＝输出比原片更大：<code>edu-only</code>、<code>modelarts-edu</code> 在画质优先时明显保守——语义增强换稳定，不换体积。</p>
 <table class="table-tight">
 <thead><tr>
 <th>策略</th>
@@ -941,76 +941,61 @@
 <td class="r">−17.3%</td>
 </tr>
 </tbody></table>
-<div class="note"><b>为什么重要：</b>交给程序算，稳定可复现；交给模型报，更敢压但结果不固定、理由只能引用模型的话。这<b>就是</b> <code>ai-led</code> 标着「实验」且不作默认的原因。</div>
-<h3>结果：赢 5 / 平 4 / 输 1（10 条可比较），赢的中位 <b>−12.1%</b></h3>
-<div class="grid-3">
-<div class="card green">
-<h3>结论一：确实能省，而且不是偶然</h3>
-<p>5 次胜利省 <b>11.2–25.2%</b>，中位 <b>−12.1%</b>；4 次余量 +2.6 至 +7.1，不是踩线。算上平局，10 条中位 <b>−5.6%</b>。</p>
-</div>
-<div class="card blue">
-<h3>结论二：它不是「更懂内容」</h3>
-<p>它只是<b>敢把 CRF 拧更紧</b>（<code>t03_detail</code> 26 vs 24），再靠门槛兜底；<code>t01_text</code> 上反而大 10%。</p>
-</div>
-<div class="card red">
-<h3>结论三：仍有 1 次靠踩线</h3>
-<p><code>t03_detail</code> 省 25.2%，但余量只剩 <b>+0.3 分</b>。换验证采样或换设备，很可能掉到门槛下——<b>这是固有风险，不是偶发。</b></p>
-</div>
-</div>
-<div class="note warn"><b>所以默认策略仍然不改。</b>理由是：赢的 5 次里有 1 次靠踩线、输的 1 次大了 10%，<b>说明它不是一个「无条件更好」的策略，而是一个「看素材」的策略</b>。把它设为默认，等于让所有用户替这个不确定性买单。当前做法：默认用稳的，把 <code>ai-led</code> 留在高级设置里，谁需要谁自己选。完整 24 条记录见 <code>data/benchmark-head2head-20261130.json</code>。</div>
-<h3>12 素材逐条对照（<code>ai-led</code> 相对 <code>features</code>）</h3>
+<h3>24 素材单挑：赢 9 / 平 5 / 输 4，但<b>统计上不显著</b></h3>
 <table class="table-tight">
 <thead><tr>
-<th>素材</th>
-<th>大小差</th>
-<th>画质余量</th>
-<th>素材</th>
-<th>大小差</th>
-<th>画质余量</th>
+<th>项目</th>
+<th>结果</th>
 </tr></thead><tbody>
 <tr>
-<td><code>t03_detail</code></td>
-<td><b>−25.2%</b></td>
-<td class="r">+0.3</td>
-<td><code>t04_motion</code></td>
-<td class="r">0.0%</td>
-<td class="r">+6.5</td>
+<td>提交次数</td>
+<td>24 素材 × 2 策略 = 48 次，完成 45 次</td>
 </tr>
 <tr>
-<td><code>t06_small</code></td>
-<td><b>−15.8%</b></td>
-<td class="r">+6.4</td>
-<td><code>t09_hicode</code></td>
-<td class="r">0.0%</td>
-<td class="r">+6.5</td>
+<td>可比样本</td>
+<td><b>18 条</b>（双方均过画质门槛）</td>
 </tr>
 <tr>
-<td><code>t12_1080p</code></td>
-<td><b>−12.1%</b></td>
-<td class="r">+5.1</td>
-<td><code>t11_long</code></td>
-<td class="r">0.0%</td>
-<td class="r">+2.2</td>
+<td>战绩</td>
+<td>赢 9 / 平 5 / 输 4</td>
 </tr>
 <tr>
-<td><code>t08_gradient</code></td>
-<td><b>−11.8%</b></td>
-<td class="r">+2.6</td>
-<td><code>t01_text</code></td>
-<td><b>+10.0%</b></td>
-<td class="r">+7.6</td>
+<td>符号检验</td>
+<td>9 胜 vs 4 负，双尾 <b>p = 0.267</b></td>
 </tr>
 <tr>
-<td><code>t10_lowres</code></td>
-<td><b>−11.2%</b></td>
-<td class="r">+7.1</td>
-<td><code>t02_bars</code></td>
-<td class="r">0.0%</td>
-<td class="r">+7.1</td>
+<td>判定</td>
+<td><b>不显著</b>——无法排除这是随机结果</td>
 </tr>
 </tbody></table>
-<div class="note"><b>能证明什么：</b>48 次全部是本机真实编码 + 实测 SSIM/VMAF，没有一条是估算，输出大小与画质可直接对账。<b>不能证明什么：</b>4 条素材只覆盖彩条、录屏、Mandelbrot、暗光四类极端画面，换成真实语料排序可能变化。所以结论只用于「决定默认策略」，不用于宣称全面优于某个方案。</div>
-  <div class="footer"><span>SmartPress 智压 · 12 素材单挑</span><span>09 / 10</span></div>
+<h3>唯一站得住的规律：CRF 往哪个方向调</h3>
+<table class="table-tight">
+<thead><tr>
+<th>CRF 变化</th>
+<th>次数</th>
+<th>平均体积变化</th>
+</tr></thead><tbody>
+<tr>
+<td>调高</td>
+<td class="r">10</td>
+<td><b>−12.0%</b>（更小）</td>
+</tr>
+<tr>
+<td>调低</td>
+<td class="r">3</td>
+<td><b>+17.2%</b>（更大）</td>
+</tr>
+<tr>
+<td>不变</td>
+<td class="r">5</td>
+<td class="r">0.0%</td>
+</tr>
+</tbody></table>
+<p>最严重的一次翻车是 <code>t14_dimbars</code>：模型信心仅 <b>62%</b>，却把 CRF 从 25 调到 22，文件<b>增大 36.1%</b>。这条数据直接推翻了「信心低时更值得信任」的猜测。</p>
+<h3>另有 3 次推理失败，全部发生在 <code>ai-led</code> 一侧</h3>
+<p><code>t02_bars</code>、<code>t06_small</code>、<code>t13_mixed1</code> 因语义服务不可用而失败，失败率 <b>6.3%（3/48）</b>；同一批素材 <code>features</code> 全部成功。</p>
+<div class="note warn"><b>结论：<code>ai-led</code> 不具备作为默认策略的统计依据。</b>24 素材、48 次真实提交，可比 18 条 9 胜 4 负（p = 0.267），与默认策略<b>没有显著差异</b>；3 次把 CRF 调反，体积最大增加 <b>36.1%</b>；另有 3 次推理失败。默认继续用稳定、可解释、不会翻车的 <code>features</code>，<code>ai-led</code> 留在高级设置里供有判断力的用户选用。原始记录见 <code>data/benchmark-h2h24-20261130.json</code> 与 <code>data/benchmark-matrix-20261130.json</code>。</div>
+  <div class="footer"><span>SmartPress 智压 · 24 素材与统计检验</span><span>09 / 10</span></div>
 </section>
 <section class="page">
   <div class="section-head">
@@ -1055,9 +1040,9 @@
 <td>扩大未见集，增加人工逐帧标注与用户研究</td>
 </tr>
 <tr>
-<td><code>ai-led</code> 在 12 素材上赢 5 输 1，但其中 1 次画质余量仅 +0.3</td>
-<td>它是「看素材」的策略，不是无条件更好</td>
-<td>保持非默认；按素材类型选择性启用</td>
+<td><code>ai-led</code> 9 胜 4 负，p=0.267 不显著；3 次调反 CRF、3 次推理失败</td>
+<td>无统计依据证明更好，且有 6.3% 失败率</td>
+<td>保持非默认</td>
 </tr>
 <tr>
 <td>Target Size 为开发集实验</td>

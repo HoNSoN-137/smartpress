@@ -387,22 +387,23 @@
     <div class="card red">
       <h3><span class="dot"></span>ModelArts：训练与在线推理</h3>
       <p><b>模型：</b>ResNet18 七类图像分类器<br><span class="small">city_motion / crowd_motion / high_motion / low_light / nature_detail / portrait / text_screen</span></p>
-      <p><b>v5-r2 训练：</b>partial fine-tuning，解冻 layer4、冻结 BatchNorm；CPU 2 vCPU / 8 GiB；请求 20 epochs，12 epochs 后 early stop，最佳 checkpoint 为第 9 epoch。</p>
-      <p><b>数据划分：</b>56 / 14 个 source clips，672 / 168 帧；按 source clip 划分，避免相邻帧泄漏。</p>
+      <p><b>当前线上模型：</b>r6（<code>smartpress-resnet18-v6</code>）。partial fine-tuning，解冻 layer4、冻结 BatchNorm；CPU 2 vCPU / 8 GiB；请求 20 epochs，12 epochs 后 early stop，最佳 checkpoint 为第 9 epoch。</p>
+      <p><b>数据划分：</b>56 / 14 个 source clips，672 / 168 帧；按 source clip 划分，避免相邻帧泄漏；未见集与开发集 <b>0 重叠</b>。</p>
       <table class="table-tight" style="margin-top:2mm"><tbody>
-        <tr><td>Clip accuracy</td><td class="r"><b>85.71%</b></td></tr>
-        <tr><td>Clip macro-F1</td><td class="r"><b>84.76%</b></td></tr>
-        <tr><td>Frame accuracy</td><td class="r">82.74%</td></tr>
-        <tr><td>Frame macro-F1</td><td class="r">81.86%</td></tr>
+        <tr><th></th><th class="r">开发集</th><th class="r">未见集（21 clips）</th></tr>
+        <tr><td>Clip accuracy</td><td class="r">85.71%</td><td class="r"><b>90.48%</b></td></tr>
+        <tr><td>Clip macro-F1</td><td class="r">84.76%</td><td class="r">75.24%（present-class 87.78%）</td></tr>
+        <tr><td>Frame accuracy</td><td class="r">82.74%</td><td class="r">—</td></tr>
+        <tr><td>Frame macro-F1</td><td class="r">81.86%</td><td class="r">—</td></tr>
       </tbody></table>
-      <p class="tiny" style="margin-top:2mm;margin-bottom:0">口径：source-clip-level development validation，不是 unseen holdout。</p>
+      <p class="tiny" style="margin-top:2mm;margin-bottom:0">未见集按 source clip 聚合（12 帧取均值 softmax），只评估不调参。开发集数字来自 v5-r2，未见集来自 r6 重训后评估——两者模型不同，仅作对照，不可相加。</p>
     </div>
     <div class="card blue">
       <h3><span class="dot blue"></span>OBS + ModelArts 在线服务</h3>
-      <p><b>模型资产：</b>smartpress-resnet18-v5-r2<br><b>服务名称：</b>smartpress-resnet18-v5-r2</p>
+      <p><b>模型资产：</b>smartpress-resnet18-r6<br><b>服务名称：</b>smartpress-resnet18-v6（运行中）<br><span class="small">Service ID：a1cef0a6-be10-48ff-abb2-77bf2e7ffed5</span></p>
       <p><b>OBS：</b>保存训练代码、数据 zip、metrics、日志与模型目录；模型目录包含 config、inference、customize_service 与权重。</p>
       <p><b>调用：</b>ECS 后端对均匀抽取的 JPEG 帧发起 HTTPS 推理，聚合语义标签、信心与帧一致度；Hybrid 与 ModelArts-only 复用同一次推理。</p>
-      <p><b>证据：</b>已完成真实 ModelArts 推论与 ECS smoke test；公网 health 显示 configured = true。</p>
+      <p><b>证据：</b>六条分析策略全部跑通（<code>features</code> / <code>v4-modelarts</code> / <code>modelarts-only</code> / <code>modelarts-edu</code> / <code>edu-only</code> / <code>ai-led</code>）；<code>?probe=1</code> 返回 <code>reachable: true</code>；r6 冒烟记录 7 个验证帧逐一复测，线上与本机预测 <b>7/7 一致</b>。</p>
       <div class="note warn" style="margin-top:3mm;margin-bottom:0"><b>状态口径：</b>configured 不等于 RUNNING。为此新增 <code>/api/providers</code> 与 <code>/api/health?probe=1</code>：向上游发一次极小请求，分别返回 <code>configured</code> 与 <code>reachable</code> 两个独立事实，结果缓存 120 秒以避免反复计费；前端据此把不可用策略置为不可选并写明原因，不让用户「选得到、一提交就 failed」。</div>
     </div>
   </div>
@@ -703,7 +704,7 @@
       <ul class="checklist">
         <li>公网 MVP：<a href="http://159.138.31.197" style="color:#0b7954;font-weight:700">http://159.138.31.197</a></li>
         <li>SmartPress v0.10.1；H.264 / H.265 / AV1 编码器均可用，默认 H.265。</li>
-        <li>ModelArts 在线服务与 ModelArts MaaS DeepSeek 均已实测可用；六条分析策略全部跑通。</li>
+        <li>ModelArts 在线服务 <b>smartpress-resnet18-v6</b>（r6 权重）运行中，未见集 clip accuracy <b>90.48%</b>；ModelArts MaaS DeepSeek 亦可用；六条分析策略全部跑通。</li>
         <li>149 项自动化测试通过；桌面与 390px 手机无横向溢出。</li>
         <li>方案书、报名文字与实验 JSON 分开保存，便于复核。</li>
       </ul>

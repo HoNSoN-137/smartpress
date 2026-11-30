@@ -5,7 +5,7 @@ const GOAL_LABELS = {
   smallest: '文件最小',
   balanced: '平衡',
   quality: '画质优先',
-  turbo: '极速（不校验画质）',
+  turbo: '极限压缩（不校验画质）',
   target: '指定文件大小',
   storage: '存储优先'
 };

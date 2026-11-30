@@ -379,7 +379,7 @@
 </tr>
 </tbody></table>
 <div class="note red"><b>必须自己先说清楚的差距：</b>在本机未见集上，单行 <code>ffmpeg -crf 23</code> 的输出中位<b>1.78 MB</b>，而 SmartPress v4 为<b>2.40 MB</b>——免费命令行在无目标约束时体积小约<b>26%</b>。SmartPress 的位置不是「更省字节」，而是「能在 20 MB 上限内交付、且能回答为什么、失败时能判定」。评审若问起，这是唯一诚实的答案。</div>
-<div class="note"><b>产品四个目标：</b>可解释（每个参数带依据）· 可控制（最小/平衡/画质/指定 MB）· 可验证（实际字节 + SSIM/VMAF，不靠预测）· 可复现（保存策略、参数与原始记录）。<b>AI 的位置</b>：只负责判断「这是什么内容、哪里有风险」，参数由规则引擎决定，画质由 FFmpeg 实测裁决。</div>
+<div class="note"><b>产品五个目标：</b>可解释（每个参数带依据）· 可控制（最小/平衡/画质/指定 MB/极限压缩）· 可验证（实际字节 + SSIM/VMAF，不靠预测）· 可复现（保存策略、参数与原始记录）。<b>AI 的位置</b>：只负责判断「这是什么内容、哪里有风险」，参数由规则引擎决定，画质由 FFmpeg 实测裁决。</div>
   <div class="footer"><span>SmartPress 智压 · 华为 ICT 题目二</span><span>02 / 10</span></div>
 </section>
 <section class="page">
@@ -464,7 +464,7 @@
 
 <p>界面把复杂参数折叠起来，默认引导普通用户选择目标；进阶用户仍可控制编码器、分辨率、分析策略与验证模式。</p>
 <h4>上传与目标</h4>
-<p>选择图片 / 视频，确定最小、平衡、画质优先或指定 MB。</p>
+<p>选择图片 / 视频，确定最小、平衡、画质优先、指定 MB 或极限压缩。</p>
 <h4>内容分析</h4>
 <p>读取元数据、内容特征与语义，显示推荐依据。</p>
 <h4>CPU 压缩</h4>
@@ -500,7 +500,7 @@
 <h3>主要功能</h3>
 <ul class="checklist">
   <li>Target Size Mode：指定最大 MB，自动码率预算与闭环重编。</li>
-  <li>Codec Auto：相容性优先默认 H.264；储存优先可选择 H.265 / AV1。</li>
+  <li>编码选择：三张卡片直选 H.265（默认）/ H.264 / AV1，卡片内嵌样片可即时试播。</li>
   <li>五种分析策略：features、v4-modelarts、modelarts-only、modelarts-edu、edu-only。</li>
   <li>快速 / 完整画质验证，明确显示抽样策略与覆盖率。</li>
 </ul>
@@ -515,8 +515,31 @@
 </ul>
 </div>
 </div>
-  <div class="footer"><span>SmartPress 智压 · 产品体验</span><span>04 / 10</span></div>
 </section>
+<section class="page">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">03b · 极限压缩</div>
+      <h2>第五档：只压一次，代价是画质</h2>
+    </div>
+    <div class="section-no">03</div>
+  </div>
+
+<p>原有四档都必须通过画质校验，未达标会自动重编。这保证交付质量，但覆盖不到两个场景：想把 CRF 推到 30 以上，以及只需要文件小、不关心画质。<b>极限压缩</b>只做一件事——压一次、不校验、直接交付。</p>
+<p>| 素材 | 平衡模式 | 极限压缩 | 体积减少 | SSIM 变化 | VMAF 变化 | |---|---|---|---|---|---| | h264-compat | 58,714 B（CRF 24） | 27,635 B（CRF 32） | <b>−52.9%</b> | −0.0189 | <b>−6.99</b> | | mandel8 | 4,506,349 B（CRF 24） | 1,091,726 B（CRF 32） | <b>−75.8%</b> | −0.0172 | <b>−14.37</b> | | notes8 | 17,546 B（CRF 23） | 16,096 B（CRF 32） | −8.3% | +0.0002 | −1.61 | | bars8 | 26,226 B（CRF 25） | 24,834 B（CRF 32） | −5.3% | −0.0006 | +0.17 |</p>
+<div class="grid-2">
+<div class="card red">
+<h3>代价随内容而变</h3>
+<p>同样从 CRF 24 推到 32，mandel8（高细节）体积减 75.8%、VMAF 掉 14.4 分；h264-compat 减 52.9%、掉 7.0 分；notes8（近乎纯色）只减 8.3%、掉 1.6 分。<b>细节越多，收益越大，损失也越大。</b></p>
+</div>
+<div class="card blue">
+<h3>什么时候不该用</h3>
+<p>VMAF 掉到 78–90 区间意味着能看出痕迹：暗部色带、文字边缘发虚、运动拖影。成品要给他人看的场合（投稿、客户交付、公开发布）不要用这一档。</p>
+</div>
+</div>
+<div class="note warn"><b>关于 bars8 的负值：</b> 该素材原片仅 12,782 B（185 kbps），本身已压到极限，任何再编码都会变大，两种模式都输出约 25 KB。这不是缺陷，而是「已经高度压缩的素材不该再压」的边界；系统已在结果页判为「体积增大，不建议采用」。</div>
+</section>
+  <div class="footer"><span>SmartPress 智压 · 产品体验</span><span>04 / 10</span></div>
 <section class="page">
   <div class="section-head">
     <div>

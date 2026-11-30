@@ -32,7 +32,7 @@ export function needsQualityRefinement(metrics, goal, targets = QUALITY_TARGETS)
 
 export function refineVideoRecommendation(recommendation, goal, targets = QUALITY_TARGETS) {
   const target = targets[goal];
-  const goalLabel = goal === 'quality' ? '高' : goal === 'smallest' ? '精简' : goal === 'turbo' ? '极速' : '平衡';
+  const goalLabel = goal === 'quality' ? '高' : goal === 'smallest' ? '精简' : goal === 'turbo' ? '极限' : '平衡';
   const refined = {
     ...recommendation,
     crf: Math.max(16, recommendation.crf - target.crfStep),

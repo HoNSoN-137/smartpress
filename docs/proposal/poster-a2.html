@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>智压 SmartPress · A2 海报</title>
+<style>
+  @page { size: 420mm 594mm; margin: 0; }
+
+  :root{
+    --cyan:#00e1ff;
+    --blue:#2f7dff;
+    --red:#e6464f;
+    --ink:#eaf6ff;
+    --muted:#9fc0dd;
+    --line:rgba(0,225,255,.26);
+  }
+
+  *{box-sizing:border-box}
+
+  html,body{margin:0;padding:0;background:#0a0f18}
+  body{
+    font-family:"PingFang SC","Noto Sans CJK SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact;
+  }
+
+  /* ── 画布 ── */
+  .poster{
+    position:relative;width:420mm;height:594mm;overflow:hidden;
+    padding:34mm 36mm 28mm;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 84% 8%, rgba(0,225,255,.17), transparent 42%),
+      radial-gradient(circle at 8% 94%, rgba(230,70,79,.13), transparent 46%),
+      linear-gradient(168deg,#070b14 0%,#0b1220 44%,#060a12 100%);
+    display:flex;flex-direction:column;
+  }
+
+  .grid-bg{
+    position:absolute;inset:0;opacity:.15;pointer-events:none;
+    background-image:
+      linear-gradient(rgba(120,200,255,.30) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(120,200,255,.30) 1px,transparent 1px);
+    background-size:16mm 16mm;
+    mask-image:linear-gradient(180deg,rgba(0,0,0,.95),rgba(0,0,0,.30) 58%,rgba(0,0,0,0) 94%);
+    -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.95),rgba(0,0,0,.30) 58%,rgba(0,0,0,0) 94%);
+  }
+  .scan{
+    position:absolute;inset:0;opacity:.26;pointer-events:none;
+    background:repeating-linear-gradient(180deg,rgba(255,255,255,.05) 0,rgba(255,255,255,.05) 1px,transparent 1px,transparent 4px);
+  }
+  .hud i{position:absolute;width:26mm;height:26mm;border:2px solid rgba(0,225,255,.5);pointer-events:none}
+  .hud i:nth-child(1){top:16mm;left:16mm;border-right:0;border-bottom:0}
+  .hud i:nth-child(2){top:16mm;right:16mm;border-left:0;border-bottom:0}
+  .hud i:nth-child(3){bottom:16mm;left:16mm;border-right:0;border-top:0}
+  .hud i:nth-child(4){bottom:16mm;right:16mm;border-left:0;border-top:0}
+
+  .ring{
+    position:absolute;right:-30mm;top:250mm;width:300mm;height:300mm;opacity:.22;pointer-events:none;
+  }
+  .wave{
+    position:absolute;left:0;right:0;bottom:60mm;width:100%;height:34mm;opacity:.30;pointer-events:none;
+  }
+
+  .content{position:relative;z-index:3;display:flex;flex-direction:column;height:100%}
+
+  /* ── 品牌行 ── */
+  .brand{display:flex;align-items:center;gap:8mm}
+  .mark{
+    width:31mm;height:31mm;border-radius:7mm;display:grid;place-items:center;
+    background:linear-gradient(140deg,#00e1ff,#2f7dff 62%,#1a4bd0);
+    box-shadow:0 0 0 1px rgba(0,225,255,.55),0 0 18mm rgba(0,225,255,.55),0 0 44mm rgba(47,125,255,.32);
+  }
+  .mark svg{width:19mm;height:19mm}
+  .brand-name{font-size:40pt;font-weight:800;letter-spacing:.3pt}
+  .brand-sub{font-size:17pt;font-weight:400;color:#9facbf;margin-left:4mm;letter-spacing:1.6pt}
+
+  .tag{
+    margin-top:22mm;font-size:17pt;font-weight:700;letter-spacing:5pt;color:#7fe9ff;
+    font-family:"SF Mono",Menlo,Consolas,monospace;
+    text-shadow:0 0 14mm rgba(0,225,255,.6);
+  }
+
+  /* ── 主标题 ── */
+  h1{
+    margin:10mm 0 0;font-size:78pt;line-height:1.10;letter-spacing:-3.2pt;font-weight:800;
+    max-width:340mm;text-shadow:0 0 34mm rgba(0,225,255,.16);
+  }
+  h1 em{font-style:normal;color:#5ee6ff;text-shadow:0 0 26mm rgba(0,225,255,.6)}
+
+  .sub{
+    margin:9mm 0 0;font-size:40pt;line-height:1.34;font-weight:600;color:#dbe6f7;
+    letter-spacing:.4pt;max-width:356mm;text-shadow:0 0 22mm rgba(0,225,255,.12);
+  }
+
+  /* ── 一句话 ── */
+  .oneliner{
+    margin-top:11mm;border-left:3.4mm solid var(--cyan);padding:9mm 0 9mm 13mm;
+    font-size:24pt;line-height:1.6;color:#f2f7ff;max-width:346mm;
+    background:linear-gradient(90deg,rgba(0,225,255,.10),transparent 78%);
+    box-shadow:-3mm 0 22mm rgba(0,225,255,.30);
+  }
+
+  /* ── 五环 ── */
+  .loop{display:flex;align-items:center;margin-top:16mm}
+  .node{
+    flex:1;text-align:center;padding:11mm 2mm;border:1.5px solid rgba(0,225,255,.30);border-radius:5mm;
+    background:linear-gradient(160deg,rgba(0,225,255,.12),rgba(255,255,255,.02));
+  }
+  .node b{display:block;font-size:30pt;color:#eaf6ff;letter-spacing:1pt}
+  .node span{display:block;margin-top:3.4mm;font-size:14pt;color:#8fb6d8;letter-spacing:1.4pt;
+    font-family:"SF Mono",Menlo,Consolas,monospace}
+  .link{width:11mm;height:2px;flex:0 0 auto;
+    background:linear-gradient(90deg,rgba(0,225,255,.15),rgba(0,225,255,.9),rgba(0,225,255,.15))}
+  .loop-note{
+    margin-top:9mm;font-size:15pt;color:#7f9ec2;letter-spacing:2.6pt;
+    font-family:"SF Mono",Menlo,Consolas,monospace;
+  }
+
+  /* ── 三卖点 ── */
+  .claims{display:grid;grid-template-columns:repeat(3,1fr);gap:12mm;margin-top:16mm}
+  .claim{border-left:3mm solid rgba(0,225,255,.55);padding:1mm 0 1mm 8mm}
+  .claim b{display:block;font-size:33pt;font-weight:800;color:#eaf6ff;letter-spacing:1pt}
+  .claim span{display:block;margin-top:3.4mm;font-size:16pt;line-height:1.55;color:#9fc0dd}
+
+  /* ── 核心定位引述 ── */
+  .pullquote{
+    margin-top:auto;padding:16mm 0 0;max-width:370mm;
+    font-size:31pt;line-height:1.52;font-weight:700;color:#eaf6ff;letter-spacing:.5pt;
+    text-shadow:0 0 22mm rgba(0,225,255,.14);
+  }
+  .pullquote em{font-style:normal;color:#5ee6ff;text-shadow:0 0 18mm rgba(0,225,255,.5)}
+  .pullquote-rule{
+    margin-top:10mm;width:70mm;height:2px;
+    background:linear-gradient(90deg,rgba(0,225,255,.9),rgba(0,225,255,0));
+  }
+
+  /* ── 数据 + 二维码 ── */
+  .bottom{display:flex;align-items:flex-end;gap:12mm;margin-top:18mm}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9mm;flex:1 1 auto}
+  .stat{
+    padding:10mm 8mm;border:1.5px solid var(--line);border-radius:5mm;
+    background:linear-gradient(160deg,rgba(0,225,255,.10),rgba(255,255,255,.025));
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.04),0 0 24mm rgba(0,225,255,.10);
+  }
+  .stat b{display:block;font-size:46pt;font-weight:800;color:#fff;line-height:1;letter-spacing:-1.4pt;white-space:nowrap}
+  .stat span{display:block;margin-top:4mm;font-size:14.5pt;line-height:1.5;color:var(--muted)}
+
+  .qr{
+    flex:0 0 auto;width:78mm;text-align:center;padding:7mm 7mm 6mm;
+    border:1.5px solid var(--line);border-radius:5mm;
+    background:linear-gradient(160deg,rgba(0,225,255,.10),rgba(255,255,255,.025));
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.04),0 0 24mm rgba(0,225,255,.10);
+  }
+  .qr img{width:62mm;display:block;margin:0 auto;border-radius:3mm;background:#fff}
+  .qr span{display:block;margin-top:5mm;font-size:12pt;color:#8fb6d8;letter-spacing:3pt;
+    font-family:"SF Mono",Menlo,Consolas,monospace}
+
+  /* ── 页脚 ── */
+  .foot{
+    display:flex;justify-content:space-between;gap:12mm;margin-top:12mm;padding-top:8mm;
+    border-top:1px solid rgba(255,255,255,.14);font-size:16pt;color:#aebbd0;
+  }
+  .foot b{color:#eaf6ff;font-weight:700}
+</style>
+</head>
+<body>
+<div class="poster">
+  <div class="grid-bg"></div>
+  <div class="scan"></div>
+  <div class="hud"><i></i><i></i><i></i><i></i></div>
+
+  <svg class="ring" viewBox="0 0 200 200" aria-hidden="true">
+    <g fill="none" stroke="#00e1ff">
+      <circle cx="100" cy="100" r="96" stroke-opacity=".14"/>
+      <circle cx="100" cy="100" r="70" stroke-opacity=".22" stroke-dasharray="2 6"/>
+      <circle cx="100" cy="100" r="46" stroke-opacity=".30"/>
+      <circle cx="100" cy="100" r="20" stroke-opacity=".45"/>
+      <path d="M100 4 V30 M100 170 V196 M4 100 H30 M170 100 H196" stroke-opacity=".28"/>
+    </g>
+    <g fill="#00e1ff">
+      <circle cx="100" cy="100" r="2.6" opacity=".85"/>
+      <circle cx="170" cy="100" r="1.8" opacity=".55"/>
+      <circle cx="48" cy="148" r="1.8" opacity=".40"/>
+    </g>
+  </svg>
+
+  <svg class="wave" viewBox="0 0 760 90" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="wg" x1="0" x2="1">
+      <stop offset="0" stop-color="#00e1ff" stop-opacity="0"/>
+      <stop offset=".35" stop-color="#00e1ff" stop-opacity=".85"/>
+      <stop offset=".7" stop-color="#2f7dff" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#00e1ff" stop-opacity="0"/>
+    </linearGradient></defs>
+    <path d="M0,58 L38,58 L46,30 L54,72 L62,44 L70,58 L120,58 L128,18 L136,80 L144,40 L152,58 L240,58 L248,34 L256,68 L264,46 L272,58 L360,58 L368,24 L376,76 L384,38 L392,58 L470,58 L478,42 L486,64 L494,50 L502,58 L600,58 L608,28 L616,74 L624,44 L632,58 L760,58"
+      fill="none" stroke="url(#wg)" stroke-width="1.8" stroke-linejoin="round"/>
+  </svg>
+
+  <div class="content">
+    <div class="brand">
+      <span class="mark">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M5 7h14v10H5z" fill="none" stroke="white" stroke-width="2"/>
+          <path d="M9 4v3m6-3v3M9 17v3m6-3v3M2 10h3m14 0h3M2 14h3m14 0h3" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="brand-name">智压 SmartPress</span>
+      <span class="brand-sub">AI MEDIA OPTIMIZER</span>
+    </div>
+
+    <div class="tag">华为 ICT 大赛　·　题目二　·　开放脑洞题</div>
+
+    <h1>让参数有依据，<br>让<em>画质有验证。</em></h1>
+
+    <p class="sub">AI 内容感知的媒体压缩与闭环验证平台</p>
+
+    <div class="oneliner">AI 看懂内容，FFmpeg 压到目标大小，并用 SSIM / VMAF 验证画质。</div>
+
+    <div class="loop">
+      <div class="node"><b>感知</b><span>FFprobe</span></div><i class="link"></i>
+      <div class="node"><b>解释</b><span>ModelArts</span></div><i class="link"></i>
+      <div class="node"><b>决策</b><span>规则引擎</span></div><i class="link"></i>
+      <div class="node"><b>执行</b><span>FFmpeg</span></div><i class="link"></i>
+      <div class="node"><b>验证</b><span>SSIM / VMAF</span></div>
+    </div>
+    <div class="loop-note">ONE CLOSED LOOP　·　五环缺一不可　·　不达标自动重编</div>
+
+    <div class="claims">
+      <div class="claim">
+        <b>看懂内容</b>
+        <span>七类画面分类，未见集 21 条准确率 90.48%</span>
+      </div>
+      <div class="claim">
+        <b>压到目标</b>
+        <span>指定体积上限必定达标，闭环对比七胜八和零负</span>
+      </div>
+      <div class="claim">
+        <b>验完再交</b>
+        <span>SSIM / VMAF 实测判定，不达标自动重编</span>
+      </div>
+    </div>
+
+    <div class="pullquote">
+      不声称「AI 一定压得更小」，<br>
+      而是让<em>每一次压缩都有依据、有结果、有边界</em>。
+    </div>
+    <div class="pullquote-rule"></div>
+
+    <div class="bottom">
+      <div class="stats">
+        <div class="stat"><b>90.48%</b><span>未见集语义分类准确率<br>21 条视频，0 重叠</span></div>
+        <div class="stat"><b>96 次</b><span>真实编码对照<br>六策略 48 + 单挑 48</span></div>
+        <div class="stat"><b>156 项</b><span>自动化测试通过<br>含体积增大拦截</span></div>
+      </div>
+      <div class="qr">
+        <img src="../../proposal-assets/qr-tryitnow.png" alt="扫码在线试用 SmartPress">
+        <span>SCAN TO TRY</span>
+      </div>
+    </div>
+
+    <div class="foot">
+      <span><b>智压 SmartPress</b>　·　v0.10.1　·　2026-11-30</span>
+      <span>在线体验　<b>http://159.138.31.197</b>　·　github.com/HoNSoN-137/smartpress</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>

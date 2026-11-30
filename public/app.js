@@ -31,6 +31,8 @@ const I18N = {
     'goal.qualityHint': '保留更多原始细节',
     'goal.target': '指定大小',
     'goal.targetHint': '设定上限，自动闭环调整',
+    'goal.turbo': '极速',
+    'goal.turboHint': '只压一次不验画质，文件最小',
     'target.label': '最大文件大小',
     'target.defaultNote': '仅适用于视频；内部预留 5% 安全空间。',
     'target.imageOnly': '指定大小模式仅支持视频；图片请改用其他压缩目标。',
@@ -377,6 +379,8 @@ const I18N = {
     'goal.qualityHint': '保留更多原始細節',
     'goal.target': '指定大小',
     'goal.targetHint': '設定上限，自動閉環調整',
+    'goal.turbo': '極速',
+    'goal.turboHint': '只壓一次不驗畫質，檔案最小',
     'target.label': '最大檔案大小',
     'target.defaultNote': '僅適用於影片；內部預留 5% 安全空間。',
     'target.imageOnly': '指定大小模式僅支援影片；圖片請改用其他壓縮目標。',
@@ -723,6 +727,8 @@ const I18N = {
     'goal.qualityHint': 'Preserve more original detail',
     'goal.target': 'Target size',
     'goal.targetHint': 'Set a limit with closed-loop tuning',
+    'goal.turbo': 'Turbo',
+    'goal.turboHint': 'One pass, no quality check, smallest file',
     'target.label': 'Maximum file size',
     'target.defaultNote': 'Video only. A 5% safety margin is reserved internally.',
     'target.imageOnly': 'Target-size mode supports video only. Choose another goal for images.',
@@ -1411,7 +1417,13 @@ function renderJobSummary(job) {
 
 function renderProgress(job) {
   const progress = job.status === 'completed' ? 100 : Math.max(0, Math.min(99, Number(job.progress) || 0));
-  $('#progress-percent').textContent = `${progress}%`;
+  const elapsed = state.pollStartedAt ? Math.round((Date.now() - state.pollStartedAt) / 1000) : 0;
+  const terminal = ['completed', 'failed', 'cancelled'].includes(job.status);
+  // 阶段可能在一处停留很久（编码、抽帧验证）；显示已用时长，避免看起来像卡死。
+  const elapsedSuffix = terminal || elapsed < 3
+    ? ''
+    : (state.language === 'en' ? ` · ${elapsed}s elapsed` : ` · 已等待 ${elapsed} 秒`);
+  $('#progress-percent').textContent = `${progress}%${elapsedSuffix}`;
   $('#progress-bar').style.width = `${progress}%`;
   const track = $('.progress-track');
   track.setAttribute('aria-valuenow', String(progress));
@@ -1851,6 +1863,8 @@ function renderSizeLoop(job) {
 function showJobWorkspace(job) {
   state.currentJob = job;
   state.currentJobId = job.id;
+  state.pollStartedAt = Date.now();
+  state.pollFailures = 0;
   composer.hidden = true;
   pageIntro.hidden = true;
   jobPanel.hidden = false;
@@ -1900,9 +1914,13 @@ function renderJob(job) {
   else stopPoll();
 }
 
+// 轮询间隔自适应：前 20 秒每秒一次（用户盯着看），之后放慢到 2.5 秒，
+// 避免长时间任务堆出几十个请求。
 function schedulePoll() {
   stopPoll();
-  state.pollTimer = setTimeout(pollJob, 900);
+  const elapsed = Date.now() - (state.pollStartedAt || Date.now());
+  const interval = elapsed < 20000 ? 1000 : 2500;
+  state.pollTimer = setTimeout(pollJob, interval);
 }
 
 function stopPoll() {
@@ -1922,14 +1940,52 @@ async function pollJob() {
       return;
     }
     if (!response.ok) throw new Error(state.language === 'en' ? 'Unable to read task status.' : '无法读取任务状态。');
+    // 成功一次就清零失败计数，避免偶发错误累积成永久放弃。
+    state.pollFailures = 0;
     renderJob(await response.json());
   } catch (error) {
+    // 单次网络抖动不该让界面永久卡住；连续失败 3 次才提示。
+    state.pollFailures = (state.pollFailures || 0) + 1;
+    if (state.pollFailures < 3) {
+      schedulePoll();
+      return;
+    }
     const box = $('#job-error');
     jobPanel.hidden = false;
     box.hidden = false;
-    box.textContent = error.message;
+    box.textContent = state.language === 'en'
+      ? `Lost contact with the server after 3 attempts. The task may still be running — refresh to check. ${error.message}`
+      : `连续 3 次无法获取任务状态，任务可能仍在后台运行。请刷新页面查看。${error.message}`;
     stopPoll();
   }
+}
+
+// fetch() 无法报告上传进度；大文件传输期间界面会看起来像卡死。
+// 用 XHR 才能拿到 upload.onprogress，让用户看到真实百分比。
+function uploadWithProgress(url, file, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', url, true);
+    xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+    xhr.setRequestHeader('X-File-Name', encodeURIComponent(file.name));
+    xhr.upload.addEventListener('progress', (event) => {
+      if (event.lengthComputable && event.total > 0) {
+        onProgress(event.loaded / event.total, event.loaded, event.total);
+      }
+    });
+    xhr.addEventListener('load', () => {
+      let payload = null;
+      try { payload = JSON.parse(xhr.responseText); } catch { /* 非 JSON 响应 */ }
+      if (xhr.status >= 200 && xhr.status < 300 && payload) {
+        resolve(payload);
+      } else {
+        reject(new Error((payload && payload.error) || `上传失败（HTTP ${xhr.status}）`));
+      }
+    });
+    xhr.addEventListener('error', () => reject(new Error('上传失败，请检查网络后重试。')));
+    xhr.addEventListener('abort', () => reject(new Error('上传已取消。')));
+    xhr.send(file);
+  });
 }
 
 form.addEventListener('submit', async (event) => {
@@ -1956,16 +2012,21 @@ form.addEventListener('submit', async (event) => {
     });
     if (goal === 'target') query.set('targetSizeMb', targetSizeInput.value);
     if (strategy === 'modelarts-edu' && deepAnalysisCheckbox.checked) query.set('deep', '1');
-    const response = await fetch(`/api/jobs?${query.toString()}`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': state.selectedFile.type || 'application/octet-stream',
-        'X-File-Name': encodeURIComponent(state.selectedFile.name)
-      },
-      body: state.selectedFile
-    });
-    const job = await response.json();
-    if (!response.ok) throw new Error(job.error || (state.language === 'en' ? 'Upload failed.' : '上传失败。'));
+    // 上传进度：大文件传 1-3 分钟，必须让用户看到在动。
+    const totalBytes = state.selectedFile.size;
+    const uploadStarted = Date.now();
+    const job = await uploadWithProgress(
+      `/api/jobs?${query.toString()}`,
+      state.selectedFile,
+      (ratio, loaded) => {
+        const percent = Math.round(ratio * 100);
+        const speed = loaded / Math.max(0.001, (Date.now() - uploadStarted) / 1000);
+        const remain = speed > 0 ? Math.max(0, Math.round((totalBytes - loaded) / speed)) : 0;
+        submitButton.textContent = state.language === 'en'
+          ? `Uploading ${percent}% (${formatBytes(loaded)} / ${formatBytes(totalBytes)}, ${remain}s left)`
+          : `上传中 ${percent}%（${formatBytes(loaded)} / ${formatBytes(totalBytes)}，剩余约 ${remain} 秒）`;
+      }
+    );
     sessionStorage.setItem('smartpress-job', job.id);
     showJobWorkspace(job);
   } catch (error) {
@@ -2025,11 +2086,18 @@ function showComposer(scroll = true) {
 
 function switchView(view, updateHash = true) {
   state.currentView = view;
+  // 「编码试播」独立分页已并入工作台的编码卡片，但旧引用仍可能残留。
+  // 缺失的元素直接跳过，绝不能让一次 null 访问中断后续初始化。
   for (const name of ['compress', 'codec']) {
+    const viewNode = $(`#${name}-view`);
+    const tabNode = $(`#${name}-tab`);
+    if (!viewNode && !tabNode) continue;
     const active = name === view;
-    $(`#${name}-view`).hidden = !active;
-    $(`#${name}-tab`).setAttribute('aria-selected', String(active));
-    $(`#${name}-tab`).tabIndex = active ? 0 : -1;
+    if (viewNode) viewNode.hidden = !active;
+    if (tabNode) {
+      tabNode.setAttribute('aria-selected', String(active));
+      tabNode.tabIndex = active ? 0 : -1;
+    }
   }
   if (view === 'codec') {
     for (const video of document.querySelectorAll('#compress-view video')) video.pause();

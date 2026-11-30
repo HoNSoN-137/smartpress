@@ -3,7 +3,7 @@ import { SEMANTIC_LABELS, SEMANTIC_SCHEMA_VERSION } from './semantic-schema.mjs'
 
 export const AI_LED_DECISION_SCHEMA_VERSION = '1.0';
 
-const GOALS = new Set(['smallest', 'balanced', 'quality']);
+const GOALS = new Set(['smallest', 'balanced', 'quality', 'turbo']);
 const RESOLUTIONS = new Set(['original', '1080', '720', '480']);
 const X264_X265_PRESETS = new Set([
   'ultrafast', 'superfast', 'veryfast', 'faster', 'fast', 'medium', 'slow', 'slower', 'veryslow'

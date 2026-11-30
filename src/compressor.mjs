@@ -18,7 +18,9 @@ import { recommendAiLedParameters } from './ai-led-recommender.mjs';
 export const QUALITY_TARGETS = {
   smallest: { ssim: 0.94, vmaf: 78, crfStep: 1 },
   balanced: { ssim: 0.97, vmaf: 90, crfStep: 2 },
-  quality: { ssim: 0.985, vmaf: 95, crfStep: 2 }
+  quality: { ssim: 0.985, vmaf: 95, crfStep: 2 },
+  // 极速模式：只压一次、不重编。门槛归零使 needsQualityRefinement 恒为 false。
+  turbo: { ssim: 0, vmaf: 0, crfStep: 1 }
 };
 
 export function needsQualityRefinement(metrics, goal, targets = QUALITY_TARGETS) {
@@ -30,7 +32,7 @@ export function needsQualityRefinement(metrics, goal, targets = QUALITY_TARGETS)
 
 export function refineVideoRecommendation(recommendation, goal, targets = QUALITY_TARGETS) {
   const target = targets[goal];
-  const goalLabel = goal === 'quality' ? '高' : goal === 'smallest' ? '精简' : '平衡';
+  const goalLabel = goal === 'quality' ? '高' : goal === 'smallest' ? '精简' : goal === 'turbo' ? '极速' : '平衡';
   const refined = {
     ...recommendation,
     crf: Math.max(16, recommendation.crf - target.crfStep),

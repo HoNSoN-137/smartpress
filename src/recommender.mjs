@@ -1,6 +1,8 @@
-const GOALS = new Set(['smallest', 'balanced', 'quality']);
+const GOALS = new Set(['smallest', 'balanced', 'quality', 'turbo']);
 const RESOLUTIONS = new Set(['original', '1080', '720', '480']);
-const BASE_CRF = { smallest: 25, balanced: 22, quality: 19 };
+const BASE_CRF = { smallest: 25, balanced: 22, quality: 19, turbo: 32 };
+// 极速模式：只求小，不追求画质门槛。CRF 上限放宽，供自托管/归档等「能看就行」的场景。
+const TURBO_CRF_RANGE = { min: 16, max: 40 };
 
 function clamp(value, minimum, maximum) {
   return Math.min(maximum, Math.max(minimum, value));
@@ -118,7 +120,7 @@ function targetScale(metadata, resolution) {
 
 function imageRecommendation(features, goal, resolution, metadata) {
   const useWebp = goal !== 'quality';
-  let quality = goal === 'smallest' ? 68 : goal === 'quality' ? 88 : 80;
+  let quality = goal === 'turbo' ? 55 : goal === 'smallest' ? 68 : goal === 'quality' ? 88 : 80;
   const profile = contentProfile(features);
   const reasons = [`图片内容画像为「${profile.label}」。`];
   if (features.textRisk > 0.5) {
@@ -176,7 +178,7 @@ function videoRecommendation(features, goal, resolution, metadata, decision) {
     reasons.push('暗部比例较高，降低 CRF 以减低色带风险。');
   }
   if (features.noise > 0.15) {
-    crf += goal === 'smallest' ? 2 : -1;
+    crf += goal === 'smallest' || goal === 'turbo' ? 2 : -1;
     reasons.push(goal === 'smallest' ? '颗粒讯号较多，提高 CRF 优先移除难以压缩的噪点。' : '需要保留颗粒细节，因此采用较保守 CRF。');
   }
   if (features.motion > 0.12 && goal === 'smallest') {
@@ -192,13 +194,15 @@ function videoRecommendation(features, goal, resolution, metadata, decision) {
     reasons.push('画面静态且细节较少，适度提高 CRF 减少空间浪费。');
   }
 
-  crf = clamp(crf, 16, 30);
+  const crfCeiling = goal === 'turbo' ? TURBO_CRF_RANGE.max : 30;
+  crf = clamp(crf, 16, crfCeiling);
   let preset = 'medium';
-  if (goal === 'smallest') preset = features.motion > 0.08 ? 'fast' : 'veryfast';
+  if (goal === 'turbo') preset = features.motion > 0.04 ? 'veryfast' : 'fast';
+  else if (goal === 'smallest') preset = features.motion > 0.08 ? 'fast' : 'veryfast';
   else if (goal === 'quality') preset = features.complexity < 0.08 && features.motion < 0.08 ? 'slow' : 'medium';
   else if (features.motion > 0.08) preset = 'fast';
 
-  const audioBitrate = metadata.hasAudio ? (goal === 'smallest' ? 96 : goal === 'quality' ? 192 : 128) : null;
+  const audioBitrate = metadata.hasAudio ? (goal === 'turbo' ? 64 : goal === 'smallest' ? 96 : goal === 'quality' ? 192 : 128) : null;
   const scale = targetScale(metadata, resolution);
   if (scale) reasons.push(`输出高度限制为 ${resolution}p。`);
   if (audioBitrate) reasons.push(`音轨采用 AAC ${audioBitrate} kbps，配合${goal === 'quality' ? '高' : goal === 'smallest' ? '精简' : '平衡'}媒体目标。`);

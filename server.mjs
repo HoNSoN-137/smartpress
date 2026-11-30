@@ -253,7 +253,7 @@ async function handleRequest(request, response) {
     sendJson(response, 200, {
       ok: true,
       service: 'smartpress',
-      version: '0.10.1',
+      version: '0.11.0',
       strategies: ['features', 'v4-modelarts', 'modelarts-only', 'modelarts-edu', 'edu-only', 'ai-led'],
       decisionModes: {
         aiLed: {
@@ -263,7 +263,7 @@ async function handleRequest(request, response) {
           fallback: 'semantic-rule-policy'
         }
       },
-      goals: ['smallest', 'balanced', 'quality', 'target'],
+      goals: ['smallest', 'balanced', 'quality', 'target', 'turbo'],
       targetSize: {
         videoOnly: true,
         rateControls: ['two-pass-abr', 'single-pass-abr'],
@@ -337,7 +337,7 @@ async function handleRequest(request, response) {
     const deepAnalysis = url.searchParams.get('deep') === '1';
     const codecProfile = url.searchParams.get('codecProfile') || 'compatibility';
     const codecChoice = url.searchParams.get('codec') || 'auto';
-    if (!['smallest', 'balanced', 'quality', 'target'].includes(goal) || !['original', '1080', '720', '480'].includes(resolution)) {
+    if (!['smallest', 'balanced', 'quality', 'target', 'turbo'].includes(goal) || !['original', '1080', '720', '480'].includes(resolution)) {
       sendJson(response, 400, { error: '压缩目标或分辨率参数不正确。' });
       return;
     }

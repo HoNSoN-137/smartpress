@@ -6,9 +6,9 @@ import {
 
 export { SEMANTIC_LABELS } from './semantic-schema.mjs';
 
-const GOALS = new Set(['smallest', 'balanced', 'quality']);
+const GOALS = new Set(['smallest', 'balanced', 'quality', 'turbo']);
 const RESOLUTIONS = new Set(['original', '1080', '720', '480']);
-const BASE_CRF = { smallest: 25, balanced: 22, quality: 19 };
+const BASE_CRF = { smallest: 25, balanced: 22, quality: 19, turbo: 32 };
 const BASE_IMAGE_QUALITY = { smallest: 68, balanced: 80, quality: 88 };
 
 const LABEL_POLICY = {
@@ -35,6 +35,7 @@ function targetScale(metadata, resolution) {
 // 额外损失远超 CRF ±1 的收益（实测 notes8 +65.7%、mandel8 +3.8%）。
 // preset 属编码效率参数，不是内容风险参数，因此语义路径改为取中性默认值，不猜。
 function presetFor(goal) {
+  if (goal === 'turbo') return 'veryfast';
   return goal === 'smallest' ? 'veryfast' : 'medium';
 }
 
@@ -181,7 +182,7 @@ export function recommendModelArtsParameters({
 
   const crf = clamp(Math.round(BASE_CRF[goal] + policy.crfDelta * confidence + adjustments.crfDelta), 16, 30);
   const preset = presetFor(goal);
-  const audioBitrate = metadata.hasAudio ? (goal === 'smallest' ? 96 : goal === 'quality' ? 192 : 128) : null;
+  const audioBitrate = metadata.hasAudio ? (goal === 'turbo' ? 64 : goal === 'smallest' ? 96 : goal === 'quality' ? 192 : 128) : null;
   common.reasons.push(`语义策略表将 CRF 设为 ${crf}、Preset 设为 ${preset}。`);
   common.reasons.push('Preset 采用目标档位的中性默认值：preset 属编码效率参数，不随语义标签变动，避免为语义猜测额外付出体积代价。');
   if (audioBitrate) common.reasons.push(`音轨采用 AAC ${audioBitrate} kbps。`);

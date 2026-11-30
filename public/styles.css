@@ -115,6 +115,14 @@ legend, .select-label > span { display: block; margin-bottom: 11px; font-size: 1
 .goal-card:hover span { border-color: #c6cfdd; transform: translateY(-1px); }
 .goal-card input:checked + span { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent), 0 7px 16px rgba(230,70,79,.06); }
 .goal-card input:focus-visible + span { outline: 3px solid rgba(49,95,210,.25); outline-offset: 2px; }
+/* 极速模式会跳过画质校验，用琥珀色提示风险 */
+.goal-card-warn input:checked + span {
+  border-color: var(--amber);
+  background: #fffaf0;
+  box-shadow: inset 0 0 0 1px var(--amber), 0 7px 16px rgba(169,102,13,.08);
+}
+.goal-card-warn:hover span { border-color: var(--amber); }
+.goal-card-warn small { color: var(--amber); }
 
 /* 编码选择：卡片即预览，点一下立刻试播 */
 .codec-fieldset { margin: 0 0 21px; padding: 0; border: 0; }

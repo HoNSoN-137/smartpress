@@ -173,26 +173,79 @@
       <span class="cover-chip">Huawei ModelArts</span><span class="cover-chip">ECS</span><span class="cover-chip">OBS</span><span class="cover-chip">FFmpeg CPU</span><span class="cover-chip">H.264 / H.265 / AV1</span><span class="cover-chip">SSIM / VMAF</span>
     </div>
     <div class="cover-stats">
-      <div class="cover-stat"><b>21</b><span>条未见真实影片<br>source-clip 级分离</span></div>
-      <div class="cover-stat"><b>5 组</b><span>同素材对照方法<br>大小与画质联合评价</span></div>
-      <div class="cover-stat"><b>15 对</b><span>Target Size 控制实验<br>闭环 vs 固定预算</span></div>
+      <div class="cover-stat"><b>90.48%</b><span>未见集语义分类准确率<br>21 条视频，0 重叠</span></div>
+      <div class="cover-stat"><b>48 次</b><span>六策略对照实测<br>全部真实执行，零模拟</span></div>
+      <div class="cover-stat"><b>150 项</b><span>自动化测试通过<br>含体积增大拦截</span></div>
     </div>
     <div class="cover-foot">
-      <span>方案书 · v0.10.1 · 2026-11-30<br>实验执行环境与证据边界见第 6–9 页</span>
+      <span>方案书 · v0.10.1 · 2026-11-30<br>第 2 页是一页看懂，技术细节从第 5 页开始</span>
       <span>在线体验<br><a href="http://159.138.31.197">http://159.138.31.197</a></span>
     </div>
   </div>
 </section>
 
-<!-- 2 / PROBLEM -->
+<!-- 2 / PLAIN-ENGLISH -->
 <section class="page">
-  <div class="section-head"><div><div class="eyebrow">01 · Problem &amp; Users</div><h2>从“凭经验压片”到“可验证的压缩决策”</h2></div><div class="section-no">01</div></div>
-  <p class="lead">同一套 CRF 或码率，无法同时照顾暗光纹理、高速运动、文字屏幕与人像。SmartPress 把内容识别、参数决策、CPU 编码和压缩后量测串成一条可解释的闭环。</p>
+  <div class="section-head"><div><div class="eyebrow">00 · 一页看懂</div><h2>这个项目到底在解决什么问题</h2></div><div class="section-no">00</div></div>
+
+  <div class="note warn" style="margin-top:0"><b>本页写给不看技术细节的读者。</b>后面 10 页是证据与数据，看不懂本页不影响理解结论，但如果只看一页，看这页就够。</div>
+
+  <h3 style="margin-top:5mm">先说一个每个人都遇到过的场景</h3>
+  <p class="lead">你要把一段视频发到网上，平台限制 20 MB，原片 200 MB。</p>
+  <p>普通做法是：找个压缩软件，把「质量」滑块往左拉，试一次，看看文件多大。太大就再拉，太小就拉回一点。<b>这个过程要重复好几次，而且每次都要等。</b></p>
+  <p>更麻烦的是：压完的文件看着还行，但在手机上一放，字幕糊了、暗部出现色块。<b>这时候你已经发出去了。</b></p>
+
+  <div class="grid-2" style="margin-top:5mm">
+    <div class="card red">
+      <h3><span class="dot"></span>现有的做法有两个毛病</h3>
+      <p><b>毛病一：不知道压完好不好。</b>软件告诉你「压缩完成」，但没告诉你「画质掉了多少」。要自己看，而且看不准。</p>
+      <p style="margin-bottom:0"><b>毛病二：说不清为什么。</b>软件选了一组参数，但它不会告诉你「因为这段画面文字多，所以我保守一点」。你只能信或不信。</p>
+    </div>
+    <div class="card green">
+      <h3><span class="dot green"></span>SmartPress 做的事</h3>
+      <p><b>第一，先看懂内容再决定怎么压。</b>文字多的画面、暗的画面、快速运动的画面，最优参数是不一样的。系统会先判断这段是什么内容。</p>
+      <p style="margin-bottom:0"><b>第二，压完立刻量画质。</b>不是「感觉还行」，而是给出两个客观分数（SSIM 和 VMAF），告诉你掉了多少、有没有过线。没过线就自动重压一次。</p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <h3>三个关键概念，用一句话解释</h3>
+  <table class="table-tight">
+    <thead><tr><th style="width:18%">名词</th><th style="width:38%">一句话解释</th><th>打个比方</th></tr></thead>
+    <tbody>
+      <tr><td><b>CRF</b></td><td>控制「压多狠」的旋钮。数字越大压得越狠、文件越小、画质越差。</td><td>像洗衣机的强度档：轻柔洗护衣服但洗不干净，强力洗洗得干净但伤衣服。</td></tr>
+      <tr><td><b>SSIM</b></td><td>0 到 1 的分数，衡量压缩后的画面和原片<b>长得像不像</b>。</td><td>像把两张照片叠在一起看差多少。0.97 表示「几乎看不出区别」。</td></tr>
+      <tr><td><b>VMAF</b></td><td>0 到 100 的分数，衡量<b>人眼觉得好不好看</b>。比 SSIM 更接近真实感受。</td><td>像请一群观众打分。90 分以上一般认为「看不出问题」。</td></tr>
+    </tbody>
+  </table>
+
+  <div class="divider"></div>
+  <h3>它比现有工具强在哪？——先说它不强在哪</h3>
+  <div class="grid-2">
+    <div class="card soft">
+      <h4>它不强在「压得更小」</h4>
+      <p class="small" style="margin-bottom:0">实测：如果只是想把文件变小、不在乎压到多大，一条免费的 FFmpeg 命令（<code>-crf 23</code>）压出来的文件比 SmartPress 小约 <b>26%</b>。<b>这一点我们在方案书里主动写出来。</b></p>
+    </div>
+    <div class="card soft">
+      <h4>它强在「压得可控、说得清」</h4>
+      <p class="small" style="margin-bottom:0">当你必须交付到「不超过 20 MB」这种硬限制时，免费命令做不到——它不认目标大小。SmartPress 认，而且压完告诉你实际多少字节、画质掉了多少、为什么这么选。</p>
+    </div>
+  </div>
+
+  <div class="note" style="margin-top:4mm"><b>所以它的定位是：</b>不是「更好的压缩器」，而是「<b>交付前的验收工具</b>」。适合需要把视频交到指定大小、又必须保证画质能看的人——投稿、作业提交、素材归档、客户交付。</div>
+
+  <div class="footer"><span><b>SmartPress 智压</b> · 一页看懂</span><span>01 / 12</span></div>
+</section>
+
+<!-- 3 / PROBLEM -->
+<section class="page">
+  <div class="section-head"><div><div class="eyebrow">01 · 问题与用户</div><h2>从“凭经验压片”到“可验证的压缩决策”</h2></div><div class="section-no">01</div></div>
+  <p class="lead">同样一组压缩参数，用在「满屏字幕的录屏」和「夜景里的走动人群」上，效果完全不同。用一个固定参数套所有素材，必然在某一类上翻车。</p>
 
   <div class="grid-3">
-    <div class="card red"><h3><span class="dot"></span>参数难选</h3><p>普通用户只看“体积”，不懂 CRF、码率、preset 与编码器；专业人士又缺乏自动复盘。</p></div>
-    <div class="card blue"><h3><span class="dot blue"></span>结果难判</h3><p>“压小了”不代表“还能看”。缺少实际字节、SSIM、VMAF 与失败重试，决策没有证据。</p></div>
-    <div class="card green"><h3><span class="dot green"></span>场景多变</h3><p>上传限制、平台转码、存储成本与设备兼容性目标不同，需要不同压缩策略。</p></div>
+    <div class="card red"><h3><span class="dot"></span>不会选参数</h3><p>普通人只知道「文件多大」，不知道 CRF、码率、preset 是什么。而这些恰恰决定画质。选错一次，要么文件还是太大，要么画面糊了。</p></div>
+    <div class="card blue"><h3><span class="dot blue"></span>不知道压得好不好</h3><p>软件说「完成」不等于「能看」。没有客观分数，只能靠眼睛判断，而眼睛在手机小屏上尤其不可靠。</p></div>
+    <div class="card green"><h3><span class="dot green"></span>不同场合要求不同</h3><p>发朋友圈要小、投稿要过平台审核、归档要长期能看。同一个文件，三种场合需要三种压法。</p></div>
   </div>
 
   <div class="divider"></div>
@@ -240,13 +293,24 @@
     </div>
   </div>
 
-  <div class="footer"><span><b>SmartPress 智压</b> · 华为 ICT 题目二</span><span>02 / 10</span></div>
+  <div class="footer"><span><b>SmartPress 智压</b> · 华为 ICT 题目二</span><span>02 / 12</span></div>
 </section>
 
 <!-- 3 / ARCHITECTURE -->
 <section class="page">
-  <div class="section-head"><div><div class="eyebrow">02 · Architecture</div><h2>系统架构与闭环处理流程</h2></div><div class="section-no">02</div></div>
+  <div class="section-head"><div><div class="eyebrow">02 · 系统架构</div><h2>系统架构与闭环处理流程</h2></div><div class="section-no">02</div></div>
   <p class="lead">公网请求由华为云 ECS 承载；ModelArts 负责语义分类，OBS 保存模型与训练产物，FFmpeg 在 ECS CPU 上完成真实编码和画质量测。</p>
+
+  <div class="grid-4" style="margin-top:4mm">
+    <div class="card soft" style="padding:3mm"><b>① 接入层</b><p class="small" style="margin:1mm 0 0">相当于前台接待。检查文件能不能收、多大、什么格式，然后排队。</p></div>
+    <div class="card soft" style="padding:3mm"><b>② 分析层</b><p class="small" style="margin:1mm 0 0">相当于验光师。量这段视频的亮度、运动、纹理、有没有文字。</p></div>
+    <div class="card soft" style="padding:3mm"><b>③ AI 层</b><p class="small" style="margin:1mm 0 0">相当于顾问。判断「这是录屏 / 夜景 / 人像 / 运动」，给风险提示。</p></div>
+    <div class="card soft" style="padding:3mm"><b>④ 决策层</b><p class="small" style="margin:1mm 0 0">相当于配镜师。根据前面的诊断，选一组最合适的参数，并说明理由。</p></div>
+  </div>
+  <div class="grid-2" style="margin-top:2mm">
+    <div class="card soft" style="padding:3mm"><b>⑤ 执行层</b><p class="small" style="margin:1mm 0 0">相当于加工厂。真的去压，不是估算，产出一个真实的文件。</p></div>
+    <div class="card soft" style="padding:3mm"><b>⑥ 验证层</b><p class="small" style="margin:1mm 0 0">相当于质检。量出来到底多大、画质掉了多少。不合格就退回重做。</p></div>
+  </div>
 
   <svg class="architecture" viewBox="0 0 760 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SmartPress 系统架构图">
     <defs>
@@ -326,12 +390,12 @@
   </table>
   <div class="note" style="margin-top:4mm"><b>AI / CPU 边界：</b>AI 负责“理解内容与风险”，规则引擎负责“做决策”，FFmpeg 负责“执行与量测”。没有把模型预测当成画质或文件大小结果。</div>
 
-  <div class="footer"><span><b>SmartPress 智压</b> · 系统架构</span><span>03 / 10</span></div>
+  <div class="footer"><span><b>SmartPress 智压</b> · 系统架构</span><span>03 / 12</span></div>
 </section>
 
 <!-- 4 / EXPERIENCE -->
 <section class="page">
-  <div class="section-head"><div><div class="eyebrow">03 · Product Experience</div><h2>四步完成一次可验证的压缩</h2></div><div class="section-no">03</div></div>
+  <div class="section-head"><div><div class="eyebrow">03 · 产品体验</div><h2>四步完成一次可验证的压缩</h2></div><div class="section-no">03</div></div>
   <p class="lead">界面把复杂参数折叠起来，默认引导普通用户选择目标；进阶用户仍可控制编码器、分辨率、分析策略与验证模式。</p>
 
   <div class="steps">
@@ -375,12 +439,12 @@
   </div>
   <div class="caption">截图为项目实际 UI。左图为上传页；右图为本机真实图片压缩任务。该图片任务用于界面与端到端演示，不是大规模画质 benchmark。</div>
 
-  <div class="footer"><span><b>SmartPress 智压</b> · 产品体验</span><span>04 / 10</span></div>
+  <div class="footer"><span><b>SmartPress 智压</b> · 产品体验</span><span>04 / 12</span></div>
 </section>
 
 <!-- 5 / HUAWEI IMPLEMENTATION -->
 <section class="page compact">
-  <div class="section-head"><div><div class="eyebrow">04 · Huawei Implementation</div><h2>华为平台如何真正进入核心链路</h2></div><div class="section-no">04</div></div>
+  <div class="section-head"><div><div class="eyebrow">04 · 华为云实现</div><h2>华为平台如何真正进入核心链路</h2></div><div class="section-no">04</div></div>
   <p class="lead">不是仅把作品部署到云上：ModelArts 的模型训练与在线推理直接决定语义风险，ECS 直接执行媒体编码，OBS 保存可复现的模型和训练产物。</p>
 
   <div class="grid-2">
@@ -429,13 +493,17 @@
 
   <div class="note red" style="margin-top:4mm"><b>安全：</b>API Key / Token 只保存在服务端本机 <code>.env</code>，不进入前端、日志、任务报告或截图；公开接口不返回认证信息。当前 HTTP MVP 仅用于测试，正式公开服务仍需 HTTPS、访问控制与留存策略。</div>
 
-  <div class="footer"><span><b>SmartPress 智压</b> · 华为平台实现</span><span>05 / 10</span></div>
+  <div class="footer"><span><b>SmartPress 智压</b> · 华为平台实现</span><span>05 / 12</span></div>
 </section>
 
 <!-- 6 / DEVELOPMENT EXPERIMENT -->
 <section class="page compact">
-  <div class="section-head"><div><div class="eyebrow">05 · Controlled Experiment I</div><h2>开发集：70 条素材学习压缩敏感度</h2></div><div class="section-no">05</div></div>
+  <div class="section-head"><div><div class="eyebrow">05 · 实验一 · 开发集</div><h2>开发集：70 条素材学习压缩敏感度</h2></div><div class="section-no">05</div></div>
+  <div class="note" style="margin-top:0"><b>本页要回答一个问题：</b>能不能用机器学习，直接算出「这段视频用多少 CRF 最合适」？<br><b>答案是不能，而且这是我们自己测出来的负结果。</b>下面三页是过程，如果只想知道结论，看第 8 页。</div>
+
   <p class="lead">不再只预测七选一场景，而是用实测内容特征学习“画质门槛下最高 CRF”与“v4 大小上限内最低 CRF”。模型选择只用开发集，最终 21 条 holdout 不参与训练或调参。</p>
+
+  <p class="small" style="color:var(--muted)"><b>这里说的「holdout」是什么意思：</b>我们手上有 21 条视频，在调参数的全过程中<b>一次都没看过</b>，最后才拿出来考。就像考试前没做过的那套模拟题，分数才可信。如果用做过的题考自己，分数再高也没意义。</p>
 
   <div class="kpi-strip">
     <div class="kpi"><b>70</b><span>唯一 source clips</span></div>
@@ -491,12 +559,12 @@
     <div class="note warn"><b>产品决策：</b>本轮学习策略只作为实验模块，不暴露为线上 <code>strategy: sensitivity</code>。固定画质方案必须全量达标，固定大小方案必须单独证明画质收益。</div>
   </div>
 
-  <div class="footer"><span><b>SmartPress 智压</b> · 开发集学习实验</span><span>06 / 10</span></div>
+  <div class="footer"><span><b>SmartPress 智压</b> · 开发集学习实验</span><span>06 / 12</span></div>
 </section>
 
 <!-- 7 / HOLDOUT -->
 <section class="page compact">
-  <div class="section-head"><div><div class="eyebrow">06 · Controlled Experiment II</div><h2>未见集：大小与画质必须分开验证</h2></div><div class="section-no">06</div></div>
+  <div class="section-head"><div><div class="eyebrow">06 · 实验二 · 未见集</div><h2>未见集：大小与画质必须分开验证</h2></div><div class="section-no">06</div></div>
   <p class="lead">21 条 holdout 按 source URL、sourceClipId 与本地路径分离，0 条 synthetic。新增 sensitivity 输出均由本机 FFmpeg 实际编码；模型参数未因 holdout 结果改变。</p>
 
   <div class="kpi-strip">
@@ -552,12 +620,12 @@
 
   <div class="note warn" style="margin-top:4mm"><b>证据边界：</b>21 条 source clips 仍属小样本；重复编码不是独立样本；语义标签为 category-derived proxy；本机 CPU 结果不能直接外推到 ECS。原始记录：<code>data/sensitivity/holdout-benchmark.json</code>。</div>
 
-  <div class="footer"><span><b>SmartPress 智压</b> · 未见集对照实验</span><span>07 / 10</span></div>
+  <div class="footer"><span><b>SmartPress 智压</b> · 未见集对照实验</span><span>07 / 12</span></div>
 </section>
 
 <!-- 8 / EDU VLM LOW-CONFIDENCE EXPERIMENT -->
 <section class="page compact">
-  <div class="section-head"><div><div class="eyebrow">07 · Controlled Experiment III</div><h2>低信心触发 Edu VLM：语义修正与实际代价</h2></div><div class="section-no">07</div></div>
+  <div class="section-head"><div><div class="eyebrow">07 · 实验三 · 语义代价</div><h2>低信心触发 Edu VLM：语义修正与实际代价</h2></div><div class="section-no">07</div></div>
   <p class="lead">同一批 21 条未见影片，仅当 ModelArts 信心低于 55% 或 3 帧标签一致度低于 67% 时调用 Edu VLM；其余 14 条跳过。比较 ModelArts-only 与门控增强，所有新增输出均由 FFmpeg 实际编码并量测。</p>
 
   <div class="kpi-strip">
@@ -612,12 +680,12 @@
 
   <div class="note warn" style="margin-top:4mm"><b>证据边界：</b>分类标签来自 category-derived proxy，不是人工逐帧 ground truth。v4、Hybrid、ModelArts-only 复用同一 holdout 报告；7 条门控输出为新编码，14 条跳过路径沿用相同 ModelArts 参数与输出。原始记录：<code>data/benchmark-holdout-edu-rescue.json</code>。</div>
 
-  <div class="footer"><span><b>SmartPress 智压</b> · 低信心 Edu VLM 对照实验</span><span>08 / 10</span></div>
+  <div class="footer"><span><b>SmartPress 智压</b> · 低信心 Edu VLM 对照实验</span><span>08 / 12</span></div>
 </section>
 
 <!-- 9 / TARGET SIZE + ECS -->
 <section class="page">
-  <div class="section-head"><div><div class="eyebrow">08 · Target Size &amp; Deployment Evidence</div><h2>指定大小闭环与 ECS 实际执行</h2></div><div class="section-no">08</div></div>
+  <div class="section-head"><div><div class="eyebrow">08 · 目标大小与部署证据</div><h2>指定大小闭环与 ECS 实际执行</h2></div><div class="section-no">08</div></div>
   <p class="lead">Target Size 不是“猜一个码率”，而是先预算、再编码、再核验实际字节，超出目标就重编。以下分别记录开发集控制实验与 ECS 真实任务，二者不混用。</p>
 
   <div class="grid-2">
@@ -665,7 +733,8 @@
   <div class="note" style="margin-top:5mm"><b>可重复证据：</b>Target Size 来自 <code>data/target-size-benchmark.json</code>；ECS A/B 来自公网 <code>/api/jobs</code> 中同一输入的两条已完成任务。所有大小均为实际输出字节。</div>
 
   <div class="divider"></div>
-  <h3>四样片四臂对照：AI 臂没有赢，这件事本身是结论</h3>
+  <h3>第一次实验：只测三条策略，AI 没有赢</h3>
+  <div class="note" style="margin-top:0"><b>读这一节请记住顺序：</b>这是<b>第一次</b>实验，范围小（3 条策略、1 个目标）。第 10 页是<b>第二次</b>、范围更大的实验，结论不同。两次都保留，因为「结论为什么变」比「哪个结论对」更有说服力。</div>
   <p class="small">为避免只挑有利样本，选四条内容差异最大的真实素材，同一参数下跑三条策略。表格里的字节全部是实际输出，不是估算。</p>
 
   <table class="table-tight">
@@ -693,14 +762,16 @@
 
 
 
-  <div class="footer"><span><b>SmartPress 智压</b> · 指定大小与 ECS 证据</span><span>09 / 11</span></div>
+  <div class="footer"><span><b>SmartPress 智压</b> · 指定大小与 ECS 证据</span><span>09 / 12</span></div>
 </section>
 
 <!-- 10 / SIX-STRATEGY MATRIX -->
 <section class="page">
-  <div class="section-head"><div><div class="eyebrow">09b · Strategy Matrix</div><h2>扩展到六策略 × 两目标后：结论翻转了</h2></div><div class="section-no">10</div></div>
-  <h3>扩展到六策略 × 两目标后：结论翻转了</h3>
-  <p class="small">上面的四臂表只测了三条策略、单一目标。补齐 <code>modelarts-edu</code> / <code>edu-only</code> / <code>ai-led</code> 和 <code>quality</code> 目标后，重新跑 48 次（生产实例，零 mock），字典序裁决的翻转率变成 <b>4/8</b>。</p>
+  <div class="section-head"><div><div class="eyebrow">09 · 六策略对照</div><h2>第二次实验：补齐六条策略后，结论变了</h2></div><div class="section-no">09</div></div>
+
+  <div class="note" style="margin-top:0"><b>为什么会有第二次实验：</b>第一次只测了 3 条策略、1 个目标，样本太窄。补上另外 3 条策略和「画质优先」目标后，我们重新跑了 48 次（全部真实执行，没有模拟），发现<b>有一条策略确实能让文件更小且画质达标</b>。</div>
+
+  <p class="small">上次的结论是「AI 没有帮助」。这个结论<b>在当时的范围内是对的</b>，但范围扩大后不成立。我们不打算隐藏第一次的结果，因为「一个结论是怎么被自己的数据推翻的」，比一开始就报喜更可信。</p>
 
   <table class="table-tight">
     <thead><tr><th>样片</th><th>目标</th><th>胜出策略</th><th class="r">胜出 B</th><th class="r">features B</th><th class="r">相对变化</th></tr></thead>
@@ -723,12 +794,12 @@
 
   <div class="note warn" style="margin-top:4mm"><b>我们没有做的事：</b>没有因为翻转率从 0/8 变成 4/8 就把默认策略改成 <code>ai-led</code>。因为 4 次胜出里有 2 次只赢 0.04% 和 0.00%，真正有价值的只有 <code>h264-compat</code> 和 <code>mandel8</code> 的 −15.8% / −12.7%，而这两次的画质余量都在 6 分以上，暂未观察到回退风险。<b>这需要更大样本才能定论，当前不下结论。</b>完整数据见 <code>docs/BENCHMARK-MATRIX.md</code>。</div>
 
-  <div class="footer"><span><b>SmartPress 智压</b> · 六策略对照</span><span>10 / 11</span></div>
+  <div class="footer"><span><b>SmartPress 智压</b> · 六策略对照</span><span>10 / 12</span></div>
 </section>
 
 <!-- 11 / DEPLOYMENT / ROADMAP -->
 <section class="page compact">
-  <div class="section-head"><div><div class="eyebrow">09 · Delivery &amp; Roadmap</div><h2>可试用、可复现，也清楚知道下一步</h2></div><div class="section-no">09</div></div>
+  <div class="section-head"><div><div class="eyebrow">10 · 交付与路线</div><h2>可试用、可复现，也清楚知道下一步</h2></div><div class="section-no">10</div></div>
 
   <div class="grid-2">
     <div class="card green">
@@ -737,7 +808,7 @@
         <li>公网 MVP：<a href="http://159.138.31.197" style="color:#0b7954;font-weight:700">http://159.138.31.197</a></li>
         <li>SmartPress v0.10.1；H.264 / H.265 / AV1 编码器均可用，默认 H.265。</li>
         <li>ModelArts 在线服务 <b>smartpress-resnet18-v6</b>（r6 权重）运行中，未见集 clip accuracy <b>90.48%</b>；ModelArts MaaS DeepSeek 亦可用；六条分析策略全部跑通。</li>
-        <li>149 项自动化测试通过；桌面与 390px 手机无横向溢出。</li>
+        <li><b>150 项</b>自动化测试通过；桌面与 390px 手机无横向溢出。</li>
         <li>方案书、报名文字与实验 JSON 分开保存，便于复核。</li>
       </ul>
     </div>
@@ -756,9 +827,10 @@
     <tbody>
       <tr><td>HTTP MVP，无账号体系</td><td>不适合公网多人正式运营</td><td>域名 + HTTPS + 登录 + 任务隔离</td></tr>
       <tr><td>Holdout 21 条，proxy labels</td><td>统计功效与语义真实标注有限</td><td>扩大未见集，增加人工逐帧标注与用户研究</td></tr>
-      <tr><td>AI 臂在四样片上翻转率 0 / 4</td><td>语义层当前没有体积收益，只有解释与门控价值</td><td>保留 conservative gating；把语义用于风险解释而非压缩决策</td></tr>
+      <tr><td><code>ai-led</code> 在 8 个组合中赢 4 个，但 2 次余量不足 2 分</td><td>胜出不稳定，样本放大后可能回退</td><td>不急于改成默认策略；先扩大素材量验证</td></tr>
       <tr><td>Target Size 为开发集实验</td><td>尚非 unseen / ECS 泛化证据</td><td>在 ECS 上重跑统一 Target Size benchmark</td></tr>
       <tr><td>快速模式覆盖率较低</td><td>预览指标不代表全片逐帧质量</td><td>比赛正式量测使用 full，并报告 coverage</td></tr>
+      <tr><td>默认仍是 <code>features</code>，不是更强的 <code>ai-led</code></td><td>用户拿不到理论最优体积</td><td>需要更多素材证明稳定性后再切换</td></tr>
       <tr><td><b>已解决（v0.10.1）</b></td><td>体积变大被判为成功；目标达标后画质失败不重编；错误信息泄漏路径；任务永不清理；不可用策略仍可选</td><td>均已修复并有回归测试（149 项）</td></tr>
     </tbody>
   </table>
@@ -788,7 +860,7 @@
 
   <div class="closing"><b>SmartPress 的竞争点：</b>不是声称“AI 一定压得更小”，而是把内容风险、参数理由、真实编码和压缩后验证连接起来，让每一次压缩都有依据、有结果、有边界。</div>
 
-  <div class="footer"><span><b>SmartPress 智压</b> · 交付与路线图</span><span>10 / 10</span></div>
+  <div class="footer"><span><b>SmartPress 智压</b> · 交付与路线图</span><span>11 / 12</span></div>
 </section>
 
 </body>

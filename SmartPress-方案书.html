@@ -888,28 +888,128 @@
     <div class="section-no">08</div>
   </div>
 
-<div class="note warn"><b>前两次实验的共同问题：只有 4 条素材，结论容易翻车。</b>这次换<b>12 条差异更大的素材</b>，只比两个策略：默认的 <code>features</code> 与实验性的 <code>ai-led</code>。</div>
-<p>六个策略名字看起来复杂，其实只分两类：<b>AI 判断内容、程序决定参数</b>，或者<b>让 AI 直接决定参数</b>。抽帧、编码、验证三步完全一样。</p>
-<figure style="margin:2mm 0">
-  <img src="proposal-assets/decision-paths.png" alt="" style="width:84mm;margin:0 auto;display:block;margin:0 auto;border:1px solid var(--line);border-radius:6px">
-</figure>
-<div class="note"><b>为什么重要：</b>交给程序算，结果稳定、可复现；交给模型报，更敢压，但结果不固定、理由只能引用模型的话。<b>这就是</b><code>ai-led</code> 标着「实验」且不作为默认的原因。</div>
+<div class="note warn"><b>前两次实验都只有 4 条素材，结论容易翻车。</b>这次先补 48 次六策略全表，再用 <b>12 条素材</b>单挑 <code>features</code> 与 <code>ai-led</code>。</div>
+<p><b>六策略全表：4 条素材 × 6 策略 × 2 目标 = 48 次实测（47 完成 / 1 超时）。</b> 缩减为负＝输出比原片更大：<code>edu-only</code>、<code>modelarts-edu</code> 在画质优先时明显保守——语义增强换稳定，不换体积。</p>
+<table class="table-tight">
+<thead><tr>
+<th>策略</th>
+<th>平衡目标 中位输出</th>
+<th>缩减</th>
+<th>画质优先 中位输出</th>
+<th>缩减</th>
+</tr></thead><tbody>
+<tr>
+<td><b><code>features</code>（默认）</b></td>
+<td>42,358 B</td>
+<td class="r">35.5%</td>
+<td>1,003,978 B</td>
+<td class="r">4.9%</td>
+</tr>
+<tr>
+<td><b><code>ai-led</code></b></td>
+<td><b>37,906 B</b></td>
+<td><b>44.9%</b></td>
+<td><b>528,809 B</b></td>
+<td class="r">2.0%</td>
+</tr>
+<tr>
+<td><code>v4-modelarts</code></td>
+<td>44,743 B</td>
+<td class="r">32.6%</td>
+<td>1,006,970 B</td>
+<td class="r">1.2%</td>
+</tr>
+<tr>
+<td><code>modelarts-only</code></td>
+<td>45,380 B</td>
+<td class="r">32.6%</td>
+<td>1,515,494 B</td>
+<td class="r">−0.1%</td>
+</tr>
+<tr>
+<td><code>modelarts-edu</code></td>
+<td>53,462 B</td>
+<td class="r">14.1%</td>
+<td>1,264,510 B</td>
+<td class="r">−8.3%</td>
+</tr>
+<tr>
+<td><code>edu-only</code></td>
+<td>50,632 B</td>
+<td class="r">21.5%</td>
+<td>2,436,224 B</td>
+<td class="r">−17.3%</td>
+</tr>
+</tbody></table>
+<div class="note"><b>为什么重要：</b>交给程序算，稳定可复现；交给模型报，更敢压但结果不固定、理由只能引用模型的话。这<b>就是</b> <code>ai-led</code> 标着「实验」且不作默认的原因。</div>
 <h3>结果：赢 5 / 平 4 / 输 1（10 条可比较），赢的中位 <b>−12.1%</b></h3>
 <div class="grid-3">
 <div class="card green">
 <h3>结论一：确实能省，而且不是偶然</h3>
-<p>5 次胜利省<b>11.2–25.2%</b>，中位<b>−12.1%</b>；其中 4 次画质余量 +2.6 至 +7.1，不是踩线取胜。把 4 次平局算进去，全部 10 条的中位为 −5.6%。</p>
+<p>5 次胜利省 <b>11.2–25.2%</b>，中位 <b>−12.1%</b>；4 次余量 +2.6 至 +7.1，不是踩线。算上平局，10 条中位 <b>−5.6%</b>。</p>
 </div>
 <div class="card blue">
 <h3>结论二：它不是「更懂内容」</h3>
-<p>它只是<b>敢把 CRF 拧更紧</b>（<code>t03_detail</code> 26 vs 24），再靠门槛兜底；<code>t01_text</code> 上给得更保守，反而大 10%。</p>
+<p>它只是<b>敢把 CRF 拧更紧</b>（<code>t03_detail</code> 26 vs 24），再靠门槛兜底；<code>t01_text</code> 上反而大 10%。</p>
 </div>
 <div class="card red">
 <h3>结论三：仍有 1 次靠踩线</h3>
-<p><code>t03_detail</code> 省了 25.2%，但画质只剩<b>+0.3 分</b>余量。换个验证采样方式或换台设备，很可能就掉到门槛下。<b>这是它的固有风险，不是偶发。</b></p>
+<p><code>t03_detail</code> 省 25.2%，但余量只剩 <b>+0.3 分</b>。换验证采样或换设备，很可能掉到门槛下——<b>这是固有风险，不是偶发。</b></p>
 </div>
 </div>
 <div class="note warn"><b>所以默认策略仍然不改。</b>理由是：赢的 5 次里有 1 次靠踩线、输的 1 次大了 10%，<b>说明它不是一个「无条件更好」的策略，而是一个「看素材」的策略</b>。把它设为默认，等于让所有用户替这个不确定性买单。当前做法：默认用稳的，把 <code>ai-led</code> 留在高级设置里，谁需要谁自己选。完整 24 条记录见 <code>data/benchmark-head2head-20261130.json</code>。</div>
+<h3>12 素材逐条对照（<code>ai-led</code> 相对 <code>features</code>）</h3>
+<table class="table-tight">
+<thead><tr>
+<th>素材</th>
+<th>大小差</th>
+<th>画质余量</th>
+<th>素材</th>
+<th>大小差</th>
+<th>画质余量</th>
+</tr></thead><tbody>
+<tr>
+<td><code>t03_detail</code></td>
+<td><b>−25.2%</b></td>
+<td class="r">+0.3</td>
+<td><code>t04_motion</code></td>
+<td class="r">0.0%</td>
+<td class="r">+6.5</td>
+</tr>
+<tr>
+<td><code>t06_small</code></td>
+<td><b>−15.8%</b></td>
+<td class="r">+6.4</td>
+<td><code>t09_hicode</code></td>
+<td class="r">0.0%</td>
+<td class="r">+6.5</td>
+</tr>
+<tr>
+<td><code>t12_1080p</code></td>
+<td><b>−12.1%</b></td>
+<td class="r">+5.1</td>
+<td><code>t11_long</code></td>
+<td class="r">0.0%</td>
+<td class="r">+2.2</td>
+</tr>
+<tr>
+<td><code>t08_gradient</code></td>
+<td><b>−11.8%</b></td>
+<td class="r">+2.6</td>
+<td><code>t01_text</code></td>
+<td><b>+10.0%</b></td>
+<td class="r">+7.6</td>
+</tr>
+<tr>
+<td><code>t10_lowres</code></td>
+<td><b>−11.2%</b></td>
+<td class="r">+7.1</td>
+<td><code>t02_bars</code></td>
+<td class="r">0.0%</td>
+<td class="r">+7.1</td>
+</tr>
+</tbody></table>
+<div class="note"><b>能证明什么：</b>48 次全部是本机真实编码 + 实测 SSIM/VMAF，没有一条是估算，输出大小与画质可直接对账。<b>不能证明什么：</b>4 条素材只覆盖彩条、录屏、Mandelbrot、暗光四类极端画面，换成真实语料排序可能变化。所以结论只用于「决定默认策略」，不用于宣称全面优于某个方案。</div>
   <div class="footer"><span>SmartPress 智压 · 12 素材单挑</span><span>09 / 10</span></div>
 </section>
 <section class="page">

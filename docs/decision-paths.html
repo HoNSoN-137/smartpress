@@ -185,8 +185,8 @@
 
 <header>
   <div class="kicker">SmartPress / Two Decision Paths</div>
-  <h1>兩條路，差別只在<em>誰拍板</em></h1>
-  <p class="sub">抽幀、編碼、驗證三步完全一樣。<b>唯一差別是「用多少 CRF」這個決定由誰做</b>：程式照規則表，還是大模型直接報數。</p>
+  <h1>两条路，差别只在<em>谁拍板</em></h1>
+  <p class="sub">抽帧、编码、验证三步完全一样。<b>唯一差别是「用多少 CRF」这个决定由谁做</b>：程式照规则表，還是大模型直接报数。</p>
   <div class="rule"></div>
 </header>
 
@@ -194,7 +194,7 @@
 <section class="stage shared">
   <div class="badge grey">1</div>
   <div class="stage-head">
-    <h2>抽樣本幀</h2>
+    <h2>抽样本帧</h2>
     <span class="tag">Shared · ECS Frame Sampling</span>
   </div>
   <div class="stage-body sample-row">
@@ -202,46 +202,46 @@
     <span class="arrow-r">→</span>
     <div>
       <span class="chip a">JPEG frame</span>
-      <span class="chip b">抽 1–3 幀</span>
-      <span class="chip c">兩條路都用同一批幀</span>
+      <span class="chip b">抽 1–3 帧</span>
+      <span class="chip c">两条路都用同一批帧</span>
     </div>
-    <div class="side-note"><b>ECS</b>只負責抽幀</div>
+    <div class="side-note"><b>ECS</b>只负责抽帧</div>
   </div>
 </section>
 
-<div class="merge">↓　到這裡為止，兩條路完全相同　↓</div>
+<div class="merge">↓　到这里为止，两条路完全相同　↓</div>
 
 <!-- 分歧 -->
-<div class="fork-label">Decision Fork · 決策方式分岔</div>
+<div class="fork-label">Decision Fork · 决策方式分岔</div>
 
 <div class="cols">
   <!-- 左：features -->
   <div class="col rule-based">
     <div class="col-head">
       <span class="code mono">features</span>
-      <span class="cn">規則表</span>
+      <span class="cn">规则表</span>
     </div>
-    <div class="col-sub">Rule-based · 程式算，程式決定</div>
+    <div class="col-sub">Rule-based · 程式算，程式决定</div>
 
     <div class="vstep">
-      <b>① 量 6 個客觀數字</b>
+      <b>① 量 6 个客觀数字</b>
       <span class="sm">FFmpeg 算，不花雲端費用</span>
     </div>
     <div class="down">↓</div>
     <div class="vstep">
-      <b>② 查寫死的規則表</b>
-      <span class="sm">文字多 → CRF 減 2　·　紋理複雜 → CRF 減 1<br>暗部多 → CRF 減 1　·　運動大 → CRF 加 1</span>
+      <b>② 查写死的规则表</b>
+      <span class="sm">文字多 → CRF 减 2　·　纹理复杂 → CRF 减 1<br>暗部多 → CRF 减 1　·　运动大 → CRF 加 1</span>
     </div>
     <div class="down">↓</div>
     <div class="vstep">
       <b>③ 算出 CRF</b>
-      <span class="sm">夾在 16–30 之間</span>
+      <span class="sm">夹在 16–30 之间</span>
     </div>
 
-    <div class="formula">CRF = 基準 + 各項加減</div>
+    <div class="formula">CRF = 基准 + 各项加减</div>
 
     <div class="diff">
-      <b>特點：</b>每次結果完全一樣，每個數字都追得到原因。
+      <b>特点：</b>每次结果完全一样，每个数字都追得到原因。
     </div>
   </div>
 
@@ -251,46 +251,46 @@
       <span class="code mono">ai-led</span>
       <span class="cn">AI 拍板</span>
     </div>
-    <div class="col-sub">Model-decided · 大模型直接報數</div>
+    <div class="col-sub">Model-decided · 大模型直接报数</div>
 
     <div class="vstep">
-      <b>① 把幀送給大模型</b>
-      <span class="sm">附一段指令：「你是壓縮決策模型」</span>
+      <b>① 把帧送给大模型</b>
+      <span class="sm">附一段指令：「你是压缩决策模型」</span>
     </div>
     <div class="down">↓</div>
     <div class="vstep">
-      <b>② 模型看圖，自己報數字</b>
+      <b>② 模型看图，自己报数字</b>
       <span class="sm">返回 JSON：<code class="mono">{ "crf": 26, "preset": "medium" }</code></span>
     </div>
     <div class="down">↓</div>
     <div class="vstep">
-      <b>③ 系統只檢查合法性</b>
-      <span class="sm">26 在 16–30 內 → 採用<br>超出範圍 → 退回</span>
+      <b>③ 系统只检查合法性</b>
+      <span class="sm">26 在 16–30 内 → 采用<br>超出范围 → 退回</span>
     </div>
 
-    <div class="formula">CRF = AI 說的數字</div>
+    <div class="formula">CRF = AI 说的数字</div>
 
     <div class="diff">
-      <b>特點：</b>更敢壓，但每次可能不同，理由只能引用模型的話。
+      <b>特点：</b>更敢压，但每次可能不同，理由只能引用模型的话。
     </div>
   </div>
 </div>
 
-<div class="merge">↓　拿到 CRF 之後，兩條路又合流　↓</div>
+<div class="merge">↓　拿到 CRF 之后，两条路又合流　↓</div>
 
 <!-- 共用：编码验证 -->
 <section class="stage shared">
   <div class="badge green">2</div>
   <div class="stage-head">
-    <h2>FFmpeg 編碼與閉環驗證</h2>
+    <h2>FFmpeg 编码与闭环验证</h2>
     <span class="tag">Shared · CPU Encode + SSIM / VMAF / Size</span>
   </div>
   <div class="stage-body verify-row">
     <div class="cpu-box">CPU</div>
     <span class="arrow-r">→</span>
     <div class="metric">
-      <div class="k">MP4 輸出</div>
-      <div class="v">真實位元組</div>
+      <div class="k">MP4 输出</div>
+      <div class="v">真实字节</div>
     </div>
     <div class="metric">
       <div class="k">SSIM</div>
@@ -305,8 +305,8 @@
       <div class="v pass">PASS</div>
     </div>
     <div class="metric">
-      <div class="k">未過</div>
-      <div class="v fail">FAIL → 重編一次</div>
+      <div class="k">未过</div>
+      <div class="v fail">FAIL → 重编一次</div>
     </div>
   </div>
 </section>
@@ -314,10 +314,10 @@
 <!-- 底部结论 -->
 <div class="banner">
   <div class="mark"></div>
-  <h3>誰決定 CRF</h3>
-  <p><b>features</b> 讓程式照規則表算，穩定、可復現、可解釋。<br>
-     <b>ai-led</b> 讓大模型直接報，更敢壓，但可能踩線、結果不固定。<br>
-     <b>其餘五條策略都在「AI 判斷內容、程式決定參數」這一側。</b></p>
+  <h3>谁决定 CRF</h3>
+  <p><b>features</b> 让程式照规则表算，穩定、可复现、可解释。<br>
+     <b>ai-led</b> 让大模型直接报，更敢压，但可能踩线、结果不固定。<br>
+     <b>其餘五条策略都在「AI 判斷内容、程式决定參数」这一側。</b></p>
 </div>
 
 </body>

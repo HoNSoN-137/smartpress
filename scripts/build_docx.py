@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
-"""把 SmartPress 方案书 HTML 转成 Word（A4，中文排版）。"""
+"""把 SmartPress 方案书 HTML 转成 Word，尽量复刻 PDF 的卡片式版式。"""
 
 import re
-import sys
 from pathlib import Path
 
 from lxml import html as LH
 from docx import Document
-from docx.enum.section import WD_SECTION
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_LINE_SPACING
 from docx.oxml import OxmlElement
@@ -20,15 +18,37 @@ BASE = SRC.parent
 
 BODY_FONT = "宋体"
 HEAD_FONT = "微软雅黑"
-INK = RGBColor(0x1A, 0x1D, 0x21)
-MUTED = RGBColor(0x5C, 0x62, 0x70)
-ACCENT = RGBColor(0xC0, 0x39, 0x2B)
+MONO_FONT = "Courier New"
+
+INK = RGBColor(0x15, 0x20, 0x33)
+MUTED = RGBColor(0x66, 0x75, 0x8B)
+RED = RGBColor(0xE6, 0x46, 0x4F)
+RED_HEX = "E6464F"
+BLUE_HEX = "315FD2"
+GREEN_HEX = "138A62"
+LINE_HEX = "DFE5EE"
+
+CARD_STYLES = {
+    "red":   ("FFF4F4", "F7D2D5", "E6464F"),
+    "blue":  ("F2F6FF", "DBE5FF", "315FD2"),
+    "green": ("F0FAF6", "D3EEE3", "138A62"),
+    "soft":  ("F4F6FA", "F4F6FA", "C8D0DA"),
+    "note":  ("F5F7FA", "F5F7FA", "C0392B"),
+    "":      ("FFFFFF", "DFE5EE", "C8D0DA"),
+}
 
 
-# ---------- 低层工具 ----------
-def set_run_font(run, name, size=None, bold=None, color=None, italic=None):
+# ────────────── 基础工具 ──────────────
+def font(run, name, size=None, bold=None, color=None, italic=None):
     run.font.name = name
-    run._element.rPr.rFonts.set(qn("w:eastAsia"), name)
+    rPr = run._element.get_or_add_rPr()
+    rf = rPr.find(qn("w:rFonts"))
+    if rf is None:
+        rf = OxmlElement("w:rFonts")
+        rPr.append(rf)
+    rf.set(qn("w:eastAsia"), name)
+    rf.set(qn("w:ascii"), name)
+    rf.set(qn("w:hAnsi"), name)
     if size is not None:
         run.font.size = Pt(size)
     if bold is not None:
@@ -39,247 +59,438 @@ def set_run_font(run, name, size=None, bold=None, color=None, italic=None):
         run.font.color.rgb = color
 
 
-def shade(paragraph_or_cell, hex_fill):
-    el = OxmlElement("w:shd")
-    el.set(qn("w:val"), "clear")
-    el.set(qn("w:color"), "auto")
-    el.set(qn("w:fill"), hex_fill)
-    if hasattr(paragraph_or_cell, "_p"):
-        paragraph_or_cell._p.get_or_add_pPr().append(el)
-    else:
-        paragraph_or_cell._tc.get_or_add_tcPr().append(el)
+def shade_el(el, fill):
+    """给段落/单元格/文字加底纹。"""
+    target = el._p.get_or_add_pPr() if hasattr(el, "_p") else el._tc.get_or_add_tcPr()
+    shd = OxmlElement("w:shd")
+    shd.set(qn("w:val"), "clear")
+    shd.set(qn("w:color"), "auto")
+    shd.set(qn("w:fill"), fill)
+    target.append(shd)
 
 
-def para_border(paragraph, side="left", color="C0392B", size=18):
-    pPr = paragraph._p.get_or_add_pPr()
-    borders = pPr.find(qn("w:pBdr"))
+def run_shade(run, fill):
+    rPr = run._element.get_or_add_rPr()
+    shd = OxmlElement("w:shd")
+    shd.set(qn("w:val"), "clear")
+    shd.set(qn("w:color"), "auto")
+    shd.set(qn("w:fill"), fill)
+    rPr.append(shd)
+
+
+def set_cell_border(cell, **kw):
+    tcPr = cell._tc.get_or_add_tcPr()
+    borders = tcPr.find(qn("w:tcBorders"))
     if borders is None:
-        borders = OxmlElement("w:pBdr")
-        pPr.append(borders)
-    el = OxmlElement(f"w:{side}")
-    el.set(qn("w:val"), "single")
-    el.set(qn("w:sz"), str(size))
-    el.set(qn("w:space"), "6")
-    el.set(qn("w:color"), color)
-    borders.append(el)
+        borders = OxmlElement("w:tcBorders")
+        tcPr.append(borders)
+    for edge in ("top", "left", "bottom", "right"):
+        if edge in kw:
+            spec = kw[edge]
+            el = borders.find(qn(f"w:{edge}"))
+            if el is None:
+                el = OxmlElement(f"w:{edge}")
+                borders.append(el)
+            v = spec.get("val", "single")
+            el.set(qn("w:val"), "nil" if v in ("none", "nil") else v)
+            el.set(qn("w:sz"), str(spec.get("sz", 8)))
+            el.set(qn("w:space"), "0")
+            el.set(qn("w:color"), spec.get("color", LINE_HEX))
 
 
-def clean(text):
-    text = re.sub(r"<br\s*/?>", " ", text or "")
-    text = re.sub(r"<[^>]+>", "", text)
-    text = text.replace("\u00a0", " ").replace("\u3000", " ")
-    return re.sub(r"[ \t]+", " ", text).strip()
+def no_borders(table):
+    """彻底去掉表格边框（按 OOXML 顺序插入 tblBorders）。"""
+    tblPr = table._tbl.tblPr
+    for old in tblPr.findall(qn("w:tblBorders")):
+        tblPr.remove(old)
+    borders = OxmlElement("w:tblBorders")
+    for edge in ("top", "left", "bottom", "right", "insideH", "insideV"):
+        el = OxmlElement(f"w:{edge}")
+        el.set(qn("w:val"), "nil")
+        borders.append(el)
+    ref = tblPr.find(qn("w:shd"))
+    if ref is None:
+        ref = tblPr.find(qn("w:tblLayout"))
+    if ref is None:
+        ref = tblPr.find(qn("w:tblLook"))
+    if ref is not None:
+        ref.addprevious(borders)
+    else:
+        tblPr.append(borders)
 
 
-def inline_runs(paragraph, node, size, color=INK, bold_default=False):
-    """把节点内的行内元素（含 <b>/<code>/<em>）写进段落。"""
-    def walk(el, bold=False, mono=False, italic=False):
+def cell_margins(cell, top=60, bottom=60, left=110, right=110):
+    tcPr = cell._tc.get_or_add_tcPr()
+    mar = OxmlElement("w:tcMar")
+    for name, val in (("top", top), ("left", left), ("bottom", bottom), ("right", right)):
+        el = OxmlElement(f"w:{name}")
+        el.set(qn("w:w"), str(val))
+        el.set(qn("w:type"), "dxa")
+        mar.append(el)
+    tcPr.append(mar)
+
+
+def clear_cell(cell):
+    cell.text = ""
+    return cell.paragraphs[0]
+
+
+def pfmt(p, before=0, after=3, line=1.22, indent=0, first=0, keep=False, align=None):
+    pf = p.paragraph_format
+    pf.space_before = Pt(before)
+    pf.space_after = Pt(after)
+    pf.line_spacing_rule = WD_LINE_SPACING.MULTIPLE
+    pf.line_spacing = line
+    if indent:
+        pf.left_indent = Cm(indent)
+    if first:
+        pf.first_line_indent = Cm(first)
+    if keep:
+        pf.keep_with_next = True
+    if align is not None:
+        p.alignment = align
+    return p
+
+
+def clean(node_or_text):
+    t = node_or_text if isinstance(node_or_text, str) else (node_or_text.text_content() or "")
+    t = re.sub(r"<br\s*/?>", " ", t)
+    t = re.sub(r"<[^>]+>", "", t)
+    t = t.replace("\u00a0", " ").replace("\u3000", " ")
+    return re.sub(r"[ \t]+", " ", t).strip()
+
+
+def inline(paragraph, node, size, color=INK, bold=False, italic=False):
+    def walk(el, b, mono, it):
         if el.text:
             r = paragraph.add_run(el.text)
-            set_run_font(r, "Courier New" if mono else BODY_FONT, size,
-                         bold or bold_default, color, italic)
-        for child in el:
-            tag = child.tag if isinstance(child.tag, str) else ""
+            font(r, MONO_FONT if mono else BODY_FONT, size, b, color, it)
+        for ch in el:
+            if not isinstance(ch.tag, str):
+                continue
+            tag = ch.tag
             if tag == "br":
                 paragraph.add_run().add_break()
             elif tag in ("b", "strong"):
-                walk(child, True, mono, italic)
+                walk(ch, True, mono, it)
             elif tag == "code":
-                walk(child, bold, True, italic)
+                walk(ch, b, True, it)
             elif tag in ("em", "i"):
-                walk(child, bold, mono, True)
-            elif tag == "span":
-                walk(child, bold, mono, italic)
-            elif tag == "a":
-                walk(child, bold, mono, italic)
+                walk(ch, b, mono, True)
             else:
-                walk(child, bold, mono, italic)
-            if child.tail:
-                r = paragraph.add_run(child.tail)
-                set_run_font(r, "Courier New" if mono else BODY_FONT, size,
-                             bold or bold_default, color, italic)
-
-    walk(node)
+                walk(ch, b, mono, it)
+            if ch.tail:
+                r = paragraph.add_run(ch.tail)
+                font(r, MONO_FONT if mono else BODY_FONT, size, b, color, it)
+    walk(node, bold, False, italic)
 
 
-# ---------- 块级渲染 ----------
-class Builder:
-    def __init__(self, doc):
-        self.doc = doc
-        self.assets = []
+# ────────────── 构建器 ──────────────
+class Doc:
+    def __init__(self, document):
+        self.d = document
+        self.page_w = 16.4  # cm 可用宽度
 
-    def heading(self, text, level, number=None):
-        p = self.doc.add_paragraph()
-        pf = p.paragraph_format
-        pf.space_before = Pt(12 if level == 1 else 8)
-        pf.space_after = Pt(5 if level == 1 else 3)
-        pf.keep_with_next = True
-        if level == 1:
-            if number:
-                r = p.add_run(f"{number}　")
-                set_run_font(r, HEAD_FONT, 17, True, ACCENT)
-            r = p.add_run(text)
-            set_run_font(r, HEAD_FONT, 17, True, INK)
-            para_border(p, "bottom", "D8DCE3", 6)
+    # 段落级
+    def para(self, node, size=10, color=INK, after=3.5, indent=True, align=None):
+        p = self.d.add_paragraph()
+        pfmt(p, after=after, indent=0.62 if indent else 0, first=0.62 if indent else 0,
+             align=align)
+        inline(p, node, size, color)
+        return p
+
+    def section_head(self, number, title):
+        p = self.d.add_paragraph()
+        pfmt(p, before=4, after=12, keep=True)
+        pPr = p._p.get_or_add_pPr()
+        bdr = OxmlElement("w:pBdr")
+        bottom = OxmlElement("w:bottom")
+        bottom.set(qn("w:val"), "single")
+        bottom.set(qn("w:sz"), "10")
+        bottom.set(qn("w:space"), "6")
+        bottom.set(qn("w:color"), LINE_HEX)
+        bdr.append(bottom)
+        pPr.append(bdr)
+        if number:
+            r = p.add_run(f"{number}  ")
+            font(r, HEAD_FONT, 20, True, RED)
+        r = p.add_run(title)
+        font(r, HEAD_FONT, 17.5, True, INK)
+        return p
+
+    def h3(self, node, size=11.5):
+        p = self.d.add_paragraph()
+        pfmt(p, before=8, after=2.5, keep=True)
+        txt = clean(node)
+        r = p.add_run(txt)
+        font(r, HEAD_FONT, size, True, INK)
+        return p
+
+    def chips(self, items):
+        t = self.d.add_table(rows=1, cols=len(items))
+        t.style = None
+        no_borders(t)
+        for i, txt in enumerate(items):
+            c = t.cell(0, i)
+            c.width = Cm(self.page_w / len(items))
+            cell_margins(c, 40, 40, 70, 70)
+            set_cell_border(c, top={"sz": 6, "color": "DCE2EC"},
+                            bottom={"sz": 6, "color": "DCE2EC"},
+                            left={"sz": 6, "color": "DCE2EC"},
+                            right={"sz": 6, "color": "DCE2EC"})
+            shade_el(c, "F4F7FB")
+            p = clear_cell(c)
+            pfmt(p, after=0, align=WD_ALIGN_PARAGRAPH.CENTER)
+            r = p.add_run(txt)
+            font(r, BODY_FONT, 7.6, False, RGBColor(0x36, 0x45, 0x5C))
+        self.d.add_paragraph().paragraph_format.space_after = Pt(2)
+
+    def card(self, node, kind):
+        fill, border, accent = CARD_STYLES.get(kind, CARD_STYLES[""])
+        t = self.d.add_table(rows=1, cols=1)
+        t.autofit = False
+        c = t.cell(0, 0)
+        c.width = Cm(self.page_w)
+        no_borders(t)
+        shade_el(c, fill)
+        cell_margins(c, 90, 90, 150, 130)
+        set_cell_border(c, left={"sz": 24, "color": accent},
+                        top={"sz": 4, "color": border},
+                        bottom={"sz": 4, "color": border},
+                        right={"sz": 4, "color": border})
+        t.style = None
+        BLOCK = {"p", "h3", "h4", "ul", "ol", "table", "figure", "div"}
+        has_block = any(isinstance(k.tag, str) and k.tag in BLOCK for k in node)
+        if has_block:
+            self._fill_cell(c, node, first_para=True)
         else:
-            r = p.add_run(text)
-            set_run_font(r, HEAD_FONT, 12, True, INK)
-        return p
+            p = clear_cell(c)
+            pfmt(p, after=0, line=1.22)
+            inline(p, node, 8.8, INK)
+        self.d.add_paragraph().paragraph_format.space_after = Pt(2)
 
-    def body(self, node, size=10.5, color=INK, space_after=4, indent_first=True,
-             align=None, bold_all=False, shade_hex=None, border_hex=None):
-        p = self.doc.add_paragraph()
-        pf = p.paragraph_format
-        pf.space_before = Pt(0)
-        pf.space_after = Pt(space_after)
-        pf.line_spacing_rule = WD_LINE_SPACING.MULTIPLE
-        pf.line_spacing = 1.26
-        if indent_first:
-            pf.first_line_indent = Cm(0.74)
-        if align:
-            p.alignment = align
-        if shade_hex:
-            shade(p, shade_hex)
-            pf.left_indent = Cm(0.3)
-            pf.right_indent = Cm(0.3)
-        if border_hex:
-            para_border(p, "left", border_hex)
-        inline_runs(p, node, size, color, bold_all)
-        return p
+    def _fill_cell(self, cell, node, first_para=False):
+        """把 node 的子元素写进单元格。"""
+        started = False
 
-    def bullets(self, ul, size=10.5):
-        for li in ul.iter("li"):
-            p = self.doc.add_paragraph(style="List Bullet")
-            pf = p.paragraph_format
-            pf.space_before = Pt(0)
-            pf.space_after = Pt(2)
-            pf.line_spacing_rule = WD_LINE_SPACING.MULTIPLE
-            pf.line_spacing = 1.28
-            pf.left_indent = Cm(0.75)
-            inline_runs(p, li, size)
+        if node.tag == "figure":
+            img = node.find(".//img")
+            cap = node.find("figcaption")
+            if img is not None:
+                path = (BASE / img.get("src")).resolve()
+                if path.exists():
+                    p = cell.paragraphs[0]
+                    started = True
+                    pfmt(p, after=1, align=WD_ALIGN_PARAGRAPH.CENTER)
+                    p.add_run().add_picture(str(path), width=Cm(7.15))
+            if cap is not None:
+                p = cell.paragraphs[0] if not started else cell.add_paragraph()
+                pfmt(p, after=0, align=WD_ALIGN_PARAGRAPH.CENTER)
+                inline(p, cap, 7.2, MUTED)
+            return
 
-    def numbered(self, ol, size=10):
-        for idx, li in enumerate(ol.iter("li"), 1):
-            p = self.doc.add_paragraph()
-            pf = p.paragraph_format
-            pf.space_before = Pt(0)
-            pf.space_after = Pt(1.5)
-            pf.left_indent = Cm(1.0)
-            pf.first_line_indent = Cm(-0.55)
-            pf.line_spacing_rule = WD_LINE_SPACING.MULTIPLE
-            pf.line_spacing = 1.2
-            r = p.add_run(f"{idx}. ")
-            set_run_font(r, BODY_FONT, size)
-            inline_runs(p, li, size)
+        # 卡片开头的裸文本或 <b> 作为粗体小标题
+        lead = (node.text or "").strip()
+        if lead:
+            p = cell.paragraphs[0]
+            started = True
+            pfmt(p, after=1.5)
+            r = p.add_run(lead)
+            font(r, HEAD_FONT, 9.6, True, INK)
 
-    def table(self, table_el):
+        for ch in node:
+            if not isinstance(ch.tag, str) or ch.tag in ("script", "style", "svg"):
+                continue
+            if ch.tag in ("b", "strong") and not started:
+                p = cell.paragraphs[0]
+                started = True
+                pfmt(p, after=1.5)
+                r = p.add_run(clean(ch))
+                font(r, HEAD_FONT, 9.6, True, INK)
+                continue
+            if ch.tag in ("h3", "h4"):
+                p = cell.paragraphs[0] if not started else cell.add_paragraph()
+                started = True
+                pfmt(p, before=0 if not started else 6, after=2)
+                r = p.add_run(clean(ch))
+                font(r, HEAD_FONT, 10.5, True, INK)
+                continue
+            if ch.tag in ("p", "legend"):
+                if not clean(ch):
+                    continue
+                cls = (ch.get("class") or "")
+                size = 8.6 if ("tiny" in cls or "small" in cls) else 9.2
+                col = MUTED if ("tiny" in cls or "small" in cls) else INK
+                p = cell.paragraphs[0] if not started else cell.add_paragraph()
+                started = True
+                pfmt(p, after=2.5, line=1.2)
+                inline(p, ch, size, col)
+                continue
+            if ch.tag in ("ul", "ol"):
+                for li in ch.iter("li"):
+                    p = cell.paragraphs[0] if not started else cell.add_paragraph()
+                    started = True
+                    pfmt(p, after=1.5, indent=0.35, first=-0.3, line=1.18)
+                    r = p.add_run("· ")
+                    font(r, BODY_FONT, 9, True, RED)
+                    inline(p, li, 9, INK)
+                continue
+            if ch.tag == "table":
+                self._cell_table(cell, ch, size=8)
+                continue
+            if ch.tag == "figure":
+                img = ch.find(".//img")
+                cap = ch.find("figcaption")
+                if img is not None:
+                    path = (BASE / img.get("src")).resolve()
+                    if path.exists():
+                        p = cell.paragraphs[0] if not started else cell.add_paragraph()
+                        started = True
+                        pfmt(p, after=1, align=WD_ALIGN_PARAGRAPH.CENTER)
+                        p.add_run().add_picture(str(path), width=Cm(7.15))
+                if cap is not None:
+                    p = cell.paragraphs[0] if not started else cell.add_paragraph()
+                    started = True
+                    pfmt(p, after=0, align=WD_ALIGN_PARAGRAPH.CENTER)
+                    inline(p, cap, 7.2, MUTED)
+                continue
+
+    def _cell_table(self, cell, table_el, size=8):
         rows = table_el.findall(".//tr")
         if not rows:
             return
         ncols = max(len(r.findall("./th")) + len(r.findall("./td")) for r in rows)
-        t = self.doc.add_table(rows=0, cols=ncols)
+        inner = cell.add_table(rows=0, cols=ncols)
+        inner.style = "Table Grid"
+        inner.autofit = True
+        for tr in rows:
+            cells = tr.findall("./th") + tr.findall("./td")
+            if not cells:
+                continue
+            row = inner.add_row()
+            for i, cel in enumerate(cells[:ncols]):
+                cc = row.cells[i]
+                p = clear_cell(cc)
+                pfmt(p, after=1, line=1.1,
+                     align=WD_ALIGN_PARAGRAPH.RIGHT if "r" in (cel.get("class") or "").split() else None)
+                inline(p, cel, size, INK, bold=(cel.tag == "th"))
+                if cel.tag == "th":
+                    shade_el(cc, "E9EFF7")
+                cell_margins(cc, 30, 30, 70, 70)
+
+    def grid(self, node, ncols):
+        """把 grid-N 里的子卡片并排放进无边框表格。"""
+        kids = [k for k in node if isinstance(k.tag, str)
+                and k.tag in ("div", "figure", "p")]
+        if not kids:
+            return
+        if len(kids) == 1:
+            self.render(kids[0])
+            return
+        t = self.d.add_table(rows=1, cols=min(ncols, len(kids)))
+        t.style = None
+        no_borders(t)
+        t.autofit = False
+        cw = Cm(self.page_w / min(ncols, len(kids)))
+        for i, kid in enumerate(kids[:ncols]):
+            c = t.cell(0, i)
+            c.width = cw
+            cell_margins(c, 0, 0, 60, 60)
+            self._fill_cell(c, kid, first_para=True)
+        self.d.add_paragraph().paragraph_format.space_after = Pt(2)
+
+    def table(self, el):
+        rows = el.findall(".//tr")
+        if not rows:
+            return
+        ncols = max(len(r.findall("./th")) + len(r.findall("./td")) for r in rows)
+        t = self.d.add_table(rows=0, cols=ncols)
         t.style = "Table Grid"
         t.alignment = WD_TABLE_ALIGNMENT.CENTER
-        t.autofit = True
         for tr in rows:
             cells = tr.findall("./th") + tr.findall("./td")
             if not cells:
                 continue
             row = t.add_row()
-            for i, cell in enumerate(cells[:ncols]):
-                c = row.cells[i]
-                c.text = ""
-                p = c.paragraphs[0]
-                pf = p.paragraph_format
-                pf.space_before = Pt(1.2)
-                pf.space_after = Pt(1.2)
-                pf.line_spacing_rule = WD_LINE_SPACING.SINGLE
-                classes = (cell.get("class") or "")
-                if "r" in classes.split():
-                    p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-                is_head = cell.tag == "th"
-                inline_runs(p, cell, 8.3, INK, is_head)
-                if is_head:
-                    shade(c, "EEF2F7")
-        self.doc.add_paragraph().paragraph_format.space_after = Pt(4)
+            for i, cel in enumerate(cells[:ncols]):
+                cc = row.cells[i]
+                p = clear_cell(cc)
+                pfmt(p, after=1.2, line=1.12,
+                     align=WD_ALIGN_PARAGRAPH.RIGHT if "r" in (cel.get("class") or "").split() else None)
+                inline(p, cel, 8.2, INK, bold=(cel.tag == "th"))
+                if cel.tag == "th":
+                    shade_el(cc, "EEF2F7")
+                cell_margins(cc, 35, 35, 80, 80)
+        self.d.add_paragraph().paragraph_format.space_after = Pt(3)
 
-    def image(self, src, width_cm=15.2):
+    def image(self, src, width):
         path = (BASE / src).resolve()
         if not path.exists():
             return
-        p = self.doc.add_paragraph()
-        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        p.paragraph_format.space_before = Pt(3)
-        p.paragraph_format.space_after = Pt(3)
-        p.add_run().add_picture(str(path), width=Cm(width_cm))
+        p = self.d.add_paragraph()
+        pfmt(p, before=3, after=2, align=WD_ALIGN_PARAGRAPH.CENTER)
+        p.add_run().add_picture(str(path), width=Cm(width))
 
     def caption(self, node):
-        p = self.doc.add_paragraph()
-        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        pf = p.paragraph_format
-        pf.space_before = Pt(1)
-        pf.space_after = Pt(6)
-        inline_runs(p, node, 8.2, MUTED)
+        p = self.d.add_paragraph()
+        pfmt(p, after=6, align=WD_ALIGN_PARAGRAPH.CENTER)
+        inline(p, node, 7.8, MUTED)
 
-    # ---------- 通用遍历 ----------
-    def walk(self, el):
-        for node in list(el):
-            if isinstance(node.tag, str):
-                self.render(node)
-
+    # 遍历
     def render(self, node):
         tag = node.tag
         cls = (node.get("class") or "").split()
 
         if tag == "svg":
             if "architecture" in (node.get("class") or ""):
-                self.image("assets-docx/architecture.png", 14.2)
+                self.image("assets-docx/architecture.png", 15.0)
             return
-
         if tag in ("script", "style"):
             return
 
         if tag == "h2":
-            txt = clean(node.text_content())
-            num, _, title = txt.partition(" · ")
-            self.heading(title or txt, 1, num)
+            self.section_head("", clean(node))
             return
-
         if tag == "h3":
-            txt = clean(node.text_content())
-            if txt:
-                self.heading(txt, 2)
+            if clean(node):
+                self.h3(node)
             return
-
         if tag == "h4":
-            txt = clean(node.text_content())
-            if txt:
-                p = self.doc.add_paragraph()
-                p.paragraph_format.space_before = Pt(6)
-                p.paragraph_format.space_after = Pt(2)
-                r = p.add_run(txt)
-                set_run_font(r, HEAD_FONT, 10.5, True, INK)
+            p = self.d.add_paragraph()
+            pfmt(p, before=5, after=1, keep=True)
+            r = p.add_run(clean(node))
+            font(r, HEAD_FONT, 9.8, True, INK)
             return
 
         if tag in ("p", "legend"):
-            if not clean(node.text_content()):
+            if not clean(node):
                 return
             if "lead" in cls:
-                self.body(node, 10.5, INK, 4)
+                self.para(node, 10.2, INK, 4)
             elif "tiny" in cls or "caption" in cls:
-                self.body(node, 8.2, MUTED, 4, indent_first=False)
+                self.para(node, 7.8, MUTED, 3, indent=False)
             elif "small" in cls:
-                self.body(node, 9, MUTED, 4, indent_first=False)
+                self.para(node, 8.6, MUTED, 3, indent=False)
             else:
-                self.body(node)
+                self.para(node, 9.6, INK, 3.5)
             return
 
         if tag == "ul":
-            self.bullets(node)
+            for li in node.iter("li"):
+                p = self.d.add_paragraph()
+                pfmt(p, after=2, indent=0.75, first=-0.32)
+                r = p.add_run("· ")
+                font(r, BODY_FONT, 9.6, True, RED)
+                inline(p, li, 9.6, INK)
             return
 
         if tag == "ol":
-            self.numbered(node)
+            for i, li in enumerate(node.iter("li"), 1):
+                p = self.d.add_paragraph()
+                pfmt(p, after=1.5, indent=0.95, first=-0.45, line=1.15)
+                r = p.add_run(f"{i}. ")
+                font(r, BODY_FONT, 8.6)
+                inline(p, li, 8.6, INK)
             return
 
         if tag == "table":
@@ -290,156 +501,178 @@ class Builder:
             img = node.find(".//img")
             cap = node.find("figcaption")
             if img is not None:
-                self.image(img.get("src"), 11.8)
+                self.image(img.get("src"), 11.5)
             if cap is not None:
                 self.caption(cap)
             return
-
         if tag == "img":
-            self.image(node.get("src"), 11.8)
+            self.image(node.get("src"), 11.5)
             return
 
         if tag == "div":
             if "note" in cls:
-                self.body(node, 9, MUTED, 6, indent_first=False,
-                          shade_hex="F5F7FA", border_hex="C0392B")
+                self.card(node, "note")
                 return
             if "section-head" in cls:
                 h2 = node.find(".//h2")
                 eye = node.find(".//div[@class='eyebrow']")
+                num = ""
+                if eye is not None:
+                    m = re.match(r"(\d{2})", clean(eye) or "")
+                    num = m.group(1) if m else ""
                 if h2 is not None:
-                    num = ""
-                    if eye is not None:
-                        m = re.match(r"(\d{2})", clean(eye.text_content()) or "")
-                        num = m.group(1) if m else ""
-                    self.heading(clean(h2.text_content()), 1, num)
+                    self.section_head(num, clean(h2))
                 return
-            if "footer" in cls:
-                return
-            if "eyebrow" in cls or "kpi" in cls:
+            if "footer" in cls or "eyebrow" in cls or "kpi" in cls:
                 return
             if "card" in cls:
-                inner_h = node.find("h3")
-                if inner_h is not None:
-                    self.heading(clean(inner_h.text_content()), 3)
-                for child in list(node):
-                    if isinstance(child.tag, str) and child.tag != "h3":
-                        self.render(child)
+                kind = next((k for k in cls if k in CARD_STYLES), "")
+                self.card(node, kind)
+                return
+            if "kpi-strip" in cls:
+                self.grid(node, 4)
+                return
+            if "screens" in cls:
+                self.grid(node, 2)
+                return
+            if "grid-2" in cls:
+                self.grid(node, 2)
+                return
+            if "grid-3" in cls:
+                self.grid(node, 3)
+                return
+            if "grid-4" in cls:
+                self.grid(node, 4)
                 return
             self.walk(node)
             return
 
         self.walk(node)
 
+    def walk(self, el):
+        for node in list(el):
+            if isinstance(node.tag, str):
+                self.render(node)
 
-# ---------- 文档骨架 ----------
+
+# ────────────── 文档骨架 ──────────────
 def build():
     doc = Document()
-
-    style = doc.styles["Normal"]
-    style.font.name = BODY_FONT
-    style.font.size = Pt(10.5)
-    style._element.rPr.rFonts.set(qn("w:eastAsia"), BODY_FONT)
+    st = doc.styles["Normal"]
+    st.font.name = BODY_FONT
+    st.font.size = Pt(9.6)
+    st.element.rPr.rFonts.set(qn("w:eastAsia"), BODY_FONT)
 
     sec = doc.sections[0]
-    sec.page_width = Cm(21.0)
-    sec.page_height = Cm(29.7)
-    sec.top_margin = Cm(2.2)
-    sec.bottom_margin = Cm(2.0)
-    sec.left_margin = Cm(2.3)
-    sec.right_margin = Cm(2.3)
+    sec.page_width, sec.page_height = Cm(21.0), Cm(29.7)
+    sec.top_margin, sec.bottom_margin = Cm(1.9), Cm(1.7)
+    sec.left_margin, sec.right_margin = Cm(2.3), Cm(2.3)
 
-    # 页脚页码
-    footer_p = sec.footer.paragraphs[0]
-    footer_p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    run = footer_p.add_run()
+    fp = sec.footer.paragraphs[0]
+    fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
     fld = OxmlElement("w:fldSimple")
     fld.set(qn("w:instr"), "PAGE")
-    run._r.addnext(fld)
-    set_run_font(footer_p.add_run(""), BODY_FONT, 8.5, False, MUTED)
+    fp._p.append(fld)
+    for r in fp.runs:
+        font(r, BODY_FONT, 8.5, False, MUTED)
 
-    b = Builder(doc)
+    D = Doc(doc)
 
-    # ── 封面 ──
+    # 封面
     p = doc.add_paragraph()
-    p.paragraph_format.space_before = Pt(90)
-    p.paragraph_format.space_after = Pt(2)
-    r = p.add_run("HUAWEI ICT COMPETITION · 题目二 · 开放脑洞题")
-    set_run_font(r, HEAD_FONT, 9, True, ACCENT)
+    pfmt(p, before=110, after=4)
+    r = p.add_run("HUAWEI ICT COMPETITION  ·  题目二  ·  开放脑洞题")
+    font(r, HEAD_FONT, 9, True, RED)
 
     p = doc.add_paragraph()
-    p.paragraph_format.space_after = Pt(2)
+    pfmt(p, after=2)
     r = p.add_run("SmartPress 智压")
-    set_run_font(r, HEAD_FONT, 34, True, INK)
+    font(r, HEAD_FONT, 36, True, INK)
 
     p = doc.add_paragraph()
-    p.paragraph_format.space_after = Pt(20)
+    pfmt(p, after=18)
     r = p.add_run("AI 内容感知的媒体压缩与闭环验证平台")
-    set_run_font(r, HEAD_FONT, 13, False, MUTED)
+    font(r, HEAD_FONT, 13, False, MUTED)
 
-    p = doc.add_paragraph()
-    p.paragraph_format.space_after = Pt(6)
-    para_border(p, "left", "C0392B", 24)
-    p.paragraph_format.left_indent = Cm(0.5)
+    t = doc.add_table(rows=1, cols=1)
+    t.autofit = False
+    c = t.cell(0, 0)
+    c.width = Cm(16.4)
+    no_borders(t)
+    set_cell_border(c, left={"sz": 30, "color": RED_HEX})
+    cell_margins(c, 120, 120, 200, 140)
+    shade_el(c, "FBFBFC")
+    p = clear_cell(c)
+    pfmt(p, after=2)
     r = p.add_run("让参数有依据，让画质有验证。")
-    set_run_font(r, HEAD_FONT, 12, True, INK)
-
-    p = doc.add_paragraph()
-    p.paragraph_format.left_indent = Cm(0.5)
-    p.paragraph_format.space_after = Pt(26)
+    font(r, HEAD_FONT, 13, True, INK)
+    p = c.add_paragraph()
+    pfmt(p, after=0)
     r = p.add_run("AI 看懂内容，FFmpeg 压到目标大小，并用 SSIM / VMAF 验证画质。")
-    set_run_font(r, BODY_FONT, 10.5, False, MUTED)
+    font(r, BODY_FONT, 10, False, MUTED)
 
-    tbl = doc.add_table(rows=2, cols=3)
-    tbl.autofit = True
-    stats = [("90.48%", "未见集语义分类准确率（21 条，0 重叠）"),
-             ("48 次", "六策略对照实测（全部真实执行）"),
-             ("150 项", "自动化测试通过（含体积增大拦截）")]
+    doc.add_paragraph().paragraph_format.space_after = Pt(26)
+
+    stats = [("90.48%", "未见集语义分类准确率\n21 条视频，0 重叠"),
+             ("48 次", "六策略对照实测\n全部真实执行，零模拟"),
+             ("150 项", "自动化测试通过\n含体积增大拦截")]
+    st_tbl = doc.add_table(rows=1, cols=3)
+    no_borders(st_tbl)
     for i, (big, label) in enumerate(stats):
-        c = tbl.cell(0, i)
-        c.text = ""
-        pp = c.paragraphs[0]
-        pp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        rr = pp.add_run(big)
-        set_run_font(rr, HEAD_FONT, 15, True, ACCENT)
-        c2 = tbl.cell(1, i)
-        c2.text = ""
-        pp2 = c2.paragraphs[0]
-        pp2.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        rr2 = pp2.add_run(label)
-        set_run_font(rr2, BODY_FONT, 8.2, False, MUTED)
-        shade(c, "FAFBFC")
-        shade(c2, "FAFBFC")
+        cc = st_tbl.cell(0, i)
+        cc.width = Cm(5.4)
+        shade_el(cc, "F4F7FB")
+        cell_margins(cc, 140, 140, 160, 160)
+        set_cell_border(cc, top={"sz": 6, "color": "DCE2EC"},
+                        bottom={"sz": 6, "color": "DCE2EC"},
+                        left={"sz": 6, "color": "DCE2EC"},
+                        right={"sz": 6, "color": "DCE2EC"})
+        p = clear_cell(cc)
+        pfmt(p, after=2)
+        r = p.add_run(big)
+        font(r, HEAD_FONT, 17, True, RED)
+        for line in label.split("\n"):
+            p = cc.add_paragraph()
+            pfmt(p, after=0, line=1.1)
+            r = p.add_run(line)
+            font(r, BODY_FONT, 7.6, False, MUTED)
 
     p = doc.add_paragraph()
-    p.paragraph_format.space_before = Pt(40)
-    r = p.add_run("方案书 · v0.10.1 · 2026-11-30")
-    set_run_font(r, BODY_FONT, 9, False, MUTED)
+    pfmt(p, before=40, after=2)
+    r = p.add_run("方案书  ·  v0.10.1  ·  2026-11-30")
+    font(r, BODY_FONT, 9, False, MUTED)
     p = doc.add_paragraph()
-    r = p.add_run("在线体验 http://159.138.31.197　·　仓库 github.com/HoNSoN-137/smartpress")
-    set_run_font(r, BODY_FONT, 9, False, MUTED)
+    r = p.add_run("在线体验  http://159.138.31.197　·　仓库  github.com/HoNSoN-137/smartpress")
+    font(r, BODY_FONT, 9, False, MUTED)
 
     doc.add_page_break()
 
-    # ── 正文 ──
     tree = LH.fromstring(SRC.read_text(encoding="utf-8"))
-    sections = tree.xpath('//section[contains(@class,"page")]')
-    for sec_el in sections:
-        cls = sec_el.get("class") or ""
-        if "cover" in cls:
+    for s in tree.xpath('//section[contains(@class,"page")]'):
+        if "cover" in (s.get("class") or ""):
             continue
-        b.walk(sec_el)
+        has_content = False
+        for node in list(s):
+            if not isinstance(node.tag, str):
+                continue
+            if "footer" in (node.get("class") or ""):
+                continue
+            D.render(node)
+            has_content = True
+        if has_content:
+            doc.add_page_break()
 
-    # 末尾多余分页删掉
     body = doc.element.body
-    if len(body) > 2:
-        last = body[-2]
-        if last.tag == qn("w:p") and not "".join(last.itertext()).strip():
-            body.remove(last)
+    while len(body) > 2:
+        last = body[-1]
+        prev = body[-2]
+        if prev.tag == qn("w:p") and not "".join(prev.itertext()).strip():
+            body.remove(prev)
+        else:
+            break
 
     doc.save(OUT)
     print("已生成:", OUT)
-    return OUT
 
 
 if __name__ == "__main__":

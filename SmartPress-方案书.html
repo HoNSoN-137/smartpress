@@ -222,6 +222,26 @@
     .page{margin:0;box-shadow:none}
     a{color:inherit}
   }
+
+  /* ── 由 Markdown 生成的正文：间距校正 ── */
+  .page h4{font-size:9.8pt;margin:3.2mm 0 0.8mm;color:#152033;letter-spacing:0}
+  .page h4 + p{margin-top:0}
+  .page p{margin:0 0 2.2mm}
+  .card p{margin:0 0 1.6mm}
+  .card p:last-child{margin-bottom:0}
+  .card h3{margin-bottom:1.2mm}
+  .card ul,.card ol{margin:0.6mm 0 0}
+  .note{margin-top:1.8mm}
+  .page{line-height:1.5}
+  .page li{margin:0.4mm 0}
+  .card ul,.card ol{padding-left:4.2mm}
+  .kpi-strip{gap:2.5mm}
+  .grid-2{gap:4.5mm}
+  .grid-3{gap:3.2mm}
+  .table-tight{margin:1.8mm 0}
+  figure{margin:2mm 0}
+  .screens{gap:4mm}
+  .kpi-strip{margin:3mm 0}
 </style>
 </head>
 <body>
@@ -283,526 +303,704 @@
   </div>
 </section>
 
-<!-- 2 / PLAIN-ENGLISH -->
-
-
-<!-- 3 / PROBLEM -->
 <section class="page">
-  <div class="section-head"><div><div class="eyebrow">01 · 问题与用户</div><h2>问题是什么，以及三个必懂的名词</h2></div><div class="section-no">01</div></div>
-  <p class="lead">同样一组压缩参数，用在「满屏字幕的录屏」和「夜景里的走动人群」上，效果完全不同。用一个固定参数套所有素材，必然在某一类上翻车。</p>
-
-  <div class="grid-2" style="margin-top:3mm">
-    <div class="card red">
-      <h3><span class="dot"></span>现有做法的两个毛病</h3>
-      <p><b>毛病一：不知道压完好不好。</b>「完成」不等于「能看」，只能自己看，小屏上还不准。</p>
-      <p style="margin-bottom:0"><b>毛病二：说不清为什么。</b>它不会告诉你「因为文字多，所以我保守」，只能信或不信。</p>
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">01 · 问题与用户</div>
+      <h2>问题是什么，以及三个必懂的名词</h2>
     </div>
-    <div class="card green">
-      <h3><span class="dot green"></span>SmartPress 的两步</h3>
-      <p><b>第一步，先看懂内容再决定怎么压。</b>文字多、暗、快速运动，最优参数各不相同。</p>
-      <p style="margin-bottom:0"><b>第二步，压完立刻量画质。</b>给出 SSIM / VMAF 两个客观分数，没过线自动重压一次，不靠感觉。</p>
-    </div>
+    <div class="section-no">01</div>
   </div>
 
+<p>同样一组压缩参数，用在「满屏字幕的录屏」和「夜景里的走动人群」上，效果完全不同。用一个固定参数套所有素材，必然在某一类上翻车。</p>
+<div class="grid-2">
+<div class="card red">
+<h3>现有做法的两个毛病</h3>
+<p><b>毛病一：不知道压完好不好。</b>「完成」不等于「能看」，只能自己看，小屏上还不准。 <b>毛病二：说不清为什么。</b>它不会告诉你「因为文字多，所以我保守」，只能信或不信。</p>
+</div>
+<div class="card green">
+<h3>SmartPress 的两步</h3>
+<p><b>第一步，先看懂内容再决定怎么压。</b>文字多、暗、快速运动，最优参数各不相同。 <b>第二步，压完立刻量画质。</b>给出 SSIM / VMAF 两个客观分数，没过线自动重压一次，不靠感觉。</p>
+</div>
+</div>
 <table class="table-tight">
-    <thead><tr><th style="width:18%">名词</th><th style="width:38%">一句话解释</th><th>打个比方</th></tr></thead>
-    <tbody>
-      <tr><td><b>CRF</b></td><td>控制「压多狠」的旋钮。数字越大压得越狠、文件越小、画质越差。</td><td>像洗衣机的强度档：轻柔洗护衣服但洗不干净，强力洗洗得干净但伤衣服。</td></tr>
-      <tr><td><b>SSIM</b></td><td>0 到 1 的分数，衡量压缩后的画面和原片<b>长得像不像</b>。</td><td>像把两张照片叠在一起看差多少。0.97 表示「几乎看不出区别」。</td></tr>
-      <tr><td><b>VMAF</b></td><td>0 到 100 的分数，衡量<b>人眼觉得好不好看</b>。比 SSIM 更接近真实感受。</td><td>像请一群观众打分。90 分以上一般认为「看不出问题」。</td></tr>
-    </tbody>
-  </table>
-
-  <div class="divider"></div>
-  <h3>与成熟做法的真实边界</h3>
-  <table class="table-tight">
-    <thead><tr><th>做法</th><th>它解决什么</th><th>它不解决什么</th></tr></thead>
-    <tbody>
-      <tr><td>固定 CRF / preset</td><td>通用画质基线</td><td>内容差异；目标文件大小</td></tr>
-      <tr><td>Per-title 凸包（Netflix / 各家云转码）</td><td>平台多档位码率阶梯的最优化</td><td>单一交付文件；需平台语料与离线批次</td></tr>
-      <tr><td>QVBR（MediaConvert / x265 AQ）</td><td>品质锚定，内容自适应分配码率</td><td>文件大小；官方明言锁死大小会削弱品质比，且属付费 multi-pass 档</td></tr>
-      <tr><td><code>ab-av1 crf-search</code></td><td>抽样搜索命中 VMAF 门槛 + 大小上限</td><td>内容风险解释；失败与超标的结构化交代</td></tr>
-      <tr><td><b>SmartPress</b></td><td>目标字节 × 画质双约束；逐参数依据链；失败可判定</td><td>大规模语料对照仍以本机记录为主；<b>未证明优于 CRF 23 的体积</b></td></tr>
-    </tbody>
-  </table>
-  <div class="note red" style="margin-top:3mm"><b>必须自己先说清楚的差距：</b>在本机未见集上，单行 <code>ffmpeg -crf 23</code> 的输出中位 <b>1.78 MB</b>，而 SmartPress v4 为 <b>2.40 MB</b>——免费命令行在无目标约束时体积小约 <b>26%</b>。SmartPress 的位置不是「更省字节」，而是「能在 20 MB 上限内交付、且能回答为什么、失败时能判定」。评审若问起，这是唯一诚实的答案。</div>
-
-  <div class="note" style="margin-top:3mm;font-size:8.5pt;line-height:1.55"><b>产品四个目标：</b>可解释（每个参数带依据）· 可控制（最小/平衡/画质/指定 MB）· 可验证（实际字节 + SSIM/VMAF，不靠预测）· 可复现（保存策略、参数与原始记录）。<b>AI 的位置</b>：只负责判断「这是什么内容、哪里有风险」，参数由规则引擎决定，画质由 FFmpeg 实测裁决。</div>
-
-  <div class="footer"><span><b>SmartPress 智压</b> · 华为 ICT 题目二</span><span>02 / 10</span></div>
+<thead><tr>
+<th>名词</th>
+<th>一句话解释</th>
+<th>打个比方</th>
+</tr></thead><tbody>
+<tr>
+<td><b>CRF</b></td>
+<td>控制「压多狠」的旋钮。数字越大压得越狠、文件越小、画质越差。</td>
+<td>像洗衣机的强度档：轻柔洗护衣服但洗不干净，强力洗洗得干净但伤衣服。</td>
+</tr>
+<tr>
+<td><b>SSIM</b></td>
+<td>0 到 1 的分数，衡量压缩后的画面和原片<b>长得像不像</b>。</td>
+<td>像把两张照片叠在一起看差多少。0.97 表示「几乎看不出区别」。</td>
+</tr>
+<tr>
+<td><b>VMAF</b></td>
+<td>0 到 100 的分数，衡量<b>人眼觉得好不好看</b>。比 SSIM 更接近真实感受。</td>
+<td>像请一群观众打分。90 分以上一般认为「看不出问题」。</td>
+</tr>
+</tbody></table>
+<h3>与成熟做法的真实边界</h3>
+<table class="table-tight">
+<thead><tr>
+<th>做法</th>
+<th>它解决什么</th>
+<th>它不解决什么</th>
+</tr></thead><tbody>
+<tr>
+<td>固定 CRF / preset</td>
+<td>通用画质基线</td>
+<td>内容差异；目标文件大小</td>
+</tr>
+<tr>
+<td>Per-title 凸包（Netflix / 各家云转码）</td>
+<td>平台多档位码率阶梯的最优化</td>
+<td>单一交付文件；需平台语料与离线批次</td>
+</tr>
+<tr>
+<td>QVBR（MediaConvert / x265 AQ）</td>
+<td>品质锚定，内容自适应分配码率</td>
+<td>文件大小；官方明言锁死大小会削弱品质比，且属付费 multi-pass 档</td>
+</tr>
+<tr>
+<td><code>ab-av1 crf-search</code></td>
+<td>抽样搜索命中 VMAF 门槛 + 大小上限</td>
+<td>内容风险解释；失败与超标的结构化交代</td>
+</tr>
+<tr>
+<td><b>SmartPress</b></td>
+<td>目标字节 × 画质双约束；逐参数依据链；失败可判定</td>
+<td>大规模语料对照仍以本机记录为主；<b>未证明优于 CRF 23 的体积</b></td>
+</tr>
+</tbody></table>
+<div class="note red"><b>必须自己先说清楚的差距：</b>在本机未见集上，单行 <code>ffmpeg -crf 23</code> 的输出中位<b>1.78 MB</b>，而 SmartPress v4 为<b>2.40 MB</b>——免费命令行在无目标约束时体积小约<b>26%</b>。SmartPress 的位置不是「更省字节」，而是「能在 20 MB 上限内交付、且能回答为什么、失败时能判定」。评审若问起，这是唯一诚实的答案。</div>
+<div class="note"><b>产品四个目标：</b>可解释（每个参数带依据）· 可控制（最小/平衡/画质/指定 MB）· 可验证（实际字节 + SSIM/VMAF，不靠预测）· 可复现（保存策略、参数与原始记录）。<b>AI 的位置</b>：只负责判断「这是什么内容、哪里有风险」，参数由规则引擎决定，画质由 FFmpeg 实测裁决。</div>
+  <div class="footer"><span>SmartPress 智压 · 华为 ICT 题目二</span><span>02 / 10</span></div>
 </section>
-
-<!-- 3 / ARCHITECTURE -->
 <section class="page">
-  <div class="section-head"><div><div class="eyebrow">02 · 系统架构</div><h2>系统架构与闭环处理流程</h2></div><div class="section-no">02</div></div>
-  <p class="lead">公网请求由华为云 ECS 承载；ModelArts 负责语义分类，OBS 保存模型与训练产物，FFmpeg 在 ECS CPU 上完成真实编码和画质量测。</p>
-
-  <div class="grid-4" style="margin-top:4mm">
-    <div class="card soft" style="padding:2.4mm"><b>① 接入层</b><p class="small" style="margin:1mm 0 0">相当于前台接待。检查文件能不能收、多大、什么格式，然后排队。</p></div>
-    <div class="card soft" style="padding:2.4mm"><b>② 分析层</b><p class="small" style="margin:1mm 0 0">相当于验光师。量这段视频的亮度、运动、纹理、有没有文字。</p></div>
-    <div class="card soft" style="padding:2.4mm"><b>③ AI 层</b><p class="small" style="margin:1mm 0 0">相当于顾问。判断「这是录屏 / 夜景 / 人像 / 运动」，给风险提示。</p></div>
-    <div class="card soft" style="padding:2.4mm"><b>④ 决策层</b><p class="small" style="margin:1mm 0 0">相当于配镜师。根据前面的诊断，选一组最合适的参数，并说明理由。</p></div>
-  </div>
-  <div class="grid-2" style="margin-top:2mm">
-    <div class="card soft" style="padding:2.4mm"><b>⑤ 执行层</b><p class="small" style="margin:1mm 0 0">相当于加工厂。真的去压，不是估算，产出一个真实的文件。</p></div>
-    <div class="card soft" style="padding:2.4mm"><b>⑥ 验证层</b><p class="small" style="margin:1mm 0 0">相当于质检。量出来到底多大、画质掉了多少。不合格就退回重做。</p></div>
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">02 · 系统架构</div>
+      <h2>系统架构与闭环处理流程</h2>
+    </div>
+    <div class="section-no">02</div>
   </div>
 
-  <svg class="architecture" viewBox="0 0 760 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SmartPress 系统架构图">
-    <defs>
-      <linearGradient id="ecs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3f6ff"/><stop offset="1" stop-color="#e8efff"/></linearGradient>
-      <linearGradient id="ai" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3f3"/><stop offset="1" stop-color="#ffe8ea"/></linearGradient>
-      <linearGradient id="verify" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#effaf6"/><stop offset="1" stop-color="#dff3eb"/></linearGradient>
-    </defs>
-    <rect x="8" y="12" width="744" height="406" rx="22" fill="#fafbfd" stroke="#dfe5ee"/>
-    <text x="28" y="39" font-size="13" font-weight="700" fill="#66758b">HUAWEI CLOUD · ap-southeast-1</text>
-
-    <rect x="28" y="65" width="125" height="66" rx="12" fill="#fff" stroke="#dfe5ee"/>
-    <text x="90" y="92" text-anchor="middle" font-size="15" font-weight="700" fill="#152033">浏览器</text>
-    <text x="90" y="114" text-anchor="middle" font-size="11" fill="#66758b">上传 / 目标 / 下载</text>
-    <path fill="none" d="M153 98 H183" stroke="#8b98aa" stroke-width="2"/><polygon points="190,98 183,94 183,102" fill="#8b98aa"/>
-
-    <rect x="192" y="65" width="145" height="66" rx="12" fill="#fff" stroke="#dfe5ee"/>
-    <text x="264" y="91" text-anchor="middle" font-size="15" font-weight="700" fill="#152033">EIP + Nginx :80</text>
-    <text x="264" y="113" text-anchor="middle" font-size="11" fill="#66758b">反向代理 / 安全边界</text>
-    <path fill="none" d="M337 98 H367" stroke="#8b98aa" stroke-width="2"/><polygon points="374,98 367,94 367,102" fill="#8b98aa"/>
-
-    <rect x="376" y="52" width="348" height="228" rx="16" fill="url(#ecs)" stroke="#cbd9fa"/>
-    <text x="396" y="79" font-size="13" font-weight="800" fill="#315fd2">华为云 ECS · Node.js SmartPress</text>
-    <text x="396" y="97" font-size="10.5" fill="#5f7192">c6.large.2 · 2 vCPU / 4 GiB · systemd · 127.0.0.1:3000</text>
-
-    <rect x="396" y="112" width="145" height="62" rx="10" fill="#fff" stroke="#d6dfef"/>
-    <text x="468" y="137" text-anchor="middle" font-size="13" font-weight="700" fill="#152033">FFprobe</text>
-    <text x="468" y="157" text-anchor="middle" font-size="10.5" fill="#66758b">时长 / 分辨率 / 编码</text>
-    <rect x="559" y="112" width="145" height="62" rx="10" fill="#fff" stroke="#d6dfef"/>
-    <text x="631" y="137" text-anchor="middle" font-size="13" font-weight="700" fill="#152033">v4 内容特征</text>
-    <text x="631" y="157" text-anchor="middle" font-size="10.5" fill="#66758b">运动 / 纹理 / 暗部 / 文字</text>
-    <path fill="none" d="M541 143 H552" stroke="#8b98aa" stroke-width="2"/><polygon points="559,143 552,139 552,147" fill="#8b98aa"/>
-
-    <rect x="396" y="190" width="308" height="67" rx="10" fill="#fff" stroke="#d6dfef"/>
-    <text x="550" y="214" text-anchor="middle" font-size="13" font-weight="700" fill="#152033">规则引擎 + 可解释推荐</text>
-    <text x="550" y="236" text-anchor="middle" font-size="10.5" fill="#66758b">目标 / 语义风险 / 编码器 → CRF、码率、preset</text>
-    <path fill="none" d="M468 174 V183" stroke="#8b98aa" stroke-width="2"/><polygon points="468,190 464,183 472,183" fill="#8b98aa"/>
-    <path fill="none" d="M631 174 V183" stroke="#8b98aa" stroke-width="2"/><polygon points="631,190 627,183 635,183" fill="#8b98aa"/>
-
-    <rect x="28" y="163" width="308" height="72" rx="12" fill="url(#ai)" stroke="#f1c3c7"/>
-    <text x="48" y="188" font-size="13" font-weight="800" fill="#b8323b">AI 语义分析层</text>
-    <text x="48" y="210" font-size="10.5" fill="#7d4c51">ModelArts：七类图像分类 · 每片均匀抽帧</text>
-    <text x="48" y="227" font-size="10.5" fill="#7d4c51">Edu VLM：低信心 / 低一致度时按需深析</text>
-    <path fill="none" d="M336 199 H389" stroke="#e6464f" stroke-width="2"/><polygon points="396,199 389,195 389,203" fill="#e6464f"/>
-
-    <rect x="28" y="258" width="145" height="66" rx="12" fill="#fff" stroke="#dfe5ee"/>
-    <text x="100" y="283" text-anchor="middle" font-size="13" font-weight="700" fill="#152033">华为云 OBS</text>
-    <text x="100" y="304" text-anchor="middle" font-size="10.5" fill="#66758b">模型 / 数据 / 日志</text>
-    <path fill="none" d="M100 258 V242" stroke="#8b98aa" stroke-width="2"/><polygon points="100,235 96,242 104,242" fill="#8b98aa"/>
-
-    <rect x="193" y="258" width="143" height="66" rx="12" fill="#fff" stroke="#dfe5ee"/>
-    <text x="264" y="283" text-anchor="middle" font-size="13" font-weight="700" fill="#152033">FFmpeg CPU</text>
-    <text x="264" y="304" text-anchor="middle" font-size="10.5" fill="#66758b">H.264 / H.265 / AV1</text>
-    <path fill="none" d="M550 257 V291 H343" stroke="#8b98aa" stroke-width="2"/><polygon points="336,291 343,287 343,295" fill="#8b98aa"/>
-
-    <rect x="376" y="298" width="348" height="96" rx="14" fill="url(#verify)" stroke="#bfe4d6"/>
-    <text x="396" y="323" font-size="13" font-weight="800" fill="#138a62">压缩后验证 + 闭环反馈</text>
-    <text x="396" y="346" font-size="10.5" fill="#426f60">实际 bytes · SSIM · VMAF · 目标大小偏差</text>
-    <text x="396" y="367" font-size="10.5" fill="#426f60">未达门槛 → 调整 CRF / 码率 → 再次编码</text>
-    <text x="396" y="385" font-size="9.5" fill="#6b8c81">图片不适用 VMAF；快速模式会披露抽样覆盖率</text>
-    <path fill="none" d="M264 324 H369" stroke="#8b98aa" stroke-width="2"/><polygon points="376,324 369,320 369,328" fill="#8b98aa"/>
-    <path d="M378 346 H358 V222 H389" fill="none" stroke="#e6464f" stroke-width="2" stroke-dasharray="5 4"/><polygon points="396,222 389,218 389,226" fill="#e6464f"/>
-  </svg>
-  <div class="legend"><span><i style="background:#315fd2"></i>ECS 应用与 CPU 执行</span><span><i style="background:#e6464f"></i>AI 语义与反馈</span><span><i style="background:#138a62"></i>压缩后验证</span><span><i style="background:#8996a9"></i>数据 / 控制流</span></div>
-
-  <div class="divider"></div>
-  <table class="table-tight">
-    <thead><tr><th style="width:24%">模块</th><th style="width:44%">职责</th><th>关键输出</th></tr></thead>
-    <tbody>
-      <tr><td><b>接入层</b></td><td>Nginx 反向代理、上传限制、任务队列、语言与移动端界面</td><td>Job ID / 进度 / 下载地址</td></tr>
-      <tr><td><b>分析层</b></td><td>FFprobe 元数据、v4 特征、ModelArts 分类、Edu VLM 按需深析</td><td>内容画像 / 信心 / 帧一致度</td></tr>
-      <tr><td><b>决策层</b></td><td>目标函数 + 内容风险 + 编码器能力，生成可解释参数</td><td>Codec / CRF / ABR / preset</td></tr>
-      <tr><td><b>执行层</b></td><td>FFmpeg 在 CPU 上真实编码；Target Size 预算与安全边际</td><td>压缩文件 / 实际字节</td></tr>
-      <tr><td><b>验证层</b></td><td>SSIM / VMAF / 目标大小核验；不达标触发闭环重编</td><td>指标 / 覆盖范围 / 尝试历史</td></tr>
-    </tbody>
-  </table>
-  <div class="note" style="margin-top:3mm"><b>三层边界：</b>AI 理解内容，规则引擎做决策，FFmpeg 执行与量测。模型预测不作为画质结论。</div>
-
-  <div class="footer"><span><b>SmartPress 智压</b> · 系统架构</span><span>03 / 10</span></div>
+<p>公网请求由华为云 ECS 承载；ModelArts 负责语义分类，OBS 保存模型与训练产物，FFmpeg 在 ECS CPU 上完成真实编码和画质量测。</p>
+<div class="grid-4">
+<div class="card soft">
+<p>相当于前台接待。检查文件能不能收、多大、什么格式，然后排队。</p>
+</div>
+<div class="card soft">
+<p>相当于验光师。量这段视频的亮度、运动、纹理、有没有文字。</p>
+</div>
+<div class="card soft">
+<p>相当于顾问。判断「这是录屏 / 夜景 / 人像 / 运动」，给风险提示。</p>
+</div>
+<div class="card soft">
+<p>相当于配镜师。根据前面的诊断，选一组最合适的参数，并说明理由。</p>
+</div>
+</div>
+<div class="grid-2">
+<div class="card soft">
+<p>相当于加工厂。真的去压，不是估算，产出一个真实的文件。</p>
+</div>
+<div class="card soft">
+<p>相当于质检。量出来到底多大、画质掉了多少。不合格就退回重做。</p>
+</div>
+</div>
+<figure style="margin:2mm 0">
+  <img src="assets-docx/architecture.png" alt="" style="width:175mm;margin:0 auto;display:block;margin:0 auto;border:1px solid var(--line);border-radius:6px">
+  <figcaption class="tiny">系统架构：六层与闭环数据流</figcaption>
+</figure>
+<table class="table-tight">
+<thead><tr>
+<th>模块</th>
+<th>职责</th>
+<th>关键输出</th>
+</tr></thead><tbody>
+<tr>
+<td><b>接入层</b></td>
+<td>Nginx 反向代理、上传限制、任务队列、语言与移动端界面</td>
+<td>Job ID / 进度 / 下载地址</td>
+</tr>
+<tr>
+<td><b>分析层</b></td>
+<td>FFprobe 元数据、v4 特征、ModelArts 分类、Edu VLM 按需深析</td>
+<td>内容画像 / 信心 / 帧一致度</td>
+</tr>
+<tr>
+<td><b>决策层</b></td>
+<td>目标函数 + 内容风险 + 编码器能力，生成可解释参数</td>
+<td>Codec / CRF / ABR / preset</td>
+</tr>
+<tr>
+<td><b>执行层</b></td>
+<td>FFmpeg 在 CPU 上真实编码；Target Size 预算与安全边际</td>
+<td>压缩文件 / 实际字节</td>
+</tr>
+<tr>
+<td><b>验证层</b></td>
+<td>SSIM / VMAF / 目标大小核验；不达标触发闭环重编</td>
+<td>指标 / 覆盖范围 / 尝试历史</td>
+</tr>
+</tbody></table>
+<div class="note"><b>三层边界：</b>AI 理解内容，规则引擎做决策，FFmpeg 执行与量测。模型预测不作为画质结论。</div>
+  <div class="footer"><span>SmartPress 智压 · 系统架构</span><span>03 / 10</span></div>
 </section>
-
-<!-- 4 / EXPERIENCE -->
 <section class="page">
-  <div class="section-head"><div><div class="eyebrow">03 · 产品体验</div><h2>四步完成一次可验证的压缩</h2></div><div class="section-no">03</div></div>
-  <p class="lead">界面把复杂参数折叠起来，默认引导普通用户选择目标；进阶用户仍可控制编码器、分辨率、分析策略与验证模式。</p>
-
-  <div class="steps">
-    <div class="step"><b>1</b><h4>上传与目标</h4><p class="small">选择图片 / 视频，确定最小、平衡、画质优先或指定 MB。</p></div>
-    <div class="step"><b>2</b><h4>内容分析</h4><p class="small">读取元数据、内容特征与语义，显示推荐依据。</p></div>
-    <div class="step"><b>3</b><h4>CPU 压缩</h4><p class="small">FFmpeg 编码，进度与当前阶段实时更新。</p></div>
-    <div class="step"><b>4</b><h4>实测与下载</h4><p class="small">核对 bytes、SSIM / VMAF；需要时自动重编。</p></div>
-  </div>
-
-  <div class="screens">
-    <figure class="shot"><img src="proposal-assets/smartpress-ui-desktop.png" alt="SmartPress 上传与参数选择界面"><figcaption>实际界面 · STEP 01：上传素材与选择压缩目标</figcaption></figure>
-    <figure class="shot"><img src="proposal-assets/smartpress-ui-result.png" alt="SmartPress 压缩结果界面"><figcaption>实际图片任务 · 15.6 KB → 9.0 KB，减少 42.4%，SSIM 0.9802</figcaption></figure>
-  </div>
-
-  <div class="grid-3">
-    <div class="card red"><h3><span class="dot"></span>单层编码，默认 H.265</h3><p>三张卡片直选 H.265 / H.264 / AV1，不再有「取向 + 自动」两层叠加。</p></div>
-    <div class="card blue"><h3><span class="dot blue"></span>点一下就试播</h3><p>每张卡片内嵌样片，点击原地静音播 1.5 秒，直接标注这台设备能不能播。</p></div>
-    <div class="card green"><h3><span class="dot green"></span>结果可解释</h3><p>压缩比与画质分数、逐参数依据按需展开；输出变大直接标红并降级下载。</p></div>
-  </div>
-
-  <div class="divider"></div>
-  <div class="grid-2">
+  <div class="section-head">
     <div>
-      <h3>主要功能</h3>
-      <ul class="checklist">
-        <li>Target Size Mode：指定最大 MB，自动码率预算与闭环重编。</li>
-        <li>Codec Auto：相容性优先默认 H.264；储存优先可选择 H.265 / AV1。</li>
-        <li>五种分析策略：features、v4-modelarts、modelarts-only、modelarts-edu、edu-only。</li>
-        <li>快速 / 完整画质验证，明确显示抽样策略与覆盖率。</li>
-      </ul>
+      <div class="eyebrow">03 · 产品体验</div>
+      <h2>四步完成一次可验证的压缩</h2>
     </div>
-    <div>
-      <h3>体验与工程细节</h3>
-      <ul class="checklist">
-        <li>简体中文书面语 / English 自由切换并记忆选择。</li>
-        <li>桌面、平板、手机响应式布局，支持减少动态效果偏好。</li>
-        <li>sessionStorage 恢复任务；刷新后继续查看进度与结果。</li>
-        <li>所有结果均来自实际输出；图片 VMAF 显示 N/A，而不是伪装成 0 分。</li>
-      </ul>
-    </div>
+    <div class="section-no">03</div>
   </div>
-  <div class="caption">截图为项目实际 UI。左图为上传页；右图为本机真实图片压缩任务。该图片任务用于界面与端到端演示，不是大规模画质 benchmark。</div>
 
-  <div class="footer"><span><b>SmartPress 智压</b> · 产品体验</span><span>04 / 10</span></div>
+<p>界面把复杂参数折叠起来，默认引导普通用户选择目标；进阶用户仍可控制编码器、分辨率、分析策略与验证模式。</p>
+<h4>上传与目标</h4>
+<p>选择图片 / 视频，确定最小、平衡、画质优先或指定 MB。</p>
+<h4>内容分析</h4>
+<p>读取元数据、内容特征与语义，显示推荐依据。</p>
+<h4>CPU 压缩</h4>
+<p>FFmpeg 编码，进度与当前阶段实时更新。</p>
+<h4>实测与下载</h4>
+<p>核对 bytes、SSIM / VMAF；需要时自动重编。</p>
+<div class="screens">
+<figure style="margin:2mm 0">
+  <img src="proposal-assets/smartpress-ui-desktop.png" alt="" style="width:100%;display:block;margin:0 auto;border:1px solid var(--line);border-radius:6px">
+  <figcaption class="tiny">实际界面 · STEP 01：上传素材与选择压缩目标</figcaption>
+</figure>
+<figure style="margin:2mm 0">
+  <img src="proposal-assets/smartpress-ui-result.png" alt="" style="width:100%;display:block;margin:0 auto;border:1px solid var(--line);border-radius:6px">
+  <figcaption class="tiny">实际图片任务 · 15.6 KB → 9.0 KB，减少 42.4%，SSIM 0.9802</figcaption>
+</figure>
+</div>
+<div class="grid-3">
+<div class="card red">
+<h3>单层编码，默认 H.265</h3>
+<p>三张卡片直选 H.265 / H.264 / AV1，不再有「取向 + 自动」两层叠加。</p>
+</div>
+<div class="card blue">
+<h3>点一下就试播</h3>
+<p>每张卡片内嵌样片，点击原地静音播 1.5 秒，直接标注这台设备能不能播。</p>
+</div>
+<div class="card green">
+<h3>结果可解释</h3>
+<p>压缩比与画质分数、逐参数依据按需展开；输出变大直接标红并降级下载。</p>
+</div>
+</div>
+<div class="grid-2">
+<div>
+<h3>主要功能</h3>
+<ul class="checklist">
+  <li>Target Size Mode：指定最大 MB，自动码率预算与闭环重编。</li>
+  <li>Codec Auto：相容性优先默认 H.264；储存优先可选择 H.265 / AV1。</li>
+  <li>五种分析策略：features、v4-modelarts、modelarts-only、modelarts-edu、edu-only。</li>
+  <li>快速 / 完整画质验证，明确显示抽样策略与覆盖率。</li>
+</ul>
+</div>
+<div>
+<h3>体验与工程细节</h3>
+<ul class="checklist">
+  <li>简体中文书面语 / English 自由切换并记忆选择。</li>
+  <li>桌面、平板、手机响应式布局，支持减少动态效果偏好。</li>
+  <li>sessionStorage 恢复任务；刷新后继续查看进度与结果。</li>
+  <li>所有结果均来自实际输出；图片 VMAF 显示 N/A，而不是伪装成 0 分。</li>
+</ul>
+</div>
+</div>
+  <div class="footer"><span>SmartPress 智压 · 产品体验</span><span>04 / 10</span></div>
 </section>
-
-<!-- 5 / HUAWEI IMPLEMENTATION -->
-<section class="page compact">
-  <div class="section-head"><div><div class="eyebrow">04 · 华为云实现</div><h2>华为平台如何真正进入核心链路</h2></div><div class="section-no">04</div></div>
-  <p class="lead">不是仅把作品部署到云上：ModelArts 的模型训练与在线推理直接决定语义风险，ECS 直接执行媒体编码，OBS 保存可复现的模型和训练产物。</p>
-
-  <div class="grid-2">
-    <div class="card red">
-      <h3><span class="dot"></span>ModelArts：训练与在线推理</h3>
-      <p><b>模型：</b>ResNet18 七类图像分类器<br><span class="small">city_motion / crowd_motion / high_motion / low_light / nature_detail / portrait / text_screen</span></p>
-      <p><b>当前线上模型：</b>r6（<code>smartpress-resnet18-v6</code>）。partial fine-tuning，解冻 layer4、冻结 BatchNorm；CPU 2 vCPU / 8 GiB；请求 20 epochs，12 epochs 后 early stop，最佳 checkpoint 为第 9 epoch。</p>
-      <p><b>数据划分：</b>56 / 14 个 source clips，672 / 168 帧；按 source clip 划分，避免相邻帧泄漏；未见集与开发集 <b>0 重叠</b>。</p>
-      <p class="tiny" style="margin-top:2mm;margin-bottom:0"><b>开发集</b>（v5-r2）：clip acc 85.71% / macro-F1 84.76%　·　<b>未见集 21 clips</b>（r6，12 帧聚合）：clip acc <b>90.48%</b> / macro-F1 75.24%（present-class 87.78%）。两者模型不同，仅作对照，不可相加。</p>
-    </div>
-    <div class="card blue">
-      <h3><span class="dot blue"></span>OBS + ModelArts 在线服务</h3>
-      <p><b>模型资产：</b>smartpress-resnet18-r6<br><b>服务名称：</b>smartpress-resnet18-v6（运行中）<br><span class="small">Service ID：a1cef0a6-be10-48ff-abb2-77bf2e7ffed5</span></p>
-      <p><b>OBS：</b>保存训练代码、数据集、metrics、日志与模型目录（config / inference / customize_service / 权重）。</p>
-      <p><b>调用：</b>ECS 对均匀抽取的 JPEG 帧发起 HTTPS 推理，聚合标签、信心与帧一致度；Hybrid 与 ModelArts-only 复用同一次推理。</p>
-      <p><b>证据：</b>六条策略全部跑通；<code>?probe=1</code> 返回 <code>reachable: true</code>；r6 冒烟 7 帧复测，线上与本机预测 <b>7/7 一致</b>。</p>
-      <div class="note warn" style="margin-top:3mm;margin-bottom:0"><b>状态口径：</b>configured 不等于 RUNNING。为此新增 <code>/api/providers</code> 与 <code>/api/health?probe=1</code>：向上游发一次极小请求，分别返回 <code>configured</code> 与 <code>reachable</code> 两个独立事实，结果缓存 120 秒以避免反复计费；前端据此把不可用策略置为不可选并写明原因，不让用户「选得到、一提交就 failed」。</div>
-    </div>
-  </div>
-
-  <div class="divider"></div>
-  <h3>ModelArts 上的完整流程（控制台实拍）</h3>
-  <div class="grid-2" style="margin-top:2mm;align-items:start">
-    <figure style="margin:0">
-      <img src="proposal-assets/modelarts-training.png" alt="ModelArts 训练作业：partial fine-tuning，12 epochs 后 early stop" style="height:67mm;width:auto;max-width:100%;border:1px solid var(--line);border-radius:8px;display:block;margin:0 auto">
-      <figcaption class="tiny" style="margin-top:1.5mm">训练：ResNet18 partial fine-tuning，672 帧训练 / 168 帧验证，第 9 epoch 为最佳</figcaption>
-    </figure>
-    <figure style="margin:0">
-      <img src="proposal-assets/modelarts-inference.png" alt="ModelArts 在线服务：七类语义推理与压缩闭环" style="height:67mm;width:auto;max-width:100%;border:1px solid var(--line);border-radius:8px;display:block;margin:0 auto">
-      <figcaption class="tiny" style="margin-top:1.5mm">推理：ECS 抽帧 → 在线服务七类打分 → 规则引擎选参 → FFmpeg 编码 → 实测量测</figcaption>
-    </figure>
-  </div>
-
-  <div class="divider"></div>
-  <div class="note" style="font-size:8.5pt;line-height:1.5"><b>运行环境：</b>ECS c6.large.2（2 vCPU / 4 GiB）+ Node 22 + FFmpeg 8.1，systemd 托管；Nginx :80 → 127.0.0.1:3000，仅公开 80。VLM 走 <b>ModelArts MaaS DeepSeek</b>，信心 &lt; 55% 触发，中位 <b>3.3–3.9 s</b>。</div>
-
-  <div class="divider"></div>
-
-  <div class="note red" style="margin-top:2.5mm"><b>安全：</b>API Key 只存于服务端 <code>.env</code>，不进前端、日志或截图。当前 HTTP MVP 仅供测试。</div>
-
-  <div class="footer"><span><b>SmartPress 智压</b> · 华为平台实现</span><span>05 / 10</span></div>
-</section>
-
-<!-- 6 / DEVELOPMENT EXPERIMENT -->
-<section class="page compact">
-  <div class="section-head"><div><div class="eyebrow">05 · 实验一 · 开发集</div><h2>开发集：70 条素材学习压缩敏感度</h2></div><div class="section-no">05</div></div>
-  <div class="note" style="margin-top:0"><b>本页要回答一个问题：</b>能不能用机器学习，直接算出「这段视频用多少 CRF 最合适」？<br><b>答案是不能，而且这是我们自己测出来的负结果。</b>后三页是过程；只想看结论，直接看第 8–9 页。</div>
-
-  <p class="lead">不再只预测七选一场景，而是用实测内容特征学习“画质门槛下最高 CRF”与“v4 大小上限内最低 CRF”。模型选择只用开发集，最终 21 条 holdout 不参与训练或调参。</p>
-
-  <p class="small" style="color:var(--muted)"><b>这里说的「holdout」是什么意思：</b>我们手上有 21 条视频，在调参数的全过程中<b>一次都没看过</b>，最后才拿出来考。就像考试前没做过的那套模拟题，分数才可信。如果用做过的题考自己，分数再高也没意义。</p>
-
-  <div class="kpi-strip">
-    <div class="kpi"><b>70</b><span>唯一 source clips</span></div>
-    <div class="kpi"><b>56 / 14</b><span>训练 / 验证</span></div>
-    <div class="kpi"><b>490</b><span>真实 CRF 候选编码</span></div>
-    <div class="kpi"><b>5 折</b><span>语义 OOF 选择</span></div>
-  </div>
-
-  <div class="codec-flow">
-    <div class="codec-node"><b>实测特征</b>运动 / 纹理 / 暗部</div><span class="arrow">→</span>
-    <div class="codec-node"><b>语义候选</b>feature-only softmax</div><span class="arrow">→</span>
-    <div class="codec-node"><b>Ridge 头</b>两个压缩目标</div><span class="arrow">→</span>
-    <div class="codec-node"><b>CRF 16–28</b>FFmpeg 实编码</div><span class="arrow">→</span>
-    <div class="codec-node"><b>实测目标</b>字节 / SSIM / VMAF</div>
-  </div>
-
-  <div class="grid-2" style="margin-top:4mm">
-    <div class="card blue">
-      <h3><span class="dot blue"></span>语义校正：如实记录负结果</h3>
-      <ul class="clean">
-        <li>ModelArts 开发集 Accuracy <b>85.7%</b>，holdout 降至 <b>52.4%</b>；七类 Macro-F1 为 <b>0.8449 → 0.4575</b>。</li>
-        <li>holdout 的 <code>portrait</code> 缺席；有支援六类 Macro-F1 为 <b>0.5338</b>。</li>
-        <li>实测特征 softmax 在 holdout 仅 <b>28.6%</b> Accuracy；开发集 OOF 选择的融合权重为 <b>0</b>。</li>
-        <li>因此校正融合持平原始 ModelArts，<b>不能宣称分类准确率已提升</b>。</li>
-        <li><b>后续改进（r6）：</b>改用按 source-clip 聚合的 12 帧推理，重新训练后 holdout 恢复到 <b>90.5%</b>（Macro-F1 <b>0.752</b>，present-class <b>0.878</b>），开发集与未见集 <b>0 重叠</b>。这是本项唯一一次「负结果被后续实验修正」的记录。</li>
-      </ul>
-    </div>
-    <div class="card red">
-      <h3><span class="dot"></span>两个目标与证据边界</h3>
-      <ul class="clean">
-        <li><b>qualityFloor：</b>同时满足 SSIM ≥ 0.97、VMAF ≥ 90 的最高实测 CRF。</li>
-        <li><b>equalSize：</b>实际输出不大于 v4 baseline 的最低实测 CRF。</li>
-        <li>70 条中 <b>34 条</b> qualityFloor 落在 CRF 28，属于支援格点内的右侧截尾。</li>
-        <li>类别标签是 proxy supervision；重复编码不是独立样本；未实测的 faces、crowd、water 等保持 unknown。</li>
-      </ul>
-    </div>
-  </div>
-
-  <h3 style="margin-top:4mm">开发验证集选择：安全违反优先，其次 CRF MAE</h3>
-  <table class="table-tight" style="margin-top:2mm">
-    <thead><tr><th>目标</th><th>变体</th><th class="r">Alpha</th><th class="r">CRF MAE</th><th class="r">完全命中</th><th>安全违反</th></tr></thead>
-    <tbody>
-      <tr class="row-hi"><td><b>qualityFloor</b></td><td><b>measured ✓</b></td><td class="r">1</td><td class="r">0.86</td><td class="r">71.4%</td><td><b>4 条未过画质</b></td></tr>
-      <tr><td>qualityFloor</td><td>learned-semantic</td><td class="r">100</td><td class="r">1.14</td><td class="r">50.0%</td><td>4 条未过画质</td></tr>
-      <tr class="row-hi"><td><b>equalSize</b></td><td><b>measured ✓</b></td><td class="r">100</td><td class="r">0.14</td><td class="r">92.9%</td><td><b>1 条超出大小上限</b></td></tr>
-      <tr><td>equalSize</td><td>learned-semantic</td><td class="r">10</td><td class="r">0.43</td><td class="r">78.6%</td><td>2 条超出大小上限</td></tr>
-    </tbody>
-  </table>
-  <div class="caption">最终两个头均选择 measured；选定后在全部 70 条开发素材上重新拟合。learned-semantic 若启用，必须由同一 measured-feature softmax 派生分数，不能把普通 ModelArts 分数直接代入。</div>
-
-  <div class="grid-2" style="margin-top:4mm">
-    <div class="note"><b>既有 26 条重复开发对照：</b>v4 画质通过 26/26、大小中位数 380.8 KB；Hybrid 404.5 KB、ModelArts-only 452.9 KB，未显示普遍大小优势。78 条调用记录不代表 78 个独立样本。</div>
-    <div class="note warn"><b>产品决策：</b>本轮学习策略只作为实验模块，不暴露为线上 <code>strategy: sensitivity</code>。固定画质方案必须全量达标，固定大小方案必须单独证明画质收益。</div>
-  </div>
-
-  <div class="footer"><span><b>SmartPress 智压</b> · 开发集学习实验</span><span>06 / 10</span></div>
-</section>
-
-<!-- 7 / HOLDOUT -->
-<section class="page compact">
-  <div class="section-head"><div><div class="eyebrow">06 · 实验二 · 未见集</div><h2>未见集：大小与画质必须分开验证</h2></div><div class="section-no">06</div></div>
-  <p class="lead">21 条 holdout 按 source URL、sourceClipId 与本地路径分离，0 条 synthetic。新增 sensitivity 输出均由本机 FFmpeg 实际编码；模型参数未因 holdout 结果改变。</p>
-
-  <div class="kpi-strip">
-    <div class="kpi"><b>21</b><span>未见真实影片</span></div>
-    <div class="kpi"><b>54</b><span>新增真实编码</span></div>
-    <div class="kpi"><b>7 组</b><span>统一比较方法</span></div>
-    <div class="kpi"><b>0</b><span>holdout 调参次数</span></div>
-  </div>
-
-  <table class="table-tight">
-    <thead><tr><th>方法</th><th class="r">大小中位数</th><th class="r">缩减率</th><th class="r">SSIM</th><th class="r">VMAF</th><th class="r">画质通过</th></tr></thead>
-    <tbody>
-      <tr><td>Preset CRF 23</td><td class="r">1,777,938 B</td><td class="r">58.26%</td><td class="r">0.9841</td><td class="r">94.70</td><td class="r">21 / 21</td></tr>
-      <tr><td>Fixed 700 kbps ABR</td><td class="r">806,557 B</td><td class="r">82.92%</td><td class="r">0.9622</td><td class="r">83.72</td><td class="r"><b>5 / 21</b></td></tr>
-      <tr class="row-hi"><td><b>SmartPress v4</b></td><td class="r"><b>2,403,090 B</b></td><td class="r"><b>44.40%</b></td><td class="r"><b>0.9906</b></td><td class="r"><b>96.29</b></td><td class="r"><b>21 / 21</b></td></tr>
-      <tr><td>v4 + ModelArts</td><td class="r">2,403,090 B</td><td class="r">43.97%</td><td class="r">0.9909</td><td class="r">96.38</td><td class="r">21 / 21</td></tr>
-      <tr><td>ModelArts-only</td><td class="r">2,371,678 B</td><td class="r">47.00%</td><td class="r">0.9895</td><td class="r">95.44</td><td class="r">21 / 21</td></tr>
-      <tr><td><b>Sensitivity qualityFloor</b></td><td class="r"><b>1,160,555 B</b></td><td class="r"><b>69.10%</b></td><td class="r">0.9814</td><td class="r">91.95</td><td class="r"><b>18 / 21</b></td></tr>
-      <tr><td><b>Sensitivity equalSize</b></td><td class="r"><b>1,963,207 B</b></td><td class="r"><b>53.09%</b></td><td class="r">0.9891</td><td class="r">96.20</td><td class="r">21 / 21</td></tr>
-    </tbody>
-  </table>
-  <div class="caption">表中大小、缩减率、SSIM、VMAF 均为 21 条中位数；qualityFloor 为最多一次 CRF−2 重编后的最终值。54 次新增编码 = 42 次首轮 + 12 次 qualityFloor 重编。</div>
-
-  <h3 style="margin-top:4mm">配对结果：更细不等于同画质，守上限不等于更高画质</h3>
-  <table class="table-tight" style="margin-top:2mm">
-    <thead><tr><th>比较</th><th class="r">中位大小差</th><th class="r">较细 / 相同 / 较大</th><th class="r">SSIM 差</th><th class="r">VMAF 差</th><th>结论</th></tr></thead>
-    <tbody>
-      <tr><td><b>qualityFloor vs v4</b></td><td class="r"><b>−895,053 B</b></td><td class="r"><b>21 / 0 / 0</b></td><td class="r">−0.008510</td><td class="r">−4.031</td><td>仅 18 条同门槛更小；3 条未达标</td></tr>
-      <tr><td><b>equalSize vs v4</b></td><td class="r"><b>−301,353 B</b></td><td class="r"><b>15 / 6 / 0</b></td><td class="r">−0.001229</td><td class="r">−0.128</td><td>上限内 0 条双指标提升</td></tr>
-      <tr><td>Hybrid vs v4</td><td class="r">0 B</td><td class="r">0 / 16 / 5</td><td class="r">0.000000</td><td class="r">0.000000</td><td>5 次改参均更大且画质更高</td></tr>
-      <tr><td>ModelArts-only vs v4</td><td class="r">−20,206 B</td><td class="r">13 / 0 / 8</td><td class="r">−0.000271</td><td class="r">−0.376</td><td>p = 0.3833，无明确普遍优势</td></tr>
-    </tbody>
-  </table>
-
-  <div class="grid-2" style="margin-top:4mm">
-    <div class="card red">
-      <h3><span class="dot"></span>固定画质门槛：18 / 21</h3>
-      <ul class="clean">
-        <li>v4 与 sensitivity 均达标时，sensitivity <b>18 条更小、0 条相同、0 条更大</b>。</li>
-        <li>12 条触发一次 CRF−2 重编；Cascade de Syratu、Huascaran、Kawaida 三条仍未达标。</li>
-        <li>不能把 3 条失败案例计入“同画质更小”，也不能称为全量可行方案。</li>
-      </ul>
-    </div>
-    <div class="card green">
-      <h3><span class="dot green"></span>固定 v4 大小上限：21 / 21</h3>
-      <ul class="clean">
-        <li>15 条更小、6 条相同、0 条超出；equalSize 不重编。</li>
-        <li>SSIM 与 VMAF <b>同时提高 0 条</b>、同时降低 13 条、完全相同 6 条；至少一项更高 2 条。</li>
-        <li>因此不能称为“同尺寸更高画质”，更不支持“大小与画质都提升”。</li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="note warn" style="margin-top:4mm"><b>证据边界：</b>21 条 source clips 仍属小样本；重复编码不是独立样本；语义标签为 category-derived proxy；本机 CPU 结果不能直接外推到 ECS。原始记录：<code>data/sensitivity/holdout-benchmark.json</code>。</div>
-
-  
-  <div class="note warn" style="margin-top:3mm"><b>门控代价与结论：</b>21 条中仅 7 条（33.3%）触发外部 VLM，其余 14 条零额外延迟；7 条里 6 条体积变大、画质略升（VMAF 中位 +0.53），Pareto 改进为 0，strict rescue 为 0。<b>语义增强换来的是「更保守」，不是「更小」</b>——价值在风险解释，与第 9 页结论一致。逐条见 <code>data/benchmark-holdout-edu-rescue.json</code>。</div>
-
-
-
-<div class="footer"><span><b>SmartPress 智压</b> · 未见集对照实验</span><span>07 / 10</span></div>
-</section>
-
-<!-- 8 / EDU VLM LOW-CONFIDENCE EXPERIMENT -->
-
-
-<!-- 9 / TARGET SIZE + ECS -->
 <section class="page">
-  <div class="section-head"><div><div class="eyebrow">07 · 目标大小与部署</div><h2>指定大小闭环与 ECS 实际执行</h2></div><div class="section-no">07</div></div>
-  <p class="lead">Target Size 不是“猜一个码率”，而是先预算、再编码、再核验实际字节，超出目标就重编。以下分别记录开发集控制实验与 ECS 真实任务，二者不混用。</p>
-
-  <div class="grid-2">
-    <div class="card blue">
-      <h3><span class="dot blue"></span>Target Size 控制实验</h3>
-      <p><b>环境：</b>本机 Apple M1 / FFmpeg 9.0.2<br><b>素材：</b>5 条影片、15 个 target<br><b>完成：</b>30 个方法，0 失败；15 对可比</p>
-      <div class="codec-flow">
-        <div class="codec-node"><b>固定预算</b>一次估算</div><span class="arrow">→</span><div class="codec-node"><b>实际编码</b>FFmpeg</div><span class="arrow">→</span><div class="codec-node"><b>字节核验</b>偏差</div><span class="arrow">→</span><div class="codec-node"><b>闭环重编</b>直到达标</div>
-      </div>
-      <div class="grid-2">
-        <div class="card soft" style="padding:3mm"><div class="num blue">0 / 5</div><div class="small">AV1 fixed-budget 命中</div></div>
-        <div class="card green" style="padding:3mm"><div class="num green">5 / 5</div><div class="small">AV1 closed-loop 命中</div></div>
-      </div>
-      <p style="margin-top:3mm"><b>总体：</b>closed-loop vs fixed 为 <b>7 胜 / 8 和 / 0 负</b>；AV1 平均 attempts 从 1.00 增至 2.00。</p>
-      <div class="note warn" style="margin-bottom:0">0.70 的 H.264 / H.265 多为平局；0.50 的唯一案例虽命中大小，但 SSIM &lt; 0.97。0.30 因 target 条件不成立全部 skip，不能算成功或失败。</div>
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">04 · 华为云实现</div>
+      <h2>华为平台如何真正进入核心链路</h2>
     </div>
-
-    <div class="card red">
-      <h3><span class="dot"></span>ECS 同片 A/B：性能优化</h3>
-      <p><b>素材：</b>76,457,114 B，247.714 秒，1280×720 H.264<br><b>策略：</b>features，balanced，相容性优先</p>
-      <table class="table-tight">
-        <thead><tr><th>指标</th><th class="r">优化前</th><th class="r">优化后</th></tr></thead>
-        <tbody>
-          <tr><td>总耗时</td><td class="r">469.855 s</td><td class="r"><b>103.546 s</b></td></tr>
-          <tr><td>编码耗时</td><td class="r">185.703 s</td><td class="r">91.845 s</td></tr>
-          <tr><td>编码尝试</td><td class="r">2</td><td class="r">1</td></tr>
-          <tr><td>输出大小</td><td class="r">36,582,137 B</td><td class="r">29,708,932 B</td></tr>
-          <tr><td>SSIM</td><td class="r">0.989396</td><td class="r">0.995062</td></tr>
-          <tr><td>VMAF</td><td class="r">86.537</td><td class="r">95.598</td></tr>
-          <tr><td>验证覆盖</td><td class="r">180 s / 72.664%</td><td class="r">30 s / 12.111%</td></tr>
-        </tbody>
-      </table>
-      <p style="margin-top:3mm"><b>结果：</b>总耗时约快 <b>4.5×</b>，只需一次编码；快速模式通过 SSIM / VMAF 门槛。</p>
-      <div class="note red" style="margin-bottom:0">这不是“全面更优”：验证覆盖从 72.664% 降至 12.111%，VMAF 改为每 2 帧计算。比赛正式量测应使用 full；快速模式适合交互预览。</div>
-    </div>
+    <div class="section-no">04</div>
   </div>
 
-  <div class="divider"></div>
-  <div class="grid-3">
-    <div class="card soft"><h3>快速模式</h3><p>最多 3 段 × 10 秒；VMAF every 2 frames；2 threads。上面 ECS A/B 属于此模式。</p></div>
-    <div class="card soft"><h3>完整模式</h3><p>最多 6 段 × 30 秒；VMAF every frame。长片仍需明确覆盖率，不能讲成全片逐帧。</p></div>
-    <div class="card soft"><h3>Codec Auto</h3><p>相容性优先固定 H.264；储存优先可自动选择 H.265 / AV1，并说明效率与兼容性代价。</p></div>
-  </div>
-
-  <div class="note" style="margin-top:5mm"><b>可重复证据：</b>Target Size 来自 <code>data/target-size-benchmark.json</code>；ECS A/B 来自公网 <code>/api/jobs</code> 中同一输入的两条已完成任务。所有大小均为实际输出字节。</div>
-
-
-
-  <div class="footer"><span><b>SmartPress 智压</b> · 指定大小与 ECS 证据</span><span>08 / 10</span></div>
+<p>不是仅把作品部署到云上：ModelArts 的模型训练与在线推理直接决定语义风险，ECS 直接执行媒体编码，OBS 保存可复现的模型和训练产物。</p>
+<div class="grid-2">
+<div class="card red">
+<h3>ModelArts：训练与在线推理</h3>
+<p><b>模型：</b>ResNet18 七类图像分类器 city_motion / crowd_motion / high_motion / low_light / nature_detail / portrait / text_screen <b>当前线上模型：</b>r6（<code>smartpress-resnet18-v6</code>）。partial fine-tuning，解冻 layer4、冻结 BatchNorm；CPU 2 vCPU / 8 GiB；请求 20 epochs，12 epochs 后 early stop，最佳 checkpoint 为第 9 epoch。 <b>数据划分：</b>56 / 14 个 source clips，672 / 168 帧；按 source clip 划分，避免相邻帧泄漏；未见集与开发集<b>0 重叠</b>。 <b>开发集</b>（v5-r2）：clip acc 85.71% / macro-F1 84.76% ·<b>未见集 21 clips</b>（r6，12 帧聚合）：clip acc<b>90.48%</b>/ macro-F1 75.24%（present-class 87.78%）。两者模型不同，仅作对照，不可相加。</p>
+</div>
+<div class="card blue">
+<h3>OBS + ModelArts 在线服务</h3>
+<p><b>模型资产：</b>smartpress-resnet18-r6<b>服务名称：</b>smartpress-resnet18-v6（运行中） Service ID：a1cef0a6-be10-48ff-abb2-77bf2e7ffed5 <b>OBS：</b>保存训练代码、数据集、metrics、日志与模型目录（config / inference / customize_service / 权重）。 <b>调用：</b>ECS 对均匀抽取的 JPEG 帧发起 HTTPS 推理，聚合标签、信心与帧一致度；Hybrid 与 ModelArts-only 复用同一次推理。 <b>证据：</b>六条策略全部跑通；<code>?probe=1</code> 返回 <code>reachable: true</code>；r6 冒烟 7 帧复测，线上与本机预测<b>7/7 一致</b>。</p>
+<div class="note warn"><b>状态口径：</b>configured 不等于 RUNNING。为此新增 <code>/api/providers</code> 与 <code>/api/health?probe=1</code>：向上游发一次极小请求，分别返回 <code>configured</code> 与 <code>reachable</code> 两个独立事实，结果缓存 120 秒以避免反复计费；前端据此把不可用策略置为不可选并写明原因，不让用户「选得到、一提交就 failed」。</div>
+</div>
+</div>
+<h3>ModelArts 上的完整流程（控制台实拍）</h3>
+<div class="grid-2">
+<figure style="margin:2mm 0">
+  <img src="proposal-assets/modelarts-training.png" alt="" style="height:67mm;width:auto;max-width:100%;display:block;margin:0 auto;border:1px solid var(--line);border-radius:6px">
+  <figcaption class="tiny">训练：ResNet18 partial fine-tuning，672 帧训练 / 168 帧验证，第 9 epoch 为最佳</figcaption>
+</figure>
+<figure style="margin:2mm 0">
+  <img src="proposal-assets/modelarts-inference.png" alt="" style="height:67mm;width:auto;max-width:100%;display:block;margin:0 auto;border:1px solid var(--line);border-radius:6px">
+  <figcaption class="tiny">推理：ECS 抽帧 → 在线服务七类打分 → 规则引擎选参 → FFmpeg 编码 → 实测量测</figcaption>
+</figure>
+</div>
+<div class="note"><b>运行环境：</b>ECS c6.large.2（2 vCPU / 4 GiB）+ Node 22 + FFmpeg 8.1，systemd 托管；Nginx :80 → 127.0.0.1:3000，仅公开 80。VLM 走<b>ModelArts MaaS DeepSeek</b>，信心 &lt; 55% 触发，中位<b>3.3–3.9 s</b>。</div>
+<div class="note red"><b>安全：</b>API Key 只存于服务端 <code>.env</code>，不进前端、日志或截图。当前 HTTP MVP 仅供测试。</div>
+  <div class="footer"><span>SmartPress 智压 · 华为平台实现</span><span>05 / 10</span></div>
 </section>
-
-<!-- 09 / TWO DECISION PATHS -->
-
-
-<!-- 10 / SIX-STRATEGY MATRIX -->
 <section class="page">
-  <div class="section-head"><div><div class="eyebrow">08 · 六策略与对照实验</div><h2>第三次实验：12 条素材，两种决策方式</h2></div><div class="section-no">08</div></div>
-
-  <div class="note warn" style="margin-top:0"><b>前两次实验的共同问题：只有 4 条素材，结论容易翻车。</b>这次换 <b>12 条差异更大的素材</b>，只比两个策略：默认的 <code>features</code> 与实验性的 <code>ai-led</code>。</div>
-
-  <p class="lead" style="margin-bottom:3mm">六个策略名字看起来复杂，其实只分两类：<b>AI 判断内容、程序决定参数</b>，或者<b>让 AI 直接决定参数</b>。抽帧、编码、验证三步完全一样。</p>
-
-<figure style="margin:0 auto;width:100%">
-    <img src="proposal-assets/decision-paths.png" alt="两条决策路径对比：features 用规则表决定 CRF，ai-led 由大模型直接报 CRF" style="width:84mm;margin:0 auto;border:1px solid var(--line);border-radius:10px;display:block">
-  </figure>
-
-<div class="note" style="margin-top:3mm"><b>为什么重要：</b>交给程序算，结果稳定、可复现；交给模型报，更敢压，但结果不固定、理由只能引用模型的话。<b>这就是 <code>ai-led</code> 标着「实验」且不作为默认的原因。</b></div>
-
-  <h3 style="margin-top:4mm">结果：赢 5 / 平 4 / 输 1（10 条可比较），赢的中位 <b>−12.1%</b></h3>
-  <div class="grid-3" style="margin-top:4mm">
-    <div class="card green"><h3><span class="dot green"></span>结论一：确实能省，而且不是偶然</h3><p>5 次胜利省 <b>11.2–25.2%</b>，中位 <b>−12.1%</b>；其中 4 次画质余量 +2.6 至 +7.1，不是踩线取胜。把 4 次平局算进去，全部 10 条的中位为 −5.6%。</p></div>
-    <div class="card blue"><h3><span class="dot blue"></span>结论二：它不是「更懂内容」</h3><p>它只是<b>敢把 CRF 拧更紧</b>（<code>t03_detail</code> 26 vs 24），再靠门槛兜底；<code>t01_text</code> 上给得更保守，反而大 10%。</p></div>
-    <div class="card red"><h3><span class="dot"></span>结论三：仍有 1 次靠踩线</h3><p><code>t03_detail</code> 省了 25.2%，但画质只剩 <b>+0.3 分</b>余量。换个验证采样方式或换台设备，很可能就掉到门槛下。<b>这是它的固有风险，不是偶发。</b></p></div>
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">05 · 实验一 · 开发集</div>
+      <h2>开发集：70 条素材学习压缩敏感度</h2>
+    </div>
+    <div class="section-no">05</div>
   </div>
 
-  <div class="note warn" style="margin-top:4mm"><b>所以默认策略仍然不改。</b>理由是：赢的 5 次里有 1 次靠踩线、输的 1 次大了 10%，<b>说明它不是一个「无条件更好」的策略，而是一个「看素材」的策略</b>。把它设为默认，等于让所有用户替这个不确定性买单。当前做法：默认用稳的，把 <code>ai-led</code> 留在高级设置里，谁需要谁自己选。完整 24 条记录见 <code>data/benchmark-head2head-20261130.json</code>。</div>
-
-  <div class="footer"><span><b>SmartPress 智压</b> · 12 素材单挑</span><span>09 / 10</span></div>
+<div class="note"><b>本页要回答一个问题：</b>能不能用机器学习，直接算出「这段视频用多少 CRF 最合适」？<b>答案是不能，而且这是我们自己测出来的负结果。</b>后三页是过程；只想看结论，直接看第 8–9 页。</div>
+<p>不再只预测七选一场景，而是用实测内容特征学习“画质门槛下最高 CRF”与“v4 大小上限内最低 CRF”。模型选择只用开发集，最终 21 条 holdout 不参与训练或调参。</p>
+<p><b>这里说的「holdout」是什么意思：</b>我们手上有 21 条视频，在调参数的全过程中<b>一次都没看过</b>，最后才拿出来考。就像考试前没做过的那套模拟题，分数才可信。如果用做过的题考自己，分数再高也没意义。</p>
+<div class="kpi-strip">
+  <div class="kpi"><b>70</b><span class="small">唯一 source clips</span></div>
+  <div class="kpi"><b>56 / 14</b><span class="small">训练 / 验证</span></div>
+  <div class="kpi"><b>490</b><span class="small">真实 CRF 候选编码</span></div>
+  <div class="kpi"><b>5 折</b><span class="small">语义 OOF 选择</span></div>
+</div>
+<div class="grid-2">
+<div class="card blue">
+<h3>语义校正：如实记录负结果</h3>
+<ul class="checklist">
+  <li>ModelArts 开发集 Accuracy <b>85.7%</b>，holdout 降至 <b>52.4%</b>；七类 Macro-F1 为 <b>0.8449 → 0.4575</b>。</li>
+  <li>holdout 的 <code>portrait</code> 缺席；有支援六类 Macro-F1 为 <b>0.5338</b>。</li>
+  <li>实测特征 softmax 在 holdout 仅 <b>28.6%</b> Accuracy；开发集 OOF 选择的融合权重为 <b>0</b>。</li>
+  <li>因此校正融合持平原始 ModelArts，<b>不能宣称分类准确率已提升</b>。</li>
+  <li><b>后续改进（r6）：</b>改用按 source-clip 聚合的 12 帧推理，重新训练后 holdout 恢复到 <b>90.5%</b>（Macro-F1 <b>0.752</b>，present-class <b>0.878</b>），开发集与未见集 <b>0 重叠</b>。这是本项唯一一次「负结果被后续实验修正」的记录。</li>
+</ul>
+</div>
+<div class="card red">
+<h3>两个目标与证据边界</h3>
+<ul class="checklist">
+  <li><b>qualityFloor：</b>同时满足 SSIM ≥ 0.97、VMAF ≥ 90 的最高实测 CRF。</li>
+  <li><b>equalSize：</b>实际输出不大于 v4 baseline 的最低实测 CRF。</li>
+  <li>70 条中 <b>34 条</b> qualityFloor 落在 CRF 28，属于支援格点内的右侧截尾。</li>
+  <li>类别标签是 proxy supervision；重复编码不是独立样本；未实测的 faces、crowd、water 等保持 unknown。</li>
+</ul>
+</div>
+</div>
+<h3>开发验证集选择：安全违反优先，其次 CRF MAE</h3>
+<table class="table-tight">
+<thead><tr>
+<th>目标</th>
+<th>变体</th>
+<th>Alpha</th>
+<th>CRF MAE</th>
+<th>完全命中</th>
+<th>安全违反</th>
+</tr></thead><tbody>
+<tr>
+<td><b>qualityFloor</b></td>
+<td><b>measured ✓</b></td>
+<td class="r">1</td>
+<td class="r">0.86</td>
+<td class="r">71.4%</td>
+<td><b>4 条未过画质</b></td>
+</tr>
+<tr>
+<td>qualityFloor</td>
+<td>learned-semantic</td>
+<td class="r">100</td>
+<td class="r">1.14</td>
+<td class="r">50.0%</td>
+<td>4 条未过画质</td>
+</tr>
+<tr>
+<td><b>equalSize</b></td>
+<td><b>measured ✓</b></td>
+<td class="r">100</td>
+<td class="r">0.14</td>
+<td class="r">92.9%</td>
+<td><b>1 条超出大小上限</b></td>
+</tr>
+<tr>
+<td>equalSize</td>
+<td>learned-semantic</td>
+<td class="r">10</td>
+<td class="r">0.43</td>
+<td class="r">78.6%</td>
+<td>2 条超出大小上限</td>
+</tr>
+</tbody></table>
+<div class="grid-2">
+<div>
+</div>
+<div>
+</div>
+</div>
+  <div class="footer"><span>SmartPress 智压 · 开发集学习实验</span><span>06 / 10</span></div>
 </section>
-
-<!-- 11 / DEPLOYMENT / ROADMAP -->
-<section class="page compact">
-  <div class="section-head"><div><div class="eyebrow">09 · 交付与路线</div><h2>可试用、可复现，也清楚知道下一步</h2></div><div class="section-no">09</div></div>
-
-  <div class="grid-2">
-    <div class="card green">
-      <h3><span class="dot green"></span>当前交付</h3>
-      <ul class="checklist">
-        <li>公网 MVP：<a href="http://159.138.31.197" style="color:#0b7954;font-weight:700">http://159.138.31.197</a></li>
-        <li>SmartPress v0.10.1；H.264 / H.265 / AV1 编码器均可用，默认 H.265。</li>
-        <li>ModelArts 在线服务 <b>smartpress-resnet18-v6</b>（r6 权重）运行中，未见集 clip accuracy <b>90.48%</b>；ModelArts MaaS DeepSeek 亦可用；六条分析策略全部跑通。</li>
-        <li><b>150 项</b>自动化测试通过；桌面与 390px 手机无横向溢出。</li>
-        <li>方案书、报名文字与实验 JSON 分开保存，便于复核。</li>
-      </ul>
+<section class="page">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">06 · 实验二 · 未见集</div>
+      <h2>未见集：大小与画质必须分开验证</h2>
     </div>
-    <div class="card blue">
-      <h3><span class="dot blue"></span>成本与资源控制</h3>
-      <p>ECS 按量计费，MVP 保留最小可用规格；ModelArts 线上服务运行期间持续计费，设置自动停止并仅在测试时启动。</p>
-      <p><b>2026-11 历史快照：</b>当月合计 ¥26.93，代金券抵扣 ¥26.93，现金支付 ¥0.00。分项为 ModelArts ¥8.48、ECS ¥15.30、EVS ¥2.93、OBS ¥0.13、OCR ¥0.08。</p>
-      <p class="tiny" style="margin-bottom:0">这是当时快照，不是实时账单；最终以费用中心与月结为准。USD 20 是预算上限，不是花费目标。</p>
-    </div>
+    <div class="section-no">06</div>
   </div>
 
-  <div class="divider"></div>
-  <h3>已知限制与改进路线</h3>
-  <table class="table-tight" style="margin-top:2mm">
-    <thead><tr><th style="width:27%">当前限制</th><th style="width:38%">影响</th><th>下一步</th></tr></thead>
-    <tbody>
-      <tr><td>HTTP MVP，无账号体系</td><td>不适合公网多人正式运营</td><td>域名 + HTTPS + 登录 + 任务隔离</td></tr>
-      <tr><td>Holdout 21 条，proxy labels</td><td>统计功效与语义真实标注有限</td><td>扩大未见集，增加人工逐帧标注与用户研究</td></tr>
-      <tr><td><code>ai-led</code> 在 12 素材上赢 5 输 1，但其中 1 次画质余量仅 +0.3</td><td>它是「看素材」的策略，不是无条件更好</td><td>保持非默认；按素材类型选择性启用</td></tr>
-      <tr><td>Target Size 为开发集实验</td><td>尚非 unseen / ECS 泛化证据</td><td>在 ECS 上重跑统一 Target Size benchmark</td></tr>
-      <tr><td>快速模式覆盖率较低</td><td>预览指标不代表全片逐帧质量</td><td>比赛正式量测使用 full，并报告 coverage</td></tr>
-      <tr><td>默认仍是 <code>features</code>，不是更强的 <code>ai-led</code></td><td>用户拿不到理论最优体积</td><td>需要更多素材证明稳定性后再切换</td></tr>
-      <tr><td><b>已解决（v0.10.1）</b></td><td>体积变大被判为成功；目标达标后画质失败不重编；错误信息泄漏路径；任务永不清理；不可用策略仍可选</td><td>均已修复并有回归测试（150 项）</td></tr>
-    </tbody>
-  </table>
-
-  <div class="divider"></div>
-  <div class="grid-2">
+<p>21 条 holdout 按 source URL、sourceClipId 与本地路径分离，0 条 synthetic。新增 sensitivity 输出均由本机 FFmpeg 实际编码；模型参数未因 holdout 结果改变。</p>
+<div class="kpi-strip">
+  <div class="kpi"><b>21</b><span class="small">未见真实影片</span></div>
+  <div class="kpi"><b>54</b><span class="small">新增真实编码</span></div>
+  <div class="kpi"><b>7 组</b><span class="small">统一比较方法</span></div>
+  <div class="kpi"><b>0</b><span class="small">holdout 调参次数</span></div>
+</div>
+<table class="table-tight">
+<thead><tr>
+<th>方法</th>
+<th>大小中位数</th>
+<th>缩减率</th>
+<th>SSIM</th>
+<th>VMAF</th>
+<th>画质通过</th>
+</tr></thead><tbody>
+<tr>
+<td>Preset CRF 23</td>
+<td>1,777,938 B</td>
+<td class="r">58.26%</td>
+<td class="r">0.9841</td>
+<td class="r">94.70</td>
+<td>21 / 21</td>
+</tr>
+<tr>
+<td>Fixed 700 kbps ABR</td>
+<td>806,557 B</td>
+<td class="r">82.92%</td>
+<td class="r">0.9622</td>
+<td class="r">83.72</td>
+<td><b>5 / 21</b></td>
+</tr>
+<tr>
+<td><b>SmartPress v4</b></td>
+<td><b>2,403,090 B</b></td>
+<td><b>44.40%</b></td>
+<td><b>0.9906</b></td>
+<td><b>96.29</b></td>
+<td><b>21 / 21</b></td>
+</tr>
+<tr>
+<td>v4 + ModelArts</td>
+<td>2,403,090 B</td>
+<td class="r">43.97%</td>
+<td class="r">0.9909</td>
+<td class="r">96.38</td>
+<td>21 / 21</td>
+</tr>
+<tr>
+<td>ModelArts-only</td>
+<td>2,371,678 B</td>
+<td class="r">47.00%</td>
+<td class="r">0.9895</td>
+<td class="r">95.44</td>
+<td>21 / 21</td>
+</tr>
+<tr>
+<td><b>Sensitivity qualityFloor</b></td>
+<td><b>1,160,555 B</b></td>
+<td><b>69.10%</b></td>
+<td class="r">0.9814</td>
+<td class="r">91.95</td>
+<td><b>18 / 21</b></td>
+</tr>
+<tr>
+<td><b>Sensitivity equalSize</b></td>
+<td><b>1,963,207 B</b></td>
+<td><b>53.09%</b></td>
+<td class="r">0.9891</td>
+<td class="r">96.20</td>
+<td>21 / 21</td>
+</tr>
+</tbody></table>
+<h3>配对结果：更细不等于同画质，守上限不等于更高画质</h3>
+<table class="table-tight">
+<thead><tr>
+<th>比较</th>
+<th>中位大小差</th>
+<th>较细 / 相同 / 较大</th>
+<th>SSIM 差</th>
+<th>VMAF 差</th>
+<th>结论</th>
+</tr></thead><tbody>
+<tr>
+<td><b>qualityFloor vs v4</b></td>
+<td><b>−895,053 B</b></td>
+<td><b>21 / 0 / 0</b></td>
+<td class="r">−0.008510</td>
+<td class="r">−4.031</td>
+<td>仅 18 条同门槛更小；3 条未达标</td>
+</tr>
+<tr>
+<td><b>equalSize vs v4</b></td>
+<td><b>−301,353 B</b></td>
+<td><b>15 / 6 / 0</b></td>
+<td class="r">−0.001229</td>
+<td class="r">−0.128</td>
+<td>上限内 0 条双指标提升</td>
+</tr>
+<tr>
+<td>Hybrid vs v4</td>
+<td>0 B</td>
+<td>0 / 16 / 5</td>
+<td class="r">0.000000</td>
+<td class="r">0.000000</td>
+<td>5 次改参均更大且画质更高</td>
+</tr>
+<tr>
+<td>ModelArts-only vs v4</td>
+<td>−20,206 B</td>
+<td>13 / 0 / 8</td>
+<td class="r">−0.000271</td>
+<td class="r">−0.376</td>
+<td>p = 0.3833，无明确普遍优势</td>
+</tr>
+</tbody></table>
+<div class="grid-2">
+<div class="card red">
+<h3>固定画质门槛：18 / 21</h3>
+<ul class="checklist">
+  <li>v4 与 sensitivity 均达标时，sensitivity <b>18 条更小、0 条相同、0 条更大</b>。</li>
+  <li>12 条触发一次 CRF−2 重编；Cascade de Syratu、Huascaran、Kawaida 三条仍未达标。</li>
+  <li>不能把 3 条失败案例计入“同画质更小”，也不能称为全量可行方案。</li>
+</ul>
+</div>
+<div class="card green">
+<h3>固定 v4 大小上限：21 / 21</h3>
+<ul class="checklist">
+  <li>15 条更小、6 条相同、0 条超出；equalSize 不重编。</li>
+  <li>SSIM 与 VMAF <b>同时提高 0 条</b>、同时降低 13 条、完全相同 6 条；至少一项更高 2 条。</li>
+  <li>因此不能称为“同尺寸更高画质”，更不支持“大小与画质都提升”。</li>
+</ul>
+</div>
+</div>
+<div class="note warn"><b>证据边界：</b>21 条 source clips 仍属小样本；重复编码不是独立样本；语义标签为 category-derived proxy；本机 CPU 结果不能直接外推到 ECS。原始记录：<code>data/sensitivity/holdout-benchmark.json</code>。</div>
+<div class="note warn"><b>门控代价与结论：</b>21 条中仅 7 条（33.3%）触发外部 VLM，其余 14 条零额外延迟；7 条里 6 条体积变大、画质略升（VMAF 中位 +0.53），Pareto 改进为 0，strict rescue 为 0。<b>语义增强换来的是「更保守」，不是「更小」</b>——价值在风险解释，与第 9 页结论一致。逐条见 <code>data/benchmark-holdout-edu-rescue.json</code>。</div>
+  <div class="footer"><span>SmartPress 智压 · 未见集对照实验</span><span>07 / 10</span></div>
+</section>
+<section class="page">
+  <div class="section-head">
     <div>
-      <h3>团队协作与开源规范</h3>
-      <p class="small">分工：统筹与答辩、ModelArts 数据与训练、后端与 FFmpeg、前端与测试。引用素材保留来源与许可证；API Key 不进前端、截图或仓库。</p>
-      <p class="small">AI 助手用于需求拆解、草稿与文档，实现与结果由团队复核；运行期模型输出标注 provider 与 modelId。</p>
-      <p class="small" style="margin-top:2mm"><b>竞争点：</b>不声称「AI 一定压得更小」，而是把内容风险、参数理由、真实编码与验证连成一条链。</p>
+      <div class="eyebrow">07 · 目标大小与部署</div>
+      <h2>指定大小闭环与 ECS 实际执行</h2>
     </div>
-    <div>
-      <h3>主要证据文件</h3>
-      <ol class="ref-list">
-        <li><b>data/benchmark-matrix-20261130.json</b> · 六策略 48 次对照原始记录</li>
-        <li>data/benchmark-holdout-modelarts.json · 未见集 21 条</li>
-        <li>data/benchmark-results-modelarts-v5-repeated.json · 开发集重复实验</li>
-        <li>data/target-size-benchmark.json · Target Size 控制实验</li>
-        <li>data/sensitivity/ 与 data/semantic-calibration/ · 敏感度与校准记录</li>
-        <li>data/modelarts/training-partial-finetune-v5-r2.json · 训练指标</li>
-        <li><b>docs/BENCHMARK-MATRIX.md</b> · 完整分析表</li>
-        <li>deploy/DEPLOYMENT-GUIDE.md · 部署指南</li>
-        <li>公网 /api/health 与 /api/jobs · 可实时复核</li>
-      </ol>
-    </div>
+    <div class="section-no">07</div>
   </div>
 
-  <div class="footer"><span><b>SmartPress 智压</b> · 交付与路线图</span><span>10 / 10</span></div>
+<p>Target Size 不是“猜一个码率”，而是先预算、再编码、再核验实际字节，超出目标就重编。以下分别记录开发集控制实验与 ECS 真实任务，二者不混用。</p>
+<div class="grid-2">
+<div class="card blue">
+<h3>Target Size 控制实验</h3>
+<p><b>环境：</b>本机 Apple M1 / FFmpeg 9.0.2<b>素材：</b>5 条影片、15 个 target<b>完成：</b>30 个方法，0 失败；15 对可比</p>
+<div class="grid-2">
+<div class="card soft">
+</div>
+<div class="card green">
+</div>
+</div>
+<p><b>总体：</b>closed-loop vs fixed 为<b>7 胜 / 8 和 / 0 负</b>；AV1 平均 attempts 从 1.00 增至 2.00。</p>
+<div class="note warn">0.70 的 H.264 / H.265 多为平局；0.50 的唯一案例虽命中大小，但 SSIM &lt; 0.97。0.30 因 target 条件不成立全部 skip，不能算成功或失败。</div>
+</div>
+<div class="card red">
+<h3>ECS 同片 A/B：性能优化</h3>
+<p><b>素材：</b>76,457,114 B，247.714 秒，1280×720 H.264<b>策略：</b>features，balanced，相容性优先</p>
+<table class="table-tight">
+<thead><tr>
+<th>指标</th>
+<th>优化前</th>
+<th>优化后</th>
+</tr></thead><tbody>
+<tr>
+<td>总耗时</td>
+<td>469.855 s</td>
+<td><b>103.546 s</b></td>
+</tr>
+<tr>
+<td>编码耗时</td>
+<td>185.703 s</td>
+<td>91.845 s</td>
+</tr>
+<tr>
+<td>编码尝试</td>
+<td class="r">2</td>
+<td class="r">1</td>
+</tr>
+<tr>
+<td>输出大小</td>
+<td>36,582,137 B</td>
+<td>29,708,932 B</td>
+</tr>
+<tr>
+<td>SSIM</td>
+<td class="r">0.989396</td>
+<td class="r">0.995062</td>
+</tr>
+<tr>
+<td>VMAF</td>
+<td class="r">86.537</td>
+<td class="r">95.598</td>
+</tr>
+<tr>
+<td>验证覆盖</td>
+<td>180 s / 72.664%</td>
+<td>30 s / 12.111%</td>
+</tr>
+</tbody></table>
+<p><b>结果：</b>总耗时约快<b>4.5×</b>，只需一次编码；快速模式通过 SSIM / VMAF 门槛。</p>
+<div class="note red">这不是“全面更优”：验证覆盖从 72.664% 降至 12.111%，VMAF 改为每 2 帧计算。比赛正式量测应使用 full；快速模式适合交互预览。</div>
+</div>
+</div>
+<div class="grid-3">
+<div class="card soft">
+<h3>快速模式</h3>
+<p>最多 3 段 × 10 秒；VMAF every 2 frames；2 threads。上面 ECS A/B 属于此模式。</p>
+</div>
+<div class="card soft">
+<h3>完整模式</h3>
+<p>最多 6 段 × 30 秒；VMAF every frame。长片仍需明确覆盖率，不能讲成全片逐帧。</p>
+</div>
+<div class="card soft">
+<h3>Codec Auto</h3>
+<p>相容性优先固定 H.264；储存优先可自动选择 H.265 / AV1，并说明效率与兼容性代价。</p>
+</div>
+</div>
+<div class="note"><b>可重复证据：</b>Target Size 来自 <code>data/target-size-benchmark.json</code>；ECS A/B 来自公网 <code>/api/jobs</code> 中同一输入的两条已完成任务。所有大小均为实际输出字节。</div>
+  <div class="footer"><span>SmartPress 智压 · 指定大小与 ECS 证据</span><span>08 / 10</span></div>
+</section>
+<section class="page">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">08 · 六策略与对照实验</div>
+      <h2>第三次实验：12 条素材，两种决策方式</h2>
+    </div>
+    <div class="section-no">08</div>
+  </div>
+
+<div class="note warn"><b>前两次实验的共同问题：只有 4 条素材，结论容易翻车。</b>这次换<b>12 条差异更大的素材</b>，只比两个策略：默认的 <code>features</code> 与实验性的 <code>ai-led</code>。</div>
+<p>六个策略名字看起来复杂，其实只分两类：<b>AI 判断内容、程序决定参数</b>，或者<b>让 AI 直接决定参数</b>。抽帧、编码、验证三步完全一样。</p>
+<figure style="margin:2mm 0">
+  <img src="proposal-assets/decision-paths.png" alt="" style="width:84mm;margin:0 auto;display:block;margin:0 auto;border:1px solid var(--line);border-radius:6px">
+</figure>
+<div class="note"><b>为什么重要：</b>交给程序算，结果稳定、可复现；交给模型报，更敢压，但结果不固定、理由只能引用模型的话。<b>这就是</b><code>ai-led</code> 标着「实验」且不作为默认的原因。</div>
+<h3>结果：赢 5 / 平 4 / 输 1（10 条可比较），赢的中位 <b>−12.1%</b></h3>
+<div class="grid-3">
+<div class="card green">
+<h3>结论一：确实能省，而且不是偶然</h3>
+<p>5 次胜利省<b>11.2–25.2%</b>，中位<b>−12.1%</b>；其中 4 次画质余量 +2.6 至 +7.1，不是踩线取胜。把 4 次平局算进去，全部 10 条的中位为 −5.6%。</p>
+</div>
+<div class="card blue">
+<h3>结论二：它不是「更懂内容」</h3>
+<p>它只是<b>敢把 CRF 拧更紧</b>（<code>t03_detail</code> 26 vs 24），再靠门槛兜底；<code>t01_text</code> 上给得更保守，反而大 10%。</p>
+</div>
+<div class="card red">
+<h3>结论三：仍有 1 次靠踩线</h3>
+<p><code>t03_detail</code> 省了 25.2%，但画质只剩<b>+0.3 分</b>余量。换个验证采样方式或换台设备，很可能就掉到门槛下。<b>这是它的固有风险，不是偶发。</b></p>
+</div>
+</div>
+<div class="note warn"><b>所以默认策略仍然不改。</b>理由是：赢的 5 次里有 1 次靠踩线、输的 1 次大了 10%，<b>说明它不是一个「无条件更好」的策略，而是一个「看素材」的策略</b>。把它设为默认，等于让所有用户替这个不确定性买单。当前做法：默认用稳的，把 <code>ai-led</code> 留在高级设置里，谁需要谁自己选。完整 24 条记录见 <code>data/benchmark-head2head-20261130.json</code>。</div>
+  <div class="footer"><span>SmartPress 智压 · 12 素材单挑</span><span>09 / 10</span></div>
+</section>
+<section class="page">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">09 · 交付与路线</div>
+      <h2>可试用、可复现，也清楚知道下一步</h2>
+    </div>
+    <div class="section-no">09</div>
+  </div>
+
+<div class="grid-2">
+<div class="card green">
+<h3>当前交付</h3>
+<ul class="checklist">
+  <li>公网 MVP：http://159.138.31.197</li>
+  <li>SmartPress v0.10.1；H.264 / H.265 / AV1 编码器均可用，默认 H.265。</li>
+  <li>ModelArts 在线服务 <b>smartpress-resnet18-v6</b>（r6 权重）运行中，未见集 clip accuracy <b>90.48%</b>；ModelArts MaaS DeepSeek 亦可用；六条分析策略全部跑通。</li>
+  <li><b>150 项</b>自动化测试通过；桌面与 390px 手机无横向溢出。</li>
+  <li>方案书、报名文字与实验 JSON 分开保存，便于复核。</li>
+</ul>
+</div>
+<div class="card blue">
+<h3>成本与资源控制</h3>
+<p>ECS 按量计费，MVP 保留最小可用规格；ModelArts 线上服务运行期间持续计费，设置自动停止并仅在测试时启动。 <b>2026-11 历史快照：</b>当月合计 ¥26.93，代金券抵扣 ¥26.93，现金支付 ¥0.00。分项为 ModelArts ¥8.48、ECS ¥15.30、EVS ¥2.93、OBS ¥0.13、OCR ¥0.08。 这是当时快照，不是实时账单；最终以费用中心与月结为准。USD 20 是预算上限，不是花费目标。</p>
+</div>
+</div>
+<h3>已知限制与改进路线</h3>
+<table class="table-tight">
+<thead><tr>
+<th>当前限制</th>
+<th>影响</th>
+<th>下一步</th>
+</tr></thead><tbody>
+<tr>
+<td>HTTP MVP，无账号体系</td>
+<td>不适合公网多人正式运营</td>
+<td>域名 + HTTPS + 登录 + 任务隔离</td>
+</tr>
+<tr>
+<td>Holdout 21 条，proxy labels</td>
+<td>统计功效与语义真实标注有限</td>
+<td>扩大未见集，增加人工逐帧标注与用户研究</td>
+</tr>
+<tr>
+<td><code>ai-led</code> 在 12 素材上赢 5 输 1，但其中 1 次画质余量仅 +0.3</td>
+<td>它是「看素材」的策略，不是无条件更好</td>
+<td>保持非默认；按素材类型选择性启用</td>
+</tr>
+<tr>
+<td>Target Size 为开发集实验</td>
+<td>尚非 unseen / ECS 泛化证据</td>
+<td>在 ECS 上重跑统一 Target Size benchmark</td>
+</tr>
+<tr>
+<td>快速模式覆盖率较低</td>
+<td>预览指标不代表全片逐帧质量</td>
+<td>比赛正式量测使用 full，并报告 coverage</td>
+</tr>
+<tr>
+<td>默认仍是 <code>features</code>，不是更强的 <code>ai-led</code></td>
+<td>用户拿不到理论最优体积</td>
+<td>需要更多素材证明稳定性后再切换</td>
+</tr>
+<tr>
+<td><b>已解决（v0.10.1）</b></td>
+<td>体积变大被判为成功；目标达标后画质失败不重编；错误信息泄漏路径；任务永不清理；不可用策略仍可选</td>
+<td>均已修复并有回归测试（150 项）</td>
+</tr>
+</tbody></table>
+<div class="grid-2">
+<div>
+<h3>团队协作与开源规范</h3>
+<p>分工：统筹与答辩、ModelArts 数据与训练、后端与 FFmpeg、前端与测试。引用素材保留来源与许可证；API Key 不进前端、截图或仓库。 AI 助手用于需求拆解、草稿与文档，实现与结果由团队复核；运行期模型输出标注 provider 与 modelId。 <b>竞争点：</b>不声称「AI 一定压得更小」，而是把内容风险、参数理由、真实编码与验证连成一条链。</p>
+</div>
+<div>
+<h3>主要证据文件</h3>
+<ol class="ref-list">
+  <li><b>data/benchmark-matrix-20261130.json</b> · 六策略 48 次对照原始记录</li>
+  <li>data/benchmark-holdout-modelarts.json · 未见集 21 条</li>
+  <li>data/benchmark-results-modelarts-v5-repeated.json · 开发集重复实验</li>
+  <li>data/target-size-benchmark.json · Target Size 控制实验</li>
+  <li>data/sensitivity/ 与 data/semantic-calibration/ · 敏感度与校准记录</li>
+  <li>data/modelarts/training-partial-finetune-v5-r2.json · 训练指标</li>
+  <li><b>docs/BENCHMARK-MATRIX.md</b> · 完整分析表</li>
+  <li>deploy/DEPLOYMENT-GUIDE.md · 部署指南</li>
+  <li>公网 /api/health 与 /api/jobs · 可实时复核</li>
+</ol>
+</div>
+</div>
+  <div class="footer"><span>SmartPress 智压 · 交付与路线图</span><span>10 / 10</span></div>
 </section>
 
 </body>

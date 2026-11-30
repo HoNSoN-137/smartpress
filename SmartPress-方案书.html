@@ -752,7 +752,7 @@
   </table>
 
   <div class="grid-3" style="margin-top:4mm">
-    <div class="card red"><h3><span class="dot"></span>结论一：翻转率 0 / 4</h3><p>按「先过画质门槛，再取更小字节」的字典序裁决，四条样片全部由 <code>features</code> 胜出，净收益 <b>0.00%</b>。因此<b>不实现双臂并行</b>——付出 1.2 倍算力换来 0 收益的事，不做。</p></div>
+    <div class="card red"><h3><span class="dot"></span>当时的结论：翻转率 0 / 4</h3><p>按「先过画质门槛，再取更小字节」的字典序裁决，四条样片全部由 <code>features</code> 胜出。<b>但这是 4 条素材的结果，后续被第 12 页的 12 素材实验修正</b>——所以这一页保留，作为「结论如何演进」的记录。</p></div>
     <div class="card blue"><h3><span class="dot blue"></span>结论二：语义层仍有价值，但不在体积</h3><p><code>v4-modelarts</code> 在四条样片上有三条与 <code>features</code> 逐字节相同，仅在 <code>h264-compat</code> 上产生 −1 CRF 的差异。语义层的价值在<b>内容风险解释与门控触发</b>，不在压缩收益。</p></div>
     <div class="card green"><h3><span class="dot green"></span>结论三：暗部低细节是固有边界</h3><p><code>notes8</code> 三臂全部未过 balanced 门槛。CRF 由 23 降到 21 只把 VMAF 从 85.3 拉到 87.0，边际收益接近零。系统已自动输出对应 limitation，建议改用「文件最小」目标。</p></div>
   </div>
@@ -781,34 +781,52 @@
 
 <!-- 10 / SIX-STRATEGY MATRIX -->
 <section class="page">
-  <div class="section-head"><div><div class="eyebrow">10 · 六策略对照</div><h2>第二次实验：补齐六条策略后，结论变了</h2></div><div class="section-no">10</div></div>
+  <div class="section-head"><div><div class="eyebrow">10 · 扩大样本后</div><h2>第三次实验：12 条素材正面单挑</h2></div><div class="section-no">10</div></div>
 
-  <div class="note" style="margin-top:0"><b>为什么会有第二次实验：</b>第一次只测了 3 条策略、1 个目标，样本太窄。补上另外 3 条策略和「画质优先」目标后，我们重新跑了 48 次（全部真实执行，没有模拟），发现<b>有一条策略确实能让文件更小且画质达标</b>。</div>
+  <div class="note warn" style="margin-top:0"><b>前两次实验的问题：样本太小。</b>第一次 4 条素材、3 条策略；第二次 4 条素材、6 条策略。都只有 4 条素材，结论容易翻车。<b>这次换 12 条差异更大的素材，只比两个策略</b>：默认的 <code>features</code> 和实验性的 <code>ai-led</code>。</div>
 
-  <p class="small">上次的结论是「AI 没有帮助」。这个结论<b>在当时的范围内是对的</b>，但范围扩大后不成立。我们不打算隐藏第一次的结果，因为「一个结论是怎么被自己的数据推翻的」，比一开始就报喜更可信。</p>
+  <p class="lead" style="margin-bottom:3mm">为什么只比两个？因为真正要回答的问题只有一个：<b>该不该把默认策略换掉。</b>把 6 条策略混在一起比，只会让结论更模糊。</p>
 
+  <h3 style="margin-top:4mm">12 条素材覆盖了什么</h3>
   <table class="table-tight">
-    <thead><tr><th>样片</th><th>目标</th><th>胜出策略</th><th class="r">胜出 B</th><th class="r">features B</th><th class="r">相对变化</th></tr></thead>
+    <thead><tr><th style="width:22%">素材</th><th>特征</th><th style="width:22%">素材</th><th>特征</th></tr></thead>
     <tbody>
-      <tr><td>bars8</td><td>balanced</td><td>features</td><td class="r">26,100</td><td class="r">26,100</td><td class="r">0.00%</td></tr>
-      <tr><td>bars8</td><td>quality</td><td><b>ai-led</b></td><td class="r">12,770</td><td class="r">12,775</td><td class="r">−0.04%</td></tr>
-      <tr><td>h264-compat</td><td>balanced</td><td><b>ai-led</b></td><td class="r">49,356</td><td class="r">58,617</td><td class="r"><b>−15.80%</b></td></tr>
-      <tr><td>h264-compat</td><td>quality</td><td>features</td><td class="r">72,614</td><td class="r">72,614</td><td class="r">0.00%</td></tr>
-      <tr><td>mandel8</td><td>balanced</td><td><b>ai-led</b></td><td class="r">3,933,153</td><td class="r">4,506,150</td><td class="r"><b>−12.72%</b></td></tr>
-      <tr><td>mandel8</td><td>quality</td><td>features</td><td class="r">7,224,593</td><td class="r">7,224,593</td><td class="r">0.00%</td></tr>
-      <tr><td>notes8</td><td>balanced</td><td>features</td><td class="r">17,668</td><td class="r">17,668</td><td class="r">0.00%</td></tr>
-      <tr><td>notes8</td><td>quality</td><td><b>ai-led</b></td><td class="r">979,019</td><td class="r">1,935,342</td><td class="r"><b>−49.41%</b></td></tr>
+      <tr><td><code>t01_text</code></td><td>矩形块模拟文字/UI，高边缘</td><td><code>t07_noise</code></td><td>854×480 强噪点</td></tr>
+      <tr><td><code>t02_bars</code></td><td>彩条，极低复杂度</td><td><code>t08_gradient</code></td><td>渐变 + 正弦纹理</td></tr>
+      <tr><td><code>t03_detail</code></td><td>Mandelbrot，无限细节</td><td><code>t09_hicode</code></td><td>720p 6 Mbps 高码率</td></tr>
+      <tr><td><code>t04_motion</code></td><td>全屏快速运动</td><td><code>t10_lowres</code></td><td>854×480 低分辨率</td></tr>
+      <tr><td><code>t05_dark</code></td><td>暗底微噪，低对比</td><td><code>t11_long</code></td><td>20 秒长片</td></tr>
+      <tr><td><code>t06_small</code></td><td>320×180 小尺寸</td><td><code>t12_1080p</code></td><td>1920×1080 高分辨率</td></tr>
     </tbody>
   </table>
 
-  <div class="grid-2" style="margin-top:4mm">
-    <div class="card blue"><h3><span class="dot blue"></span>赢在哪：把 CRF 推到门槛边缘</h3><p><code>ai-led</code> 不是「更懂内容」，而是把 CRF 推得比规则策略更高（<code>h264-compat</code> 26 vs 24、<code>mandel8</code> 25 vs 24），再靠画质门槛兜底。</p><p style="margin-bottom:0"><b>但直接和 <code>features</code> 对比，真实战绩是赢 2 次、平 1 次、输 3 次。</b>另有 2 个组合双方都没过门槛，无法比较。</p></div>
-    <div class="card red"><h3><span class="dot"></span>代价：稳定性不足</h3><p>两次真实胜利里，<code>mandel8</code> 的 VMAF 余量只有 <b>+1.46 分</b>，属于「刚好压线」。换素材、换编码器或换验证采样，很可能掉到门槛以下。</p><p style="margin-bottom:0"><b>它是一个更敢赌的策略，不是更强的策略。</b></p></div>
+  <h3 style="margin-top:4mm">正面结果：赢 5 / 平 4 / 输 1</h3>
+  <table class="table-tight">
+    <thead><tr><th>素材</th><th class="r">features</th><th class="r">ai-led</th><th class="r">差异</th><th class="r">ai-led 画质余量</th><th>判定</th></tr></thead>
+    <tbody>
+      <tr><td><code>t01_text</code></td><td class="r">99,890</td><td class="r">109,927</td><td class="r">+10.0%</td><td class="r">+7.6</td><td>ai-led 输</td></tr>
+      <tr><td><code>t02_bars</code></td><td class="r">25,875</td><td class="r">25,875</td><td class="r">0.0%</td><td class="r">+7.1</td><td>平</td></tr>
+      <tr><td><code>t03_detail</code></td><td class="r">4,454,640</td><td class="r">3,331,782</td><td class="r"><b>−25.2%</b></td><td class="r">+0.3</td><td>ai-led 赢（踩线）</td></tr>
+      <tr><td><code>t04_motion</code></td><td class="r">2,938,816</td><td class="r">2,938,816</td><td class="r">0.0%</td><td class="r">+6.5</td><td>平</td></tr>
+      <tr><td><code>t06_small</code></td><td class="r">58,617</td><td class="r">49,356</td><td class="r"><b>−15.8%</b></td><td class="r">+6.4</td><td>ai-led 赢</td></tr>
+      <tr><td><code>t08_gradient</code></td><td class="r">58,666</td><td class="r">51,738</td><td class="r"><b>−11.8%</b></td><td class="r">+2.6</td><td>ai-led 赢</td></tr>
+      <tr><td><code>t09_hicode</code></td><td class="r">3,700,524</td><td class="r">3,700,524</td><td class="r">0.0%</td><td class="r">+6.5</td><td>平</td></tr>
+      <tr><td><code>t10_lowres</code></td><td class="r">1,269,944</td><td class="r">1,127,116</td><td class="r"><b>−11.2%</b></td><td class="r">+7.1</td><td>ai-led 赢</td></tr>
+      <tr><td><code>t11_long</code></td><td class="r">7,514,353</td><td class="r">7,514,353</td><td class="r">0.0%</td><td class="r">+2.2</td><td>平</td></tr>
+      <tr><td><code>t12_1080p</code></td><td class="r">5,002,687</td><td class="r">4,396,380</td><td class="r"><b>−12.1%</b></td><td class="r">+5.1</td><td>ai-led 赢</td></tr>
+    </tbody>
+  </table>
+  <p class="tiny" style="margin-top:1mm;margin-bottom:0">另有 <code>t05_dark</code> 与 <code>t07_noise</code> 两条素材，双方都未过画质门槛，无法比较——这本身也是结论（见下）。中位差异 <b>−5.6%</b>。</p>
+
+  <div class="grid-3" style="margin-top:4mm">
+    <div class="card green"><h3><span class="dot green"></span>结论一：确实能省，而且不是偶然</h3><p>12 条素材里赢 5 次，省 11–25%，中位 <b>−5.6%</b>。其中 4 次的画质余量在 <b>+2.6 到 +7.1</b> 之间，属于健康范围，不是靠踩线取胜。</p></div>
+    <div class="card blue"><h3><span class="dot blue"></span>结论二：它不是「更懂内容」</h3><p>它做的事是<b>敢把 CRF 拧得更紧</b>（<code>t12_1080p</code> 26 vs 25、<code>t03_detail</code> 26 vs 24），再靠画质门槛兜底。反过来 <code>t01_text</code> 上它给了 CRF 22（比默认的 24 更保守），结果文件反而大了 10%。</p></div>
+    <div class="card red"><h3><span class="dot"></span>结论三：仍有 1 次靠踩线</h3><p><code>t03_detail</code> 省了 25.2%，但画质只剩 <b>+0.3 分</b>余量。换个验证采样方式或换台设备，很可能就掉到门槛下。<b>这是它的固有风险，不是偶发。</b></p></div>
   </div>
 
-  <div class="note warn" style="margin-top:4mm"><b>「4/8 翻转」这个说法要打折：</b>其中 2 个站不住——<code>bars8</code> 只差 5 字节（噪声），<code>notes8</code> 双方都没过门槛（比烂）。<b>真正有价值的只有 <code>h264-compat</code> −15.8% 和 <code>mandel8</code> −12.7%，后者画质余量仅 1.46 分。</b>4 条素材、2 次真赢，不足以支撑「换默认」：一旦踩线，用户拿到「更小但看不清」的文件更糟。<b>取舍是：默认用稳的，把激进的那个留在高级设置。</b>完整数据见 <code>docs/BENCHMARK-MATRIX.md</code>。</div>
+  <div class="note warn" style="margin-top:4mm"><b>所以默认策略仍然不改。</b>理由是：赢的 5 次里有 1 次靠踩线、输的 1 次大了 10%，<b>说明它不是一个「无条件更好」的策略，而是一个「看素材」的策略</b>。把它设为默认，等于让所有用户替这个不确定性买单。当前做法：默认用稳的，把 <code>ai-led</code> 留在高级设置里，谁需要谁自己选。完整 24 条记录见 <code>data/benchmark-head2head-20261130.json</code>。</div>
 
-  <div class="footer"><span><b>SmartPress 智压</b> · 六策略对照</span><span>12 / 13</span></div>
+  <div class="footer"><span><b>SmartPress 智压</b> · 12 素材单挑</span><span>12 / 13</span></div>
 </section>
 
 <!-- 11 / DEPLOYMENT / ROADMAP -->
@@ -841,7 +859,7 @@
     <tbody>
       <tr><td>HTTP MVP，无账号体系</td><td>不适合公网多人正式运营</td><td>域名 + HTTPS + 登录 + 任务隔离</td></tr>
       <tr><td>Holdout 21 条，proxy labels</td><td>统计功效与语义真实标注有限</td><td>扩大未见集，增加人工逐帧标注与用户研究</td></tr>
-      <tr><td><code>ai-led</code> 在 8 个组合中赢 4 个，但 2 次余量不足 2 分</td><td>胜出不稳定，样本放大后可能回退</td><td>不急于改成默认策略；先扩大素材量验证</td></tr>
+      <tr><td><code>ai-led</code> 在 12 素材上赢 5 输 1，但其中 1 次画质余量仅 +0.3</td><td>它是「看素材」的策略，不是无条件更好</td><td>保持非默认；按素材类型选择性启用</td></tr>
       <tr><td>Target Size 为开发集实验</td><td>尚非 unseen / ECS 泛化证据</td><td>在 ECS 上重跑统一 Target Size benchmark</td></tr>
       <tr><td>快速模式覆盖率较低</td><td>预览指标不代表全片逐帧质量</td><td>比赛正式量测使用 full，并报告 coverage</td></tr>
       <tr><td>默认仍是 <code>features</code>，不是更强的 <code>ai-led</code></td><td>用户拿不到理论最优体积</td><td>需要更多素材证明稳定性后再切换</td></tr>

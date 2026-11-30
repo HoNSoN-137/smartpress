@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1200px;
+    padding: 40px 44px 36px;
+    background: #f4f3f1;
+    font-family: "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", Arial, sans-serif;
+    color: #1a1d21;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; }
+
+  /* ---------- 页头 ---------- */
+  header { margin-bottom: 26px; }
+  .kicker {
+    font-size: 13px; font-weight: 600; letter-spacing: 2.4px;
+    color: #8a8f98; text-transform: uppercase; margin-bottom: 14px;
+  }
+  h1 {
+    font-size: 56px; font-weight: 800; letter-spacing: -1.8px;
+    line-height: 1.06; margin-bottom: 16px;
+  }
+  h1 em { font-style: normal; color: #e8601c; }
+  .sub {
+    font-size: 20px; color: #5c6270; line-height: 1.5;
+  }
+  .sub b { color: #1a1d21; font-weight: 700; }
+  .rule {
+    height: 5px; margin-top: 20px;
+    background: linear-gradient(90deg, #e8601c 0%, #e8601c 42%, #1a1d21 42%, #1a1d21 100%);
+  }
+
+  /* ---------- 通用卡片 ---------- */
+  .stage {
+    background: #fff;
+    border: 1.5px solid #dcdad5;
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-bottom: 12px;
+    position: relative;
+  }
+  .stage.shared { background: #fbfaf8; }
+  .badge {
+    position: absolute; top: -15px; left: 26px;
+    width: 46px; height: 46px; border-radius: 50%;
+    background: #e8601c; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 19px; font-weight: 800;
+  }
+  .badge.grey { background: #6b7280; }
+  .badge.green { background: #0f7a5a; }
+  .stage-head {
+    display: flex; align-items: baseline; gap: 14px; margin-bottom: 4px;
+  }
+  .stage-head h2 { font-size: 25px; font-weight: 800; letter-spacing: -.5px; }
+  .stage-head .tag {
+    font-size: 11px; font-weight: 700; letter-spacing: 1.4px;
+    color: #9aa0aa; text-transform: uppercase;
+  }
+  .stage-body { margin-top: 13px; }
+
+  /* ---------- 抽帧 ---------- */
+  .sample-row { display: flex; align-items: center; gap: 28px; }
+  .film {
+    display: flex; gap: 5px; padding: 12px;
+    border: 2px solid #1a1d21; border-radius: 9px; background: #fff;
+  }
+  .film i {
+    display: block; width: 15px; height: 34px;
+    background: linear-gradient(180deg, #ffd9c2 0%, #ffb98e 100%);
+    border-radius: 2px;
+  }
+  .film i:nth-child(3n) { background: linear-gradient(180deg, #c9e6ff 0%, #9dcbf4 100%); }
+  .arrow-r { font-size: 26px; color: #b8bcc4; }
+  .chip {
+    display: inline-block; padding: 7px 14px; border-radius: 20px;
+    font-size: 14px; font-weight: 600;
+    font-family: "SF Mono", Menlo, monospace;
+  }
+  .chip.a { background: #fdece2; color: #b8460f; }
+  .chip.b { background: #e8f0fb; color: #2a5aa8; }
+  .chip.c { background: #eaf4fd; color: #1f6fb2; }
+  .side-note { margin-left: auto; text-align: right; font-size: 13px; color: #8a8f98; line-height: 1.6; }
+  .side-note b { display: block; font-size: 21px; color: #e8601c; font-weight: 800; letter-spacing: -.4px; }
+
+  /* ---------- 分歧 ---------- */
+  .fork-label {
+    text-align: center; font-size: 13px; font-weight: 700; letter-spacing: 2px;
+    color: #8a8f98; text-transform: uppercase; margin: 16px 0 11px;
+    position: relative;
+  }
+  .fork-label::before, .fork-label::after {
+    content: ''; position: absolute; top: 50%; width: 38%; height: 1.5px; background: #d8d6d1;
+  }
+  .fork-label::before { left: 0; }
+  .fork-label::after { right: 0; }
+
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .col {
+    border-radius: 16px; padding: 18px 20px 16px; position: relative;
+    border: 2px solid;
+  }
+  .col.rule-based { border-color: #2a5aa8; background: #f7faff; }
+  .col.ai-based   { border-color: #0f7a5a; background: #f5fbf8; }
+  .col-head { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; }
+  .col-head .code {
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 20px; font-weight: 800;
+  }
+  .rule-based .col-head .code { color: #2a5aa8; }
+  .ai-based   .col-head .code { color: #0f7a5a; }
+  .col-head .cn { font-size: 15px; color: #5c6270; font-weight: 600; }
+  .col-sub {
+    font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase;
+    font-weight: 700; margin-bottom: 16px;
+  }
+  .rule-based .col-sub { color: #7d9dd0; }
+  .ai-based   .col-sub { color: #6fb89e; }
+
+  .vstep {
+    background: #fff; border: 1.5px solid #dcdad5; border-radius: 10px;
+    padding: 12px 14px; font-size: 16px; line-height: 1.4;
+  }
+  .vstep b { font-weight: 700; }
+  .vstep .sm { display: block; font-size: 13px; color: #8a8f98; margin-top: 5px; line-height: 1.6; }
+  .rule-based .vstep { border-color: #c3d5ef; }
+  .ai-based   .vstep { border-color: #bfdfd1; }
+  .down { text-align: center; color: #b8bcc4; font-size: 17px; line-height: 1; padding: 5px 0; }
+
+  .formula {
+    margin-top: 11px; padding: 12px 14px; border-radius: 10px;
+    font-family: "SF Mono", Menlo, monospace; font-size: 15px; font-weight: 700;
+  }
+  .rule-based .formula { background: #e8f0fb; color: #22508f; }
+  .ai-based   .formula { background: #e2f4ec; color: #0b5f45; }
+
+  /* 关键差异条 */
+  .diff {
+    margin-top: 11px; padding: 12px 14px; border-radius: 10px;
+    font-size: 14px; line-height: 1.5;
+  }
+  .rule-based .diff { background: #eef4ff; border-left: 4px solid #2a5aa8; }
+  .ai-based   .diff { background: #ecf8f2; border-left: 4px solid #0f7a5a; }
+  .diff b { font-weight: 800; }
+
+  /* ---------- 汇合 ---------- */
+  .merge {
+    text-align: center; padding: 11px 0 8px; font-size: 13px;
+    font-weight: 700; letter-spacing: 2px; color: #8a8f98; text-transform: uppercase;
+  }
+
+  /* ---------- 验证 ---------- */
+  .verify-row { display: flex; align-items: center; gap: 14px; }
+  .cpu-box {
+    width: 74px; height: 74px; border: 2.5px solid #0f7a5a; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 800; color: #0f7a5a; background: #f0faf6;
+    letter-spacing: .5px; flex-shrink: 0;
+  }
+  .metric {
+    flex: 1; border: 1.5px solid #dcdad5; border-radius: 10px; padding: 11px 13px;
+    background: #fff; text-align: center;
+  }
+  .metric .k { font-size: 12px; color: #8a8f98; font-weight: 700; letter-spacing: .6px; }
+  .metric .v { font-size: 15px; font-weight: 800; margin-top: 5px; }
+  .metric .v.pass { color: #0f7a5a; }
+  .metric .v.fail { color: #c0392b; }
+
+  /* ---------- 底部结论条 ---------- */
+  .banner {
+    margin-top: 20px; background: #1c2226; border-radius: 12px;
+    padding: 26px 32px; display: flex; align-items: center; gap: 24px;
+  }
+  .banner .mark { width: 7px; height: 62px; background: #e8601c; border-radius: 4px; flex-shrink: 0; }
+  .banner h3 { font-size: 24px; font-weight: 800; color: #fff; letter-spacing: -.3px; white-space: nowrap; }
+  .banner p { font-size: 17px; color: #cdd2d8; line-height: 1.75; }
+  .banner p b { color: #fff; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="kicker">SmartPress / Two Decision Paths</div>
+  <h1>兩條路，差別只在<em>誰拍板</em></h1>
+  <p class="sub">抽幀、編碼、驗證三步完全一樣。<b>唯一差別是「用多少 CRF」這個決定由誰做</b>：程式照規則表，還是大模型直接報數。</p>
+  <div class="rule"></div>
+</header>
+
+<!-- 共用：抽帧 -->
+<section class="stage shared">
+  <div class="badge grey">1</div>
+  <div class="stage-head">
+    <h2>抽樣本幀</h2>
+    <span class="tag">Shared · ECS Frame Sampling</span>
+  </div>
+  <div class="stage-body sample-row">
+    <div class="film"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <span class="arrow-r">→</span>
+    <div>
+      <span class="chip a">JPEG frame</span>
+      <span class="chip b">抽 1–3 幀</span>
+      <span class="chip c">兩條路都用同一批幀</span>
+    </div>
+    <div class="side-note"><b>ECS</b>只負責抽幀</div>
+  </div>
+</section>
+
+<div class="merge">↓　到這裡為止，兩條路完全相同　↓</div>
+
+<!-- 分歧 -->
+<div class="fork-label">Decision Fork · 決策方式分岔</div>
+
+<div class="cols">
+  <!-- 左：features -->
+  <div class="col rule-based">
+    <div class="col-head">
+      <span class="code mono">features</span>
+      <span class="cn">規則表</span>
+    </div>
+    <div class="col-sub">Rule-based · 程式算，程式決定</div>
+
+    <div class="vstep">
+      <b>① 量 6 個客觀數字</b>
+      <span class="sm">FFmpeg 算，不花雲端費用</span>
+    </div>
+    <div class="down">↓</div>
+    <div class="vstep">
+      <b>② 查寫死的規則表</b>
+      <span class="sm">文字多 → CRF 減 2　·　紋理複雜 → CRF 減 1<br>暗部多 → CRF 減 1　·　運動大 → CRF 加 1</span>
+    </div>
+    <div class="down">↓</div>
+    <div class="vstep">
+      <b>③ 算出 CRF</b>
+      <span class="sm">夾在 16–30 之間</span>
+    </div>
+
+    <div class="formula">CRF = 基準 + 各項加減</div>
+
+    <div class="diff">
+      <b>特點：</b>每次結果完全一樣，每個數字都追得到原因。
+    </div>
+  </div>
+
+  <!-- 右：ai-led -->
+  <div class="col ai-based">
+    <div class="col-head">
+      <span class="code mono">ai-led</span>
+      <span class="cn">AI 拍板</span>
+    </div>
+    <div class="col-sub">Model-decided · 大模型直接報數</div>
+
+    <div class="vstep">
+      <b>① 把幀送給大模型</b>
+      <span class="sm">附一段指令：「你是壓縮決策模型」</span>
+    </div>
+    <div class="down">↓</div>
+    <div class="vstep">
+      <b>② 模型看圖，自己報數字</b>
+      <span class="sm">返回 JSON：<code class="mono">{ "crf": 26, "preset": "medium" }</code></span>
+    </div>
+    <div class="down">↓</div>
+    <div class="vstep">
+      <b>③ 系統只檢查合法性</b>
+      <span class="sm">26 在 16–30 內 → 採用<br>超出範圍 → 退回</span>
+    </div>
+
+    <div class="formula">CRF = AI 說的數字</div>
+
+    <div class="diff">
+      <b>特點：</b>更敢壓，但每次可能不同，理由只能引用模型的話。
+    </div>
+  </div>
+</div>
+
+<div class="merge">↓　拿到 CRF 之後，兩條路又合流　↓</div>
+
+<!-- 共用：编码验证 -->
+<section class="stage shared">
+  <div class="badge green">2</div>
+  <div class="stage-head">
+    <h2>FFmpeg 編碼與閉環驗證</h2>
+    <span class="tag">Shared · CPU Encode + SSIM / VMAF / Size</span>
+  </div>
+  <div class="stage-body verify-row">
+    <div class="cpu-box">CPU</div>
+    <span class="arrow-r">→</span>
+    <div class="metric">
+      <div class="k">MP4 輸出</div>
+      <div class="v">真實位元組</div>
+    </div>
+    <div class="metric">
+      <div class="k">SSIM</div>
+      <div class="v pass">≥ 0.97</div>
+    </div>
+    <div class="metric">
+      <div class="k">VMAF</div>
+      <div class="v pass">≥ 90</div>
+    </div>
+    <div class="metric">
+      <div class="k">判定</div>
+      <div class="v pass">PASS</div>
+    </div>
+    <div class="metric">
+      <div class="k">未過</div>
+      <div class="v fail">FAIL → 重編一次</div>
+    </div>
+  </div>
+</section>
+
+<!-- 底部结论 -->
+<div class="banner">
+  <div class="mark"></div>
+  <h3>誰決定 CRF</h3>
+  <p><b>features</b> 讓程式照規則表算，穩定、可復現、可解釋。<br>
+     <b>ai-led</b> 讓大模型直接報，更敢壓，但可能踩線、結果不固定。<br>
+     <b>其餘五條策略都在「AI 判斷內容、程式決定參數」這一側。</b></p>
+</div>
+
+</body>
+</html>

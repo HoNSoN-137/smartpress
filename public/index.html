@@ -171,7 +171,8 @@
 
               <label class="select-label strategy-field" for="strategy">
                 <span data-i18n="strategy.label">AI 分析与决策方式（默认内容特征）</span>
-                <select id="strategy" name="strategy">
+                <!-- 保留原生 select 作为数据源与可访问性兜底，视觉上由卡片接管 -->
+                <select id="strategy" name="strategy" class="visually-hidden-select">
                   <option value="features" data-i18n="strategy.features">v4 内容特征策略</option>
                   <option value="edu-only" data-i18n="strategy.eduOnly">多模态 VLM 语义策略（按需）</option>
                   <option value="ai-led" data-i18n="strategy.aiLed">多模态 VLM AI 主导决策（实验）</option>
@@ -179,6 +180,97 @@
                   <option value="modelarts-only" data-i18n="strategy.modelartsOnly">ModelArts-only 语义策略</option>
                   <option value="modelarts-edu" data-i18n="strategy.modelartsEdu">ModelArts＋多模态 VLM 深度分析</option>
                 </select>
+
+                <div class="strategy-pick-grid" id="strategy-pick-grid" role="radiogroup" aria-label="AI 分析与决策方式">
+                  <label class="strategy-pick" data-strategy-pick="features">
+                    <input type="radio" name="strategyPick" value="features" checked>
+                    <div class="strategy-pick-body">
+                      <div class="strategy-pick-head">
+                        <strong data-i18n="strategy.features">v4 内容特征策略</strong>
+                        <span class="strategy-badge" data-i18n="strategyPick.recommended">推荐</span>
+                      </div>
+                      <p class="strategy-pick-desc" data-i18n="strategyPick.featuresDesc">量 6 项客观特征，按固定规则选参数。同一素材的结果每次都一样。</p>
+                      <div class="strategy-meta">
+                        <span data-i18n="strategyPick.fast">约 10 秒</span>
+                        <span data-i18n="strategyPick.noCloud">无需云端</span>
+                        <span data-i18n="strategyPick.reproducible">完全可复现</span>
+                      </div>
+                    </div>
+                  </label>
+
+                  <label class="strategy-pick" data-strategy-pick="v4-modelarts">
+                    <input type="radio" name="strategyPick" value="v4-modelarts">
+                    <div class="strategy-pick-body">
+                      <div class="strategy-pick-head">
+                        <strong data-i18n="strategy.v4Modelarts">v4＋ModelArts 混合策略</strong>
+                      </div>
+                      <p class="strategy-pick-desc" data-i18n="strategyPick.v4ModelartsDesc">在 v4 基础上加内容分类（录屏／夜景／人像），仅在与实测一致时微调。</p>
+                      <div class="strategy-meta">
+                        <span data-i18n="strategyPick.fast">约 11 秒</span>
+                        <span data-i18n="strategyPick.needsModelArts">需 ModelArts</span>
+                      </div>
+                    </div>
+                  </label>
+
+                  <label class="strategy-pick" data-strategy-pick="modelarts-only">
+                    <input type="radio" name="strategyPick" value="modelarts-only">
+                    <div class="strategy-pick-body">
+                      <div class="strategy-pick-head">
+                        <strong data-i18n="strategy.modelartsOnly">ModelArts-only 语义策略</strong>
+                      </div>
+                      <p class="strategy-pick-desc" data-i18n="strategyPick.modelartsOnlyDesc">只用内容分类决定参数，刻意不使用实测特征，用于对照实验。</p>
+                      <div class="strategy-meta">
+                        <span data-i18n="strategyPick.fast">约 10 秒</span>
+                        <span data-i18n="strategyPick.needsModelArts">需 ModelArts</span>
+                      </div>
+                    </div>
+                  </label>
+
+                  <label class="strategy-pick" data-strategy-pick="modelarts-edu">
+                    <input type="radio" name="strategyPick" value="modelarts-edu">
+                    <div class="strategy-pick-body">
+                      <div class="strategy-pick-head">
+                        <strong data-i18n="strategy.modelartsEdu">ModelArts＋多模态 VLM 深度分析</strong>
+                      </div>
+                      <p class="strategy-pick-desc" data-i18n="strategyPick.modelartsEduDesc">分类信心不足时再调用 VLM 深析，按需付费；画质最保守。</p>
+                      <div class="strategy-meta">
+                        <span data-i18n="strategyPick.slow">约 19 秒</span>
+                        <span data-i18n="strategyPick.needsBoth">需 ModelArts＋VLM</span>
+                      </div>
+                    </div>
+                  </label>
+
+                  <label class="strategy-pick" data-strategy-pick="edu-only">
+                    <input type="radio" name="strategyPick" value="edu-only">
+                    <div class="strategy-pick-body">
+                      <div class="strategy-pick-head">
+                        <strong data-i18n="strategy.eduOnly">多模态 VLM 语义策略（按需）</strong>
+                      </div>
+                      <p class="strategy-pick-desc" data-i18n="strategyPick.eduOnlyDesc">只让 VLM 判断内容类型，参数仍由规则表决定。</p>
+                      <div class="strategy-meta">
+                        <span data-i18n="strategyPick.slow">约 18 秒</span>
+                        <span data-i18n="strategyPick.needsVlm">需 VLM</span>
+                      </div>
+                    </div>
+                  </label>
+
+                  <label class="strategy-pick strategy-pick-aggressive" data-strategy-pick="ai-led">
+                    <input type="radio" name="strategyPick" value="ai-led">
+                    <div class="strategy-pick-body">
+                      <div class="strategy-pick-head">
+                        <strong data-i18n="strategy.aiLed">多模态 VLM AI 主导决策</strong>
+                        <span class="strategy-badge strategy-badge-warn" data-i18n="strategyPick.aggressive">激进</span>
+                      </div>
+                      <p class="strategy-pick-desc" data-i18n="strategyPick.aiLedDesc">由 VLM 直接给出 CRF 与 preset，体积最小，但画质余量最窄。</p>
+                      <div class="strategy-meta">
+                        <span data-i18n="strategyPick.slowest">约 21 秒</span>
+                        <span data-i18n="strategyPick.needsVlm">需 VLM</span>
+                        <span data-i18n="strategyPick.tightest">画质余量最低</span>
+                      </div>
+                    </div>
+                  </label>
+                </div>
+
                 <small id="strategy-status">正在检查 ModelArts 服务状态…</small>
               </label>
 

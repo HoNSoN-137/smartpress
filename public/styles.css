@@ -168,6 +168,48 @@ legend, .select-label > span { display: block; margin-bottom: 11px; font-size: 1
 .codec-play-status.failure { color: var(--accent-dark); }
 .codec-pick-note { display: block; margin-top: 9px; color: var(--muted); font-size: 9.5px; line-height: 1.5; }
 .codec-pick-note.invalid { color: var(--accent-dark); font-weight: 700; }
+
+/* 策略卡片：把六条分析路径连同代价一起摊开 */
+.visually-hidden-select {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.strategy-pick-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 9px; }
+.strategy-pick { position: relative; cursor: pointer; }
+.strategy-pick input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.strategy-pick-body {
+  height: 100%; padding: 11px 12px; display: flex; flex-direction: column; gap: 6px;
+  border: 1px solid var(--line); border-radius: 11px; background: white; transition: .16s ease;
+}
+.strategy-pick:hover .strategy-pick-body { border-color: #c6cfdd; }
+.strategy-pick input:checked + .strategy-pick-body {
+  border-color: var(--accent); background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent), 0 6px 14px rgba(230,70,79,.06);
+}
+.strategy-pick input:focus-visible + .strategy-pick-body { outline: 3px solid rgba(49,95,210,.25); outline-offset: 2px; }
+.strategy-pick.is-disabled { cursor: not-allowed; }
+.strategy-pick.is-disabled .strategy-pick-body { opacity: .45; background: var(--soft); border-style: dashed; }
+.strategy-pick.is-disabled:hover .strategy-pick-body { border-color: var(--line); }
+.strategy-pick-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.strategy-pick-head strong { font-size: 11px; line-height: 1.3; }
+.strategy-badge {
+  flex: none; padding: 1px 6px; border-radius: 20px; font-size: 8px; font-weight: 760;
+  color: var(--accent-dark); background: var(--accent-soft); border: 1px solid rgba(230,70,79,.28);
+}
+.strategy-pick input:checked + .strategy-pick-body .strategy-badge { background: white; }
+.strategy-badge-warn { color: var(--amber); background: #fffaf0; border-color: rgba(169,102,13,.3); }
+.strategy-pick-desc { margin: 0; color: var(--muted); font-size: 9px; line-height: 1.5; }
+.strategy-meta { margin-top: auto; display: flex; flex-wrap: wrap; gap: 4px; }
+.strategy-meta span {
+  padding: 1px 5px; border-radius: 4px; font-size: 8px; font-weight: 700;
+  color: var(--muted); background: var(--soft); border: 1px solid var(--line);
+}
+.strategy-pick input:checked + .strategy-pick-body .strategy-meta span { background: white; }
+.strategy-pick-aggressive input:checked + .strategy-pick-body {
+  border-color: var(--amber); background: #fffaf0;
+  box-shadow: inset 0 0 0 1px var(--amber), 0 6px 14px rgba(169,102,13,.08);
+}
+.strategy-pick-aggressive .strategy-meta span:last-child { color: var(--amber); border-color: rgba(169,102,13,.3); }
 .select-label select, .target-size-control input { width: 100%; height: 44px; padding: 0 13px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); background: white; outline: none; transition: .15s ease; }
 .select-label select:focus, .target-size-control input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(49,95,210,.1); }
 .target-size-field { margin-top: 17px; }
@@ -418,6 +460,7 @@ footer { padding: 25px; color: var(--subtle); font-size: 8px; letter-spacing: .7
   .codec-check-card { display: block; }
   .codec-check-card p { min-height: 0; margin: 12px 0; }
   .codec-pick-grid { grid-template-columns: 1fr; }
+  .strategy-pick-grid { grid-template-columns: 1fr; }
   .codec-preview { margin-top: 4px; }
   .codec-guide { grid-template-columns: 1fr; }
 }

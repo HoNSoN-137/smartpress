@@ -74,9 +74,26 @@ const I18N = {
     'qualityMode.full': '完整（比赛证据）',
     'qualityMode.hint': '快速模式采用较短均匀片段，VMAF 每 2 帧计算；完整模式保留 6 × 30 秒精细验证。',
     'strategy.label': 'AI 分析与决策方式（默认内容特征）',
+    'strategyPick.recommended': '推荐',
+    'strategyPick.aggressive': '激进',
+    'strategyPick.featuresDesc': '量 6 项客观特征，按固定规则选参数。同一素材的结果每次都一样。',
+    'strategyPick.v4ModelartsDesc': '在 v4 基础上加内容分类（录屏／夜景／人像），仅在与实测一致时微调。',
+    'strategyPick.modelartsOnlyDesc': '只用内容分类决定参数，刻意不使用实测特征，用于对照实验。',
+    'strategyPick.modelartsEduDesc': '分类信心不足时再调用 VLM 深析，按需付费；画质最保守。',
+    'strategyPick.eduOnlyDesc': '只让 VLM 判断内容类型，参数仍由规则表决定。',
+    'strategyPick.aiLedDesc': '由 VLM 直接给出 CRF 与 preset，体积最小，但画质余量最窄。',
+    'strategyPick.fast': '约 10 秒',
+    'strategyPick.slow': '约 18–19 秒',
+    'strategyPick.slowest': '约 21 秒',
+    'strategyPick.noCloud': '无需云端',
+    'strategyPick.needsModelArts': '需 ModelArts',
+    'strategyPick.needsVlm': '需 VLM',
+    'strategyPick.needsBoth': '需 ModelArts＋VLM',
+    'strategyPick.reproducible': '完全可复现',
+    'strategyPick.tightest': '画质余量最低',
     'strategy.features': 'v4 内容特征策略',
     'strategy.eduOnly': '{provider} 语义策略（按需）',
-    'strategy.aiLed': '{provider} AI 主导决策（实验）',
+    'strategy.aiLed': '{provider} AI 主导决策',
     'strategy.v4Modelarts': 'v4＋ModelArts 混合策略',
     'strategy.modelartsOnly': 'ModelArts-only 语义策略',
     'strategy.modelartsEdu': 'ModelArts＋{provider} 深度分析',
@@ -435,9 +452,26 @@ const I18N = {
     'qualityMode.full': '完整（比賽證據）',
     'qualityMode.hint': '快速模式採用較短均勻片段，VMAF 每 2 幀計算；完整模式保留 6 × 30 秒精細驗證。',
     'strategy.label': 'AI 分析與決策方式（預設內容特徵）',
+    'strategyPick.recommended': '推薦',
+    'strategyPick.aggressive': '激進',
+    'strategyPick.featuresDesc': '量 6 項客觀特徵，按固定規則選參數。同一素材的結果每次都一樣。',
+    'strategyPick.v4ModelartsDesc': '在 v4 基礎上加內容分類（錄屏／夜景／人像），僅在與實測一致時微調。',
+    'strategyPick.modelartsOnlyDesc': '只用內容分類決定參數，刻意不使用實測特徵，用於對照實驗。',
+    'strategyPick.modelartsEduDesc': '分類信心不足時再調用 VLM 深析，按需付費；畫質最保守。',
+    'strategyPick.eduOnlyDesc': '只讓 VLM 判斷內容類型，參數仍由規則表決定。',
+    'strategyPick.aiLedDesc': '由 VLM 直接給出 CRF 與 preset，體積最小，但畫質餘量最窄。',
+    'strategyPick.fast': '約 10 秒',
+    'strategyPick.slow': '約 18–19 秒',
+    'strategyPick.slowest': '約 21 秒',
+    'strategyPick.noCloud': '無需雲端',
+    'strategyPick.needsModelArts': '需 ModelArts',
+    'strategyPick.needsVlm': '需 VLM',
+    'strategyPick.needsBoth': '需 ModelArts＋VLM',
+    'strategyPick.reproducible': '完全可重現',
+    'strategyPick.tightest': '畫質餘量最低',
     'strategy.features': 'v4 內容特徵策略',
     'strategy.eduOnly': '{provider} 語義策略（按需）',
-    'strategy.aiLed': '{provider} AI 主導決策（實驗）',
+    'strategy.aiLed': '{provider} AI 主導決策',
     'strategy.v4Modelarts': 'v4＋ModelArts 混合策略',
     'strategy.modelartsOnly': 'ModelArts-only 語義策略',
     'strategy.modelartsEdu': 'ModelArts＋{provider} 深度分析',
@@ -796,9 +830,26 @@ const I18N = {
     'qualityMode.full': 'Full (competition evidence)',
     'qualityMode.hint': 'Fast uses shorter uniform samples and VMAF every second frame. Full keeps up to 6 × 30-second detailed verification.',
     'strategy.label': 'AI analysis and decision mode (content features by default)',
+    'strategyPick.recommended': 'Recommended',
+    'strategyPick.aggressive': 'Aggressive',
+    'strategyPick.featuresDesc': 'Measures six objective features and picks parameters by fixed rules. Same input, same output, every time.',
+    'strategyPick.v4ModelartsDesc': 'Adds content classification (screen, night, portrait) on top of v4, adjusting only when it agrees with measurements.',
+    'strategyPick.modelartsOnlyDesc': 'Uses content classification alone, deliberately ignoring measured features. A control condition.',
+    'strategyPick.modelartsEduDesc': 'Calls the VLM only when classification confidence is low. Most conservative on quality.',
+    'strategyPick.eduOnlyDesc': 'The VLM names the content type; the rule table still decides the parameters.',
+    'strategyPick.aiLedDesc': 'The VLM returns CRF and preset directly. Smallest files, narrowest quality margin.',
+    'strategyPick.fast': '~10 s',
+    'strategyPick.slow': '~18-19 s',
+    'strategyPick.slowest': '~21 s',
+    'strategyPick.noCloud': 'No cloud',
+    'strategyPick.needsModelArts': 'Needs ModelArts',
+    'strategyPick.needsVlm': 'Needs VLM',
+    'strategyPick.needsBoth': 'ModelArts + VLM',
+    'strategyPick.reproducible': 'Reproducible',
+    'strategyPick.tightest': 'Tightest margin',
     'strategy.features': 'v4 content-feature strategy',
     'strategy.eduOnly': '{provider} semantic strategy (on demand)',
-    'strategy.aiLed': '{provider} AI-led decision mode (experimental)',
+    'strategy.aiLed': '{provider} AI-led decision mode',
     'strategy.v4Modelarts': 'v4 + ModelArts hybrid strategy',
     'strategy.modelartsOnly': 'ModelArts-only semantic strategy',
     'strategy.modelartsEdu': 'ModelArts + {provider} deep analysis',
@@ -1360,6 +1411,42 @@ function refreshSubmitState() {
 
 fileInput.addEventListener('change', () => setFile(fileInput.files[0]));
 strategySelect.addEventListener('change', refreshSubmitState);
+
+// 策略卡片：视觉层是卡片，数据源仍是 hidden select。
+// 双向同步，避免改动既有逻辑（strategyAvailable / 提交参数 / health 禁用）。
+function syncStrategyCards() {
+  const grid = document.getElementById('strategy-pick-grid');
+  if (!grid) return;
+  const current = strategySelect.value;
+  for (const card of grid.querySelectorAll('[data-strategy-pick]')) {
+    const input = card.querySelector('input');
+    const on = card.dataset.strategyPick === current;
+    if (input && input.checked !== on) input.checked = on;
+    card.classList.toggle('is-disabled', input ? input.disabled : false);
+    const option = strategySelect.querySelector(`option[value="${card.dataset.strategyPick}"]`);
+    // 不可用时把原因挂到卡片上，用户不用猜为什么点不动。
+    card.title = option && option.disabled ? (option.title || '') : '';
+  }
+}
+
+function setupStrategyCards() {
+  const grid = document.getElementById('strategy-pick-grid');
+  if (!grid) return;
+
+  for (const input of grid.querySelectorAll('input[name="strategyPick"]')) {
+    input.addEventListener('change', () => {
+      if (input.disabled) return;
+      strategySelect.value = input.value;
+      strategySelect.dispatchEvent(new Event('change', { bubbles: true }));
+      syncStrategyCards();
+    });
+  }
+  // select 被程序改动（健康检查禁用、默认值变化）时，卡片跟随。
+  strategySelect.addEventListener('change', syncStrategyCards);
+  syncStrategyCards();
+}
+
+setupStrategyCards();
 if (codecPickGrid) {
   for (const input of codecPickGrid.querySelectorAll('input[name="codec"]')) {
     input.addEventListener('change', () => {
@@ -2271,7 +2358,14 @@ async function loadHealth() {
       const available = strategyAvailable(option.value);
       option.disabled = !available;
       option.title = available ? '' : strategyUnavailableReason(option.value);
+      // 卡片上的 radio 也要一起禁用，否则视觉上仍可点。
+      const cardInput = document.querySelector(`input[name="strategyPick"][value="${option.value}"]`);
+      if (cardInput) {
+        cardInput.disabled = !available;
+        cardInput.closest('[data-strategy-pick]')?.classList.toggle('is-disabled', !available);
+      }
     });
+    syncStrategyCards();
     if (health.quality?.defaultMode === 'fast' || health.quality?.defaultMode === 'full') {
       qualityModeSelect.value = health.quality.defaultMode;
     }
@@ -2293,6 +2387,13 @@ async function loadHealth() {
     state.modelArtsProbeError = null;
     state.externalVlmProbeError = null;
     options.forEach((option) => { option.disabled = true; });
+    for (const cardInput of document.querySelectorAll('input[name="strategyPick"]')) {
+      if (cardInput.value !== 'features') {
+        cardInput.disabled = true;
+        cardInput.closest('[data-strategy-pick]')?.classList.add('is-disabled');
+      }
+    }
+    syncStrategyCards();
     state.codecAvailability = {};
   }
   renderStrategyStatus();

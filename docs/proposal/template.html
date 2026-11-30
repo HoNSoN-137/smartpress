@@ -62,40 +62,47 @@
   }
   .brand-mark svg{width:7mm;height:7mm}
   .cover-tag{
-    margin-top:18mm;color:#7fe9ff;font-size:8.6pt;font-weight:700;letter-spacing:2.4pt;
+    margin-top:13mm;color:#7fe9ff;font-size:8.6pt;font-weight:700;letter-spacing:2.4pt;
     font-family:"SF Mono",Menlo,Consolas,monospace;text-shadow:0 0 8mm rgba(0,225,255,.55);
   }
   .cover h1{
-    font-size:34pt;line-height:1.14;margin:5mm 0 4mm;letter-spacing:-1.2pt;max-width:160mm;
+    font-size:36pt;line-height:1.12;margin:5mm 0 5mm;letter-spacing:-1.4pt;max-width:160mm;
     text-shadow:0 0 18mm rgba(0,225,255,.18);
   }
   .cover h1 em{font-style:normal;color:#5ee6ff;text-shadow:0 0 14mm rgba(0,225,255,.65)}
-  .cover-sub{font-size:14pt;color:#b9c9e4;margin:0;max-width:155mm;letter-spacing:.3pt}
+  .cover-sub{
+    font-size:21pt;line-height:1.42;color:#dbe6f7;margin:0 0 1mm;max-width:168mm;
+    letter-spacing:.2pt;font-weight:600;text-shadow:0 0 14mm rgba(0,225,255,.12);
+  }
   .one-liner{
-    margin-top:11mm;border-left:1.2mm solid #00e1ff;padding:3mm 0 3mm 5mm;font-size:11.5pt;
+    margin-top:7mm;border-left:1.2mm solid #00e1ff;padding:3mm 0 3mm 5mm;font-size:12pt;
     line-height:1.65;color:#f2f7ff;max-width:158mm;background:linear-gradient(90deg,rgba(0,225,255,.10),transparent 78%);
     box-shadow:-1.2mm 0 9mm rgba(0,225,255,.35);
   }
   /* 五环闭环流程 */
-  .cover-loop{display:flex;align-items:center;gap:0;margin-top:14mm;max-width:172mm}
+  .cover-loop{display:flex;align-items:center;gap:0;margin-top:11mm;max-width:176mm}
   .cover-loop .node{
-    flex:1;text-align:center;position:relative;padding:3.2mm 1mm;
+    flex:1;text-align:center;position:relative;padding:4.2mm 1mm;
     border:1px solid rgba(0,225,255,.30);border-radius:2.5mm;
     background:linear-gradient(160deg,rgba(0,225,255,.12),rgba(255,255,255,.02));
   }
-  .cover-loop .node b{display:block;font-size:10.5pt;color:#eaf6ff;letter-spacing:.4pt}
-  .cover-loop .node span{display:block;margin-top:1mm;font-size:7.4pt;color:#8fb6d8;font-family:"SF Mono",Menlo,monospace;letter-spacing:.6pt}
+  .cover-loop .node b{display:block;font-size:12pt;color:#eaf6ff;letter-spacing:.4pt}
+  .cover-loop .node span{display:block;margin-top:1.2mm;font-size:7.8pt;color:#8fb6d8;font-family:"SF Mono",Menlo,monospace;letter-spacing:.6pt}
   .cover-loop .link{
     width:7mm;height:1px;flex:0 0 auto;
     background:linear-gradient(90deg,rgba(0,225,255,.15),rgba(0,225,255,.9),rgba(0,225,255,.15));
   }
-  .cover-loop-note{margin-top:3mm;font-size:7.8pt;color:#7f9ec2;font-family:"SF Mono",Menlo,monospace;letter-spacing:1pt}
+  .cover-loop-note{margin-top:3.2mm;font-size:8.2pt;color:#7f9ec2;font-family:"SF Mono",Menlo,monospace;letter-spacing:1pt}
 
-  .cover-chips{display:flex;gap:2.2mm;flex-wrap:wrap;margin-top:9mm}
+  .cover-chips{display:flex;gap:2.2mm;flex-wrap:wrap;margin-top:8mm}
   .cover-chip{
     border:1px solid rgba(0,225,255,.34);background:rgba(0,225,255,.07);border-radius:20mm;
     padding:1.6mm 3.6mm;font-size:8.3pt;color:#cfeeff;letter-spacing:.3pt;
   }
+  .cover-claims{display:grid;grid-template-columns:repeat(3,1fr);gap:6mm;margin-top:14mm}
+  .cover-claims .claim{border-left:1.6mm solid rgba(0,225,255,.55);padding:0.6mm 0 0.6mm 4mm}
+  .cover-claims .claim b{display:block;font-size:13.5pt;font-weight:800;color:#eaf6ff;letter-spacing:.4pt}
+  .cover-claims .claim span{display:block;margin-top:1.4mm;font-size:8.4pt;color:#9fc0dd;line-height:1.55}
   .cover-bottom{display:flex;gap:6mm;align-items:flex-end;margin-top:auto}
   .cover-bottom .cover-stats{flex:1 1 auto;margin-top:0}
   .cover-qr{
@@ -307,11 +314,16 @@
       <div class="node"><b>验证</b><span>SSIM/VMAF</span></div>
     </div>
     <div class="cover-loop-note">ONE CLOSED LOOP · 五环缺一不可 · 不达标自动重编</div>
+    <div class="cover-claims">
+      <div class="claim"><b>看懂内容</b><span>七类画面分类，未见集 21 条准确率 90.48%</span></div>
+      <div class="claim"><b>压到目标</b><span>指定体积上限必定达标，闭环对比七胜八和零负</span></div>
+      <div class="claim"><b>验完再交</b><span>SSIM / VMAF 实测判定，不达标自动重编</span></div>
+    </div>
     <div class="cover-bottom">
       <div class="cover-stats">
         <div class="cover-stat"><b>90.48%</b><span>未见集语义分类准确率<br>21 条视频，0 重叠</span></div>
         <div class="cover-stat"><b>96 次</b><span>真实编码对照<br>六策略 48 + 单挑 48</span></div>
-        <div class="cover-stat"><b>150 项</b><span>自动化测试通过<br>含体积增大拦截</span></div>
+        <div class="cover-stat"><b>156 项</b><span>自动化测试通过<br>含体积增大拦截</span></div>
       </div>
       <div class="cover-qr">
         <img src="proposal-assets/qr-tryitnow.png" alt="扫码在线试用 SmartPress">

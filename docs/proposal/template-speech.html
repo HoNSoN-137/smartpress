@@ -96,6 +96,11 @@
     border:1px solid rgba(0,225,255,.34);background:rgba(0,225,255,.07);border-radius:20mm;
     padding:1.6mm 3.6mm;font-size:8.3pt;color:#cfeeff;letter-spacing:.3pt;
   }
+  .cover-bottom{display:flex;gap:6mm;align-items:flex-end;margin-top:auto}
+  .cover-bottom .cover-stats{flex:1 1 auto;margin-top:0}
+  .cover-qr{flex:0 0 auto;width:27mm;text-align:center}
+  .cover-qr img{width:27mm;display:block;border-radius:2mm;background:#fff;padding:1.4mm}
+  .cover-qr span{display:block;margin-top:1.6mm;font-size:7pt;color:#7fe9ff;letter-spacing:1.2pt;font-family:"SF Mono",Menlo,monospace}
   .cover-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin-top:auto}
   .cover-stat{
     padding:4.5mm 5mm;border:1px solid rgba(0,225,255,.26);border-radius:3mm;
@@ -291,10 +296,16 @@
       <div class="node"><b>验证</b><span>SSIM/VMAF</span></div>
     </div>
     <div class="cover-loop-note">ONE CLOSED LOOP · 五环缺一不可 · 不达标自动重编</div>
-    <div class="cover-stats">
-      <div class="cover-stat"><b>90.48%</b><span>未见集语义分类准确率<br>21 条视频，0 重叠</span></div>
-      <div class="cover-stat"><b>96 次</b><span>真实编码对照<br>六策略 48 + 单挑 48</span></div>
-      <div class="cover-stat"><b>150 项</b><span>自动化测试通过<br>含体积增大拦截</span></div>
+    <div class="cover-bottom">
+      <div class="cover-stats">
+        <div class="cover-stat"><b>90.48%</b><span>未见集语义分类准确率<br>21 条视频，0 重叠</span></div>
+        <div class="cover-stat"><b>96 次</b><span>真实编码对照<br>六策略 48 + 单挑 48</span></div>
+        <div class="cover-stat"><b>150 项</b><span>自动化测试通过<br>含体积增大拦截</span></div>
+      </div>
+      <div class="cover-qr">
+        <img src="proposal-assets/qr-tryitnow.png" alt="扫码在线试用 SmartPress">
+        <span>SCAN TO TRY</span>
+      </div>
     </div>
     <div class="cover-foot">
       <span>方案书 · v0.10.1 · 2026-11-30<br>第 2 页是一页看懂，技术细节从第 5 页开始</span>

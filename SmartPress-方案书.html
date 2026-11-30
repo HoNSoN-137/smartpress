@@ -96,6 +96,11 @@
     border:1px solid rgba(0,225,255,.34);background:rgba(0,225,255,.07);border-radius:20mm;
     padding:1.6mm 3.6mm;font-size:8.3pt;color:#cfeeff;letter-spacing:.3pt;
   }
+  .cover-bottom{display:flex;gap:6mm;align-items:flex-end;margin-top:auto}
+  .cover-bottom .cover-stats{flex:1 1 auto;margin-top:0}
+  .cover-qr{flex:0 0 auto;width:27mm;text-align:center}
+  .cover-qr img{width:27mm;display:block;border-radius:2mm;background:#fff;padding:1.4mm}
+  .cover-qr span{display:block;margin-top:1.6mm;font-size:7pt;color:#7fe9ff;letter-spacing:1.2pt;font-family:"SF Mono",Menlo,monospace}
   .cover-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin-top:auto}
   .cover-stat{
     padding:4.5mm 5mm;border:1px solid rgba(0,225,255,.26);border-radius:3mm;
@@ -291,10 +296,16 @@
       <div class="node"><b>验证</b><span>SSIM/VMAF</span></div>
     </div>
     <div class="cover-loop-note">ONE CLOSED LOOP · 五环缺一不可 · 不达标自动重编</div>
-    <div class="cover-stats">
-      <div class="cover-stat"><b>90.48%</b><span>未见集语义分类准确率<br>21 条视频，0 重叠</span></div>
-      <div class="cover-stat"><b>96 次</b><span>真实编码对照<br>六策略 48 + 单挑 48</span></div>
-      <div class="cover-stat"><b>150 项</b><span>自动化测试通过<br>含体积增大拦截</span></div>
+    <div class="cover-bottom">
+      <div class="cover-stats">
+        <div class="cover-stat"><b>90.48%</b><span>未见集语义分类准确率<br>21 条视频，0 重叠</span></div>
+        <div class="cover-stat"><b>96 次</b><span>真实编码对照<br>六策略 48 + 单挑 48</span></div>
+        <div class="cover-stat"><b>150 项</b><span>自动化测试通过<br>含体积增大拦截</span></div>
+      </div>
+      <div class="cover-qr">
+        <img src="proposal-assets/qr-tryitnow.png" alt="扫码在线试用 SmartPress">
+        <span>SCAN TO TRY</span>
+      </div>
     </div>
     <div class="cover-foot">
       <span>方案书 · v0.10.1 · 2026-11-30<br>第 2 页是一页看懂，技术细节从第 5 页开始</span>
@@ -380,7 +391,7 @@
 </tbody></table>
 <div class="note red"><b>必须自己先说清楚的差距：</b>在本机未见集上，单行 <code>ffmpeg -crf 23</code> 的输出中位<b>1.78 MB</b>，而 SmartPress v4 为<b>2.40 MB</b>——免费命令行在无目标约束时体积小约<b>26%</b>。SmartPress 的位置不是「更省字节」，而是「能在 20 MB 上限内交付、且能回答为什么、失败时能判定」。评审若问起，这是唯一诚实的答案。</div>
 <div class="note"><b>产品五个目标：</b>可解释（每个参数带依据）· 可控制（最小/平衡/画质/指定 MB/极限压缩）· 可验证（实际字节 + SSIM/VMAF，不靠预测）· 可复现（保存策略、参数与原始记录）。<b>AI 的位置</b>：只负责判断「这是什么内容、哪里有风险」，参数由规则引擎决定，画质由 FFmpeg 实测裁决。</div>
-  <div class="footer"><span>SmartPress 智压 · 华为 ICT 题目二</span><span>02 / 10</span></div>
+  <div class="footer"><span>SmartPress 智压 · 华为 ICT 题目二</span><span>02 / 11</span></div>
 </section>
 <section class="page">
   <div class="section-head">
@@ -451,7 +462,7 @@
 </tr>
 </tbody></table>
 <div class="note"><b>三层边界：</b>AI 理解内容，规则引擎做决策，FFmpeg 执行与量测。模型预测不作为画质结论。</div>
-  <div class="footer"><span>SmartPress 智压 · 系统架构</span><span>03 / 10</span></div>
+  <div class="footer"><span>SmartPress 智压 · 系统架构</span><span>03 / 11</span></div>
 </section>
 <section class="page">
   <div class="section-head">
@@ -515,6 +526,7 @@
 </ul>
 </div>
 </div>
+  <div class="footer"><span>SmartPress 智压 · 产品体验</span><span>04 / 11</span></div>
 </section>
 <section class="page">
   <div class="section-head">
@@ -526,7 +538,48 @@
   </div>
 
 <p>原有四档都必须通过画质校验，未达标会自动重编。这保证交付质量，但覆盖不到两个场景：想把 CRF 推到 30 以上，以及只需要文件小、不关心画质。<b>极限压缩</b>只做一件事——压一次、不校验、直接交付。</p>
-<p>| 素材 | 平衡模式 | 极限压缩 | 体积减少 | SSIM 变化 | VMAF 变化 | |---|---|---|---|---|---| | h264-compat | 58,714 B（CRF 24） | 27,635 B（CRF 32） | <b>−52.9%</b> | −0.0189 | <b>−6.99</b> | | mandel8 | 4,506,349 B（CRF 24） | 1,091,726 B（CRF 32） | <b>−75.8%</b> | −0.0172 | <b>−14.37</b> | | notes8 | 17,546 B（CRF 23） | 16,096 B（CRF 32） | −8.3% | +0.0002 | −1.61 | | bars8 | 26,226 B（CRF 25） | 24,834 B（CRF 32） | −5.3% | −0.0006 | +0.17 |</p>
+<table class="table-tight">
+<thead><tr>
+<th>素材</th>
+<th>平衡模式</th>
+<th>极限压缩</th>
+<th>体积减少</th>
+<th>SSIM 变化</th>
+<th>VMAF 变化</th>
+</tr></thead><tbody>
+<tr>
+<td>h264-compat</td>
+<td>58,714 B（CRF 24）</td>
+<td>27,635 B（CRF 32）</td>
+<td><b>−52.9%</b></td>
+<td class="r">−0.0189</td>
+<td><b>−6.99</b></td>
+</tr>
+<tr>
+<td>mandel8</td>
+<td>4,506,349 B（CRF 24）</td>
+<td>1,091,726 B（CRF 32）</td>
+<td><b>−75.8%</b></td>
+<td class="r">−0.0172</td>
+<td><b>−14.37</b></td>
+</tr>
+<tr>
+<td>notes8</td>
+<td>17,546 B（CRF 23）</td>
+<td>16,096 B（CRF 32）</td>
+<td class="r">−8.3%</td>
+<td class="r">+0.0002</td>
+<td class="r">−1.61</td>
+</tr>
+<tr>
+<td>bars8</td>
+<td>26,226 B（CRF 25）</td>
+<td>24,834 B（CRF 32）</td>
+<td class="r">−5.3%</td>
+<td class="r">−0.0006</td>
+<td class="r">+0.17</td>
+</tr>
+</tbody></table>
 <div class="grid-2">
 <div class="card red">
 <h3>代价随内容而变</h3>
@@ -538,8 +591,8 @@
 </div>
 </div>
 <div class="note warn"><b>关于 bars8 的负值：</b> 该素材原片仅 12,782 B（185 kbps），本身已压到极限，任何再编码都会变大，两种模式都输出约 25 KB。这不是缺陷，而是「已经高度压缩的素材不该再压」的边界；系统已在结果页判为「体积增大，不建议采用」。</div>
+  <div class="footer"><span>SmartPress 智压 · 极限压缩的代价</span><span>05 / 11</span></div>
 </section>
-  <div class="footer"><span>SmartPress 智压 · 产品体验</span><span>04 / 10</span></div>
 <section class="page">
   <div class="section-head">
     <div>
@@ -574,7 +627,7 @@
 </div>
 <div class="note"><b>运行环境：</b>ECS c6.large.2（2 vCPU / 4 GiB）+ Node 22 + FFmpeg 8.1，systemd 托管；Nginx :80 → 127.0.0.1:3000，仅公开 80。VLM 走<b>ModelArts MaaS DeepSeek</b>，信心 &lt; 55% 触发，中位<b>3.3–3.9 s</b>。</div>
 <div class="note red"><b>安全：</b>API Key 只存于服务端 <code>.env</code>，不进前端、日志或截图。当前 HTTP MVP 仅供测试。</div>
-  <div class="footer"><span>SmartPress 智压 · 华为平台实现</span><span>05 / 10</span></div>
+  <div class="footer"><span>SmartPress 智压 · 华为平台实现</span><span>06 / 11</span></div>
 </section>
 <section class="page">
   <div class="section-head">
@@ -684,7 +737,7 @@
 <div>
 </div>
 </div>
-  <div class="footer"><span>SmartPress 智压 · 开发集学习实验</span><span>06 / 10</span></div>
+  <div class="footer"><span>SmartPress 智压 · 开发集学习实验</span><span>07 / 11</span></div>
 </section>
 <section class="page">
   <div class="section-head">
@@ -830,7 +883,7 @@
 </div>
 <div class="note warn"><b>证据边界：</b>21 条仍属小样本；重复编码不是独立样本；语义标签为 category-derived proxy；本机 CPU 结果不能直接外推到 ECS。原始记录：<code>data/sensitivity/holdout-benchmark.json</code>。</div>
 <div class="note warn"><b>门控代价：</b>21 条中仅 7 条（33.3%）触发外部 VLM，其余 14 条零额外延迟；7 条里 6 条体积变大、画质略升（VMAF 中位 +0.53），Pareto 改进与 strict rescue 均为 0。<b>语义增强换来的是「更保守」，不是「更小」</b>——价值在风险解释，与第 9 页一致。逐条见 <code>data/benchmark-holdout-edu-rescue.json</code>。</div>
-  <div class="footer"><span>SmartPress 智压 · 未见集对照实验</span><span>07 / 10</span></div>
+  <div class="footer"><span>SmartPress 智压 · 未见集对照实验</span><span>08 / 11</span></div>
 </section>
 <section class="page">
   <div class="section-head">
@@ -923,7 +976,7 @@
 </div>
 </div>
 <div class="note"><b>可重复证据：</b>Target Size 全部记录在 <code>data/target-size-benchmark.json</code>，可逐条复算。ECS A/B 取自当时公网 <code>/api/jobs</code> 中同一输入的两条已完成任务，<b>该记录随后已被任务清理策略轮替，无法在线复查</b>——因此本页把它降级为「性能观察」，不作为画质结论。</div>
-  <div class="footer"><span>SmartPress 智压 · 指定大小与 ECS 证据</span><span>08 / 10</span></div>
+  <div class="footer"><span>SmartPress 智压 · 指定大小与 ECS 证据</span><span>09 / 11</span></div>
 </section>
 <section class="page">
   <div class="section-head">
@@ -1042,7 +1095,7 @@
 <p><b>3 条推理失败</b>（全部在 <code>ai-led</code>）：<code>t02_bars</code>、<code>t06_small</code>、<code>t13_mixed1</code>，原因为语义服务不可用，失败率 <b>6.3%（3/48）</b>；同批 <code>features</code> 全部成功。</p>
 <p><b>3 条双方都未过门槛</b>：<code>t05_dark</code>（80.4）、<code>t07_noise</code>（78.3 / 60.5）、<code>t22_heavynoise</code>（74.2 / 56.5）——不是「打平」而是两边都不达标，故不计胜负；也说明暗光与强噪声是内容硬边界。</p>
 <div class="note warn"><b>结论：<code>ai-led</code> 不具备作为默认策略的统计依据。</b>可比 18 条 9 胜 4 负（p = 0.267）与默认无显著差异；3 次调反 CRF，最大 +36.1%；另有 3 次推理失败。默认继续用稳定、可解释的 <code>features</code>，<code>ai-led</code> 留在高级设置。记录见 <code>data/benchmark-h2h24-20261130.json</code>、<code>data/benchmark-matrix-20261130.json</code>。</div>
-  <div class="footer"><span>SmartPress 智压 · 24 素材与统计检验</span><span>09 / 10</span></div>
+  <div class="footer"><span>SmartPress 智压 · 24 素材与统计检验</span><span>10 / 11</span></div>
 </section>
 <section class="page">
   <div class="section-head">
@@ -1132,7 +1185,7 @@
 </ol>
 </div>
 </div>
-  <div class="footer"><span>SmartPress 智压 · 交付与路线图</span><span>10 / 10</span></div>
+  <div class="footer"><span>SmartPress 智压 · 交付与路线图</span><span>11 / 11</span></div>
 </section>
 
 </body>

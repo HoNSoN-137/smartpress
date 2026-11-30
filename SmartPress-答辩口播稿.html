@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>答辩口播稿 · SmartPress 智压｜AI 内容感知压缩与闭环验证方案书</title>
+<style>
+  :root{
+    --ink:#152033; --muted:#66758b; --line:#dfe5ee; --soft:#f4f6fa;
+    --red:#e6464f; --red-dark:#bd3039; --blue:#315fd2; --green:#138a62;
+    --navy:#101b31; --amber:#b87512;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:#e9edf3;color:var(--ink);font-family:"PingFang SC","Noto Sans CJK SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{font-size:10pt;line-height:1.55}
+  .page{width:210mm;height:297mm;margin:0 auto 10mm;background:#fff;position:relative;padding:14mm 15mm 14mm;overflow:hidden;page-break-after:always;box-shadow:0 12px 40px rgba(19,31,52,.12)}
+  .page:last-child{page-break-after:auto}
+  .page:before{content:"";position:absolute;left:0;top:0;width:100%;height:3mm;background:linear-gradient(90deg,var(--red),#ff7a72)}
+  /* ── 封面：深空科幻 ── */
+  .cover{
+    background:
+      radial-gradient(circle at 82% 12%, rgba(0,225,255,.16), transparent 42%),
+      radial-gradient(circle at 12% 88%, rgba(230,70,79,.14), transparent 46%),
+      linear-gradient(168deg,#070b14 0%,#0b1220 42%,#060a12 100%);
+    color:#fff;padding:16mm 18mm 15mm;overflow:hidden;
+  }
+  .cover:before{height:3mm;background:linear-gradient(90deg,#00e1ff 0%,#2f7dff 38%,var(--red) 78%,#ff9a83 100%)}
+  .cover:after{
+    content:"";position:absolute;left:50%;top:-30mm;width:190mm;height:190mm;transform:translateX(-50%);
+    background:radial-gradient(circle,rgba(0,225,255,.10),rgba(0,225,255,0) 62%);pointer-events:none;
+  }
+  /* 双层网格：细密 + 透视地平线 */
+  .cover-grid{
+    position:absolute;inset:0;opacity:.16;
+    background-image:
+      linear-gradient(rgba(120,200,255,.30) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(120,200,255,.30) 1px,transparent 1px);
+    background-size:9mm 9mm;
+    mask-image:linear-gradient(180deg,rgba(0,0,0,.95) 0%,rgba(0,0,0,.35) 55%,rgba(0,0,0,0) 92%);
+    -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.95) 0%,rgba(0,0,0,.35) 55%,rgba(0,0,0,0) 92%);
+  }
+  .cover-scan{
+    position:absolute;inset:0;opacity:.30;pointer-events:none;
+    background:repeating-linear-gradient(180deg,rgba(255,255,255,.055) 0,rgba(255,255,255,.055) 1px,transparent 1px,transparent 3px);
+  }
+  /* HUD 四角括号 */
+  .cover-hud i{position:absolute;width:14mm;height:14mm;border:1.2px solid rgba(0,225,255,.55);pointer-events:none}
+  .cover-hud i:nth-child(1){top:11mm;left:12mm;border-right:0;border-bottom:0}
+  .cover-hud i:nth-child(2){top:11mm;right:12mm;border-left:0;border-bottom:0}
+  .cover-hud i:nth-child(3){bottom:11mm;left:12mm;border-right:0;border-top:0}
+  .cover-hud i:nth-child(4){bottom:11mm;right:12mm;border-left:0;border-top:0}
+  .cover-ring{
+    position:absolute;right:2mm;top:150mm;width:132mm;height:132mm;opacity:.30;pointer-events:none;z-index:1;
+  }
+  .cover-wave{position:absolute;left:0;right:0;bottom:8mm;width:100%;height:16mm;opacity:.35;pointer-events:none}
+  .cover-inner{position:relative;z-index:3;height:100%;display:flex;flex-direction:column}
+  .brand{display:flex;align-items:center;gap:4mm;font-weight:800;font-size:15pt;letter-spacing:.2pt}
+  .brand-mark{
+    width:11mm;height:11mm;border-radius:2.5mm;display:grid;place-items:center;
+    background:linear-gradient(140deg,#00e1ff,#2f7dff 62%,#1a4bd0);
+    box-shadow:0 0 0 1px rgba(0,225,255,.55),0 0 9mm rgba(0,225,255,.55),0 0 22mm rgba(47,125,255,.35);
+  }
+  .brand-mark svg{width:7mm;height:7mm}
+  .cover-tag{
+    margin-top:18mm;color:#7fe9ff;font-size:8.6pt;font-weight:700;letter-spacing:2.4pt;
+    font-family:"SF Mono",Menlo,Consolas,monospace;text-shadow:0 0 8mm rgba(0,225,255,.55);
+  }
+  .cover h1{
+    font-size:34pt;line-height:1.14;margin:5mm 0 4mm;letter-spacing:-1.2pt;max-width:160mm;
+    text-shadow:0 0 18mm rgba(0,225,255,.18);
+  }
+  .cover h1 em{font-style:normal;color:#5ee6ff;text-shadow:0 0 14mm rgba(0,225,255,.65)}
+  .cover-sub{font-size:14pt;color:#b9c9e4;margin:0;max-width:155mm;letter-spacing:.3pt}
+  .one-liner{
+    margin-top:11mm;border-left:1.2mm solid #00e1ff;padding:3mm 0 3mm 5mm;font-size:11.5pt;
+    line-height:1.65;color:#f2f7ff;max-width:158mm;background:linear-gradient(90deg,rgba(0,225,255,.10),transparent 78%);
+    box-shadow:-1.2mm 0 9mm rgba(0,225,255,.35);
+  }
+  /* 五环闭环流程 */
+  .cover-loop{display:flex;align-items:center;gap:0;margin-top:14mm;max-width:172mm}
+  .cover-loop .node{
+    flex:1;text-align:center;position:relative;padding:3.2mm 1mm;
+    border:1px solid rgba(0,225,255,.30);border-radius:2.5mm;
+    background:linear-gradient(160deg,rgba(0,225,255,.12),rgba(255,255,255,.02));
+  }
+  .cover-loop .node b{display:block;font-size:10.5pt;color:#eaf6ff;letter-spacing:.4pt}
+  .cover-loop .node span{display:block;margin-top:1mm;font-size:7.4pt;color:#8fb6d8;font-family:"SF Mono",Menlo,monospace;letter-spacing:.6pt}
+  .cover-loop .link{
+    width:7mm;height:1px;flex:0 0 auto;
+    background:linear-gradient(90deg,rgba(0,225,255,.15),rgba(0,225,255,.9),rgba(0,225,255,.15));
+  }
+  .cover-loop-note{margin-top:3mm;font-size:7.8pt;color:#7f9ec2;font-family:"SF Mono",Menlo,monospace;letter-spacing:1pt}
+
+  .cover-chips{display:flex;gap:2.2mm;flex-wrap:wrap;margin-top:9mm}
+  .cover-chip{
+    border:1px solid rgba(0,225,255,.34);background:rgba(0,225,255,.07);border-radius:20mm;
+    padding:1.6mm 3.6mm;font-size:8.3pt;color:#cfeeff;letter-spacing:.3pt;
+  }
+  .cover-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin-top:auto}
+  .cover-stat{
+    padding:4.5mm 5mm;border:1px solid rgba(0,225,255,.26);border-radius:3mm;
+    background:linear-gradient(160deg,rgba(0,225,255,.10),rgba(255,255,255,.025));
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.04),0 0 12mm rgba(0,225,255,.10);
+  }
+  .cover-stat b{display:block;font-size:21pt;line-height:1.1;color:#fff}
+  .cover-stat span{display:block;font-size:8.8pt;color:#aebbd0;margin-top:2mm}
+  .cover-foot{display:flex;justify-content:space-between;gap:8mm;margin-top:8mm;padding-top:5mm;border-top:1px solid rgba(255,255,255,.13);font-size:8.7pt;color:#aebbd0}
+  .cover-foot a{color:#fff;text-decoration:none}
+
+  h2{font-size:20pt;line-height:1.2;margin:0 0 3mm;letter-spacing:-.3pt}
+  h3{font-size:12pt;margin:0 0 2.5mm}
+  h4{font-size:10pt;margin:0 0 1.5mm}
+  p{margin:0 0 3mm}
+  .eyebrow{font-size:8.2pt;color:var(--red);font-weight:800;letter-spacing:1.2pt;margin-bottom:2.5mm;text-transform:uppercase}
+  .lead{font-size:11pt;color:var(--muted);margin-bottom:6mm;max-width:170mm}
+  .section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:8mm;margin-bottom:5mm}
+  .section-no{font-size:31pt;line-height:1;color:#edf0f5;font-weight:900}
+  .footer{position:absolute;left:15mm;right:15mm;bottom:7mm;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:2.5mm;font-size:7.8pt;color:#8390a3}
+  .footer b{color:var(--ink)}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:5mm}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm}
+  .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:3.5mm}
+  .card{border:1px solid var(--line);border-radius:3.5mm;padding:4mm;background:#fff}
+  .card.soft{background:var(--soft);border-color:transparent}
+  .card.red{background:#fff4f4;border-color:#f7d2d5}
+  .card.blue{background:#f2f6ff;border-color:#dbe5ff}
+  .card.green{background:#f0faf6;border-color:#d3eee3}
+  .card h3{display:flex;align-items:center;gap:2mm}
+  .dot{width:2.5mm;height:2.5mm;border-radius:50%;background:var(--red);display:inline-block;flex:none}
+  .dot.blue{background:var(--blue)} .dot.green{background:var(--green)} .dot.amber{background:var(--amber)}
+  .small{font-size:8.6pt;color:var(--muted)}
+  .tiny{font-size:7.8pt;color:var(--muted)}
+  .num{font-size:22pt;font-weight:850;line-height:1.1;color:var(--red)}
+  .num.blue{color:var(--blue)} .num.green{color:var(--green)}
+  .pill{display:inline-block;border-radius:20mm;padding:1mm 3mm;background:#edf1f7;color:#4b5a71;font-size:7.8pt;font-weight:700;white-space:nowrap}
+  .pill.red{background:#ffe9eb;color:#b72f38}.pill.green{background:#e3f5ee;color:#0b7954}.pill.blue{background:#e8efff;color:#2854bb}
+  .divider{height:1px;background:var(--line);margin:5mm 0}
+  .note{border-left:1.2mm solid var(--blue);background:#f3f7ff;padding:3mm 4mm;border-radius:0 2.5mm 2.5mm 0;font-size:8.8pt;color:#415473}
+  .note.warn{border-color:var(--amber);background:#fff8ec;color:#6c5228}
+  .note.red{border-color:var(--red);background:#fff4f4;color:#71383c}
+  ul.clean{margin:0;padding-left:4.5mm}
+  ul.clean li{margin:0 0 2mm}
+  .checklist{list-style:none;margin:0;padding:0}
+  .checklist li{position:relative;padding-left:5mm;margin-bottom:2mm}
+  .checklist li:before{content:"✓";position:absolute;left:0;color:var(--green);font-weight:900}
+  .crosslist{list-style:none;margin:0;padding:0}
+  .crosslist li{position:relative;padding-left:5mm;margin-bottom:2mm}
+  .crosslist li:before{content:"—";position:absolute;left:0;color:var(--red);font-weight:900}
+
+  table{width:100%;border-collapse:collapse;font-size:8.5pt;line-height:1.35}
+  th{background:#edf1f6;color:#48586e;text-align:left;font-weight:750;padding:2.5mm 2.3mm;border-bottom:1px solid #d6dee9}
+  td{padding:2.35mm 2.3mm;border-bottom:1px solid #e6ebf2;vertical-align:top}
+  tr:last-child td{border-bottom:0}
+  td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+  .table-tight td,.table-tight th{padding:1.55mm 2mm}
+  .row-hi td{background:#fff3f3}
+  .row-green td{background:#f1faf6}
+  .caption{font-size:7.6pt;color:#7e8a9d;margin-top:2mm;line-height:1.45}
+
+  .architecture{width:100%;height:92mm;display:block}
+  .legend{display:flex;gap:4mm;flex-wrap:wrap;font-size:7.8pt;color:var(--muted);margin-top:1mm}
+  .legend span{display:flex;align-items:center;gap:1.5mm}
+  .legend i{width:3mm;height:3mm;border-radius:.8mm;display:inline-block}
+
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;margin:4mm 0 5mm}
+  .step{position:relative;border-top:1px solid var(--line);padding-top:3mm}
+  .step b{display:inline-grid;place-items:center;width:7mm;height:7mm;border-radius:50%;background:var(--red);color:#fff;font-size:8pt;margin-bottom:2mm}
+  .step h4{margin-bottom:1mm}
+  .screens{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin-bottom:4mm}
+  .shot{border:1px solid var(--line);border-radius:3mm;overflow:hidden;background:#f5f7fb}
+  .shot img{display:block;width:100%;height:auto}
+  .shot figcaption{padding:2mm 3mm;font-size:7.6pt;color:var(--muted);background:#fff}
+  figure{margin:0}
+
+  .bar-row{display:grid;grid-template-columns:35mm 1fr 19mm;gap:3mm;align-items:center;margin-bottom:2.3mm;font-size:8.4pt}
+  .bar-track{height:5mm;background:#edf1f6;border-radius:5mm;overflow:hidden}
+  .bar-fill{height:100%;border-radius:5mm;background:var(--blue)}
+  .bar-fill.red{background:var(--red)} .bar-fill.green{background:var(--green)} .bar-fill.gray{background:#8996a9}
+  .bar-row b{text-align:right;font-variant-numeric:tabular-nums}
+  .dual-metric{display:grid;grid-template-columns:1fr 1fr;gap:5mm}
+  .gap-chart{display:grid;grid-template-columns:31mm 1fr 18mm;gap:3mm;align-items:center;margin:2.5mm 0;font-size:8.5pt}
+  .gap-track{height:7mm;background:#edf1f6;border-radius:2mm;overflow:hidden;position:relative}
+  .gap-fill{height:100%;background:var(--red);border-radius:2mm}
+  .gap-fill.blue{background:var(--blue)}
+
+  .codec-flow{display:flex;align-items:center;justify-content:space-between;gap:2mm;margin:4mm 0}
+  .codec-node{flex:1;text-align:center;border:1px solid var(--line);border-radius:2.5mm;padding:3mm 2mm;background:#fff;font-size:8.2pt}
+  .codec-node b{display:block;font-size:10pt;margin-bottom:1mm}
+  .arrow{color:#a2adbd;font-size:14pt}
+  .kpi-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;margin:4mm 0}
+  .kpi{border:1px solid var(--line);border-radius:3mm;padding:3mm;background:#fff}
+  .kpi b{display:block;font-size:15pt;line-height:1.15}
+  .kpi span{font-size:7.6pt;color:var(--muted)}
+  .ref-list{font-size:7.7pt;color:#5e6d82;line-height:1.5;margin:0;padding-left:4.5mm}
+  .ref-list li{margin-bottom:1.4mm;word-break:break-all}
+  .closing{margin-top:5mm;padding:5mm;border-radius:3.5mm;background:var(--navy);color:#fff;font-size:11pt;line-height:1.6}
+  .closing b{color:#ff8d92}
+  .two-col-text{columns:2;column-gap:7mm}
+  .two-col-text p{break-inside:avoid}
+
+  .page.compact{font-size:9.35pt;line-height:1.42;padding-top:12mm}
+  .page.compact .section-head{margin-bottom:4mm}
+  .page.compact .lead{margin-bottom:4mm;font-size:10.4pt}
+  .page.compact h3{font-size:11.1pt;margin-bottom:1.8mm}
+  .page.compact p{margin-bottom:2mm}
+  .page.compact .card{padding:3.1mm}
+  .page.compact .grid-2,.page.compact .grid-3{gap:3.5mm}
+  .page.compact .divider{margin:3.5mm 0}
+  .page.compact table{font-size:8.15pt;line-height:1.3}
+  .page.compact td,.page.compact th{padding:1.55mm 1.8mm}
+  .page.compact .note{font-size:8.25pt;line-height:1.42;padding:2.3mm 3.2mm}
+  .page.compact .caption{font-size:7.35pt;line-height:1.35}
+  .page.compact .small{font-size:8.15pt}
+  .page.compact .tiny{font-size:7.45pt}
+  .page.compact .codec-flow{margin:3mm 0}
+  .page.compact .codec-node{padding:2.2mm 1.5mm;font-size:7.8pt}
+  .page.compact .codec-node b{font-size:9pt}
+
+  @page{size:A4;margin:0}
+  @media print{
+    html,body{background:#fff}
+    .page{margin:0;box-shadow:none}
+    a{color:inherit}
+  }
+
+  /* ── 由 Markdown 生成的正文：间距校正 ── */
+  .page h4{font-size:9.8pt;margin:3.2mm 0 0.8mm;color:#152033;letter-spacing:0}
+  .page h4 + p{margin-top:0}
+  .page p{margin:0 0 2.2mm}
+  .card p{margin:0 0 1.6mm}
+  .card p:last-child{margin-bottom:0}
+  .card h3{margin-bottom:1.2mm}
+  .card ul,.card ol{margin:0.6mm 0 0}
+  .note{margin-top:1.8mm}
+  .page{line-height:1.5}
+  .page li{margin:0.4mm 0}
+  .card ul,.card ol{padding-left:4.2mm}
+  .kpi-strip{gap:2.5mm}
+  .grid-2{gap:4.5mm}
+  .grid-3{gap:3.2mm}
+  .table-tight{margin:1.8mm 0}
+  figure{margin:2mm 0}
+  .screens{gap:4mm}
+  .kpi-strip{margin:3mm 0}
+</style>
+</head>
+<body>
+
+<!-- 1 / COVER -->
+<section class="page cover">
+  <div class="cover-grid"></div>
+  <div class="cover-scan"></div>
+  <div class="cover-hud"><i></i><i></i><i></i><i></i></div>
+  <svg class="cover-wave" viewBox="0 0 760 90" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="wg" x1="0" x2="1"><stop offset="0" stop-color="#00e1ff" stop-opacity="0"/><stop offset=".35" stop-color="#00e1ff" stop-opacity=".85"/><stop offset=".7" stop-color="#2f7dff" stop-opacity=".7"/><stop offset="1" stop-color="#00e1ff" stop-opacity="0"/></linearGradient></defs>
+    <path d="M0,58 L38,58 L46,30 L54,72 L62,44 L70,58 L120,58 L128,18 L136,80 L144,40 L152,58 L240,58 L248,34 L256,68 L264,46 L272,58 L360,58 L368,24 L376,76 L384,38 L392,58 L470,58 L478,42 L486,64 L494,50 L502,58 L600,58 L608,28 L616,74 L624,44 L632,58 L760,58"
+      fill="none" stroke="url(#wg)" stroke-width="1.6" stroke-linejoin="round"/>
+  </svg>
+  <svg class="cover-ring" viewBox="0 0 200 200" aria-hidden="true">
+    <g fill="none" stroke="#00e1ff">
+      <circle cx="100" cy="100" r="96" stroke-opacity=".14" stroke-width="1"/>
+      <circle cx="100" cy="100" r="70" stroke-opacity=".22" stroke-width="1" stroke-dasharray="2 6"/>
+      <circle cx="100" cy="100" r="46" stroke-opacity=".30" stroke-width="1"/>
+      <circle cx="100" cy="100" r="20" stroke-opacity=".45" stroke-width="1"/>
+      <path d="M100 4 V30 M100 170 V196 M4 100 H30 M170 100 H196" stroke-opacity=".28" stroke-width="1"/>
+    </g>
+    <g fill="#00e1ff">
+      <circle cx="100" cy="100" r="2.6" opacity=".85"/>
+      <circle cx="170" cy="100" r="1.8" opacity=".55"/>
+      <circle cx="100" cy="30" r="1.8" opacity=".55"/>
+      <circle cx="48" cy="148" r="1.8" opacity=".40"/>
+    </g>
+  </svg>
+  <div class="cover-inner">
+    <div class="brand">
+      <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none"><path d="M5 7h14v10H5z" fill="none" stroke="white" stroke-width="2"/><path d="M9 4v3m6-3v3M9 17v3m6-3v3M2 10h3m14 0h3M2 14h3m14 0h3" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></span>
+      SmartPress <span style="font-weight:400;color:#9facbf;font-size:10pt;margin-left:1mm">AI MEDIA OPTIMIZER</span>
+    </div>
+    <div class="cover-tag">华为 ICT 大赛 · 题目二 · 开放脑洞题</div>
+    <h1>让参数有依据，<br>让<em>画质有验证。</em></h1>
+    <p class="cover-sub">答辩口播稿 · 逐字稿与追问准备</p>
+    <div class="one-liner">电梯版 30 秒 · 标准版 3 分钟 · 六个高频追问</div>
+    <div class="cover-chips">
+      <span class="cover-chip">Huawei ModelArts</span><span class="cover-chip">ECS</span><span class="cover-chip">OBS</span><span class="cover-chip">FFmpeg CPU</span><span class="cover-chip">H.264 / H.265 / AV1</span><span class="cover-chip">SSIM / VMAF</span>
+    </div>
+    <div class="cover-loop">
+      <div class="node"><b>感知</b><span>FFprobe</span></div><i class="link"></i>
+      <div class="node"><b>解释</b><span>ModelArts</span></div><i class="link"></i>
+      <div class="node"><b>决策</b><span>规则引擎</span></div><i class="link"></i>
+      <div class="node"><b>执行</b><span>FFmpeg</span></div><i class="link"></i>
+      <div class="node"><b>验证</b><span>SSIM/VMAF</span></div>
+    </div>
+    <div class="cover-loop-note">ONE CLOSED LOOP · 五环缺一不可 · 不达标自动重编</div>
+    <div class="cover-stats">
+      <div class="cover-stat"><b>90.48%</b><span>未见集语义分类准确率<br>21 条视频，0 重叠</span></div>
+      <div class="cover-stat"><b>96 次</b><span>真实编码对照<br>六策略 48 + 单挑 48</span></div>
+      <div class="cover-stat"><b>150 项</b><span>自动化测试通过<br>含体积增大拦截</span></div>
+    </div>
+    <div class="cover-foot">
+      <span>方案书 · v0.10.1 · 2026-11-30<br>第 2 页是一页看懂，技术细节从第 5 页开始</span>
+      <span>在线体验<br><a href="http://159.138.31.197">http://159.138.31.197</a></span>
+    </div>
+  </div>
+</section>
+
+<section class="page">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">01 · 用法与电梯版</div>
+      <h2>这份稿子怎么用，以及 30 秒版逐字稿</h2>
+    </div>
+    <div class="section-no">01</div>
+  </div>
+
+<div class="grid-2">
+<div class="card blue">
+<h3>三个版本，按时间挑</h3>
+<ul class="checklist">
+  <li><b>电梯版 30 秒</b>：评委说「一句话讲讲」，或路演排队时</li>
+  <li><b>标准版 3 分钟</b>：正式答辩的主陈述</li>
+  <li><b>深问版</b>：评委追问时按条目回答</li>
+</ul>
+<p><b>不要从头念稿。</b>记住每段的「一句话骨架」，其余用自己的话。</p>
+</div>
+<div class="card green">
+<h3>记号说明</h3>
+<ul class="checklist">
+  <li><b>【停顿】</b> 停半秒，让评委消化</li>
+  <li><b>【指】</b> 指向屏幕或方案书对应页</li>
+  <li><b>粗体</b> 是最小记忆单元，忘了也要说出这几个字</li>
+  <li>引用块是准备被追问的补充，正常不用讲</li>
+</ul>
+</div>
+</div>
+<div class="note warn"><b>开场前 5 秒最重要。</b>不要自我介绍超过一句，不要念标题，不要感谢。<b>直接说痛点</b>——评委一天听二十个，只有痛点能让他们抬头。</div>
+<div class="card red">
+<h3>逐字稿（照念，约 30 秒）</h3>
+<p>各位好，SmartPress 做的是<b>视频压缩</b>。【停顿】</p>
+<p>现在所有压缩软件都给你<b>一根滑杆</b>，让你自己猜该拉到哪。拉多了画面糊，拉少了档案还是太大。【停顿】</p>
+<p>我们换了个做法：<b>先看懂这段视频是什么内容，再决定怎么压，压完自己量一遍，不达标就重压。</b>【停顿】</p>
+<p>你只要说「我要压到 20MB 以内」，剩下的它自己判断。<b>公网地址现在就能打开，欢迎现场试。</b></p>
+</div>
+<div class="note"><b>【停顿】的地方不要抢。</b>30 秒版一共 4 句、3 个停顿，停顿是给评委反应的时间，抢了就变成背书。</div>
+  <div class="footer"><span>SmartPress 智压 · 答辩口播稿</span><span>02 / 07</span></div>
+</section>
+<section class="page">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">02 · 标准版（上）</div>
+      <h2>3 分钟主陈述（上）：痛点与做法</h2>
+    </div>
+    <div class="section-no">02</div>
+  </div>
+
+<table class="table-tight">
+<thead><tr>
+<th>段落</th>
+<th>时间</th>
+<th>讲什么</th>
+<th>一句话骨架</th>
+</tr></thead><tbody>
+<tr>
+<td>① 痛点</td>
+<td>0:00–0:40</td>
+<td>滑杆猜不准、压完不知道好不好</td>
+<td><b>一根滑杆解决不了所有视频</b></td>
+</tr>
+<tr>
+<td>② 做法</td>
+<td>0:40–1:20</td>
+<td>四步闭环</td>
+<td><b>看懂内容 → 定参数 → 压 → 验货</b></td>
+</tr>
+<tr>
+<td>③ 证据</td>
+<td>1:20–2:10</td>
+<td>96 次真实编码、公开负结果</td>
+<td><b>我们自己否证了一条路</b></td>
+</tr>
+<tr>
+<td>④ 边界</td>
+<td>2:10–2:40</td>
+<td>不如专业工具小、样本有限</td>
+<td><b>不装全能，说清能干什么</b></td>
+</tr>
+<tr>
+<td>⑤ 收束</td>
+<td>2:40–3:00</td>
+<td>一句话定位</td>
+<td><b>每次压缩都有依据、有结果、有边界</b></td>
+</tr>
+</tbody></table>
+<div class="card blue">
+<h3>① 痛点（0:00–0:40）</h3>
+<p>各位评委好，我讲三个数字就够了。【停顿】</p>
+<p><b>第一个数字：一根滑杆。</b>所有压缩软件都只有这一根，往左画面糊、往右档案大。<b>问题是没人知道该拉到哪</b>，因为每段视频内容都不一样——满屏字幕的录屏和夜里的走动人群，同一组参数效果天差地别。【停顿】</p>
+<p><b>第二个数字：三个字。</b>压完之后软件只回你「已完成」。<b>画面掉了多少？不知道。</b>你只能自己盯着看，小手机上还看不准。</p>
+<p><b>第三个数字：三次。</b>发朋友圈要小、投稿要过审核、存档要长期能看，同一个视频你得试三遍。</p>
+</div>
+<div class="card green">
+<h3>② 做法（0:40–1:20）</h3>
+<p>我们的做法是<b>四步闭环</b>。【指】</p>
+<p><b>第一步，看内容</b>——量亮度、运动、纹理、有没有文字，相当于验光师量度数。 <b>第二步，判断类型</b>——认定这是录屏、夜景还是人像，相当于医生看报告下诊断。 <b>第三步，选参数</b>——定一组最合适的参数，而且<b>附带一句为什么</b>。 <b>第四步，压完验货</b>——真的压，压完量 SSIM 和 VMAF 两个分数，<b>没过线自动重压一次</b>。【停顿】</p>
+<p><b>关键在第四步。</b>大多数工具压完就结束了，我们压完才开始检查。这是「闭环」两个字的意思。</p>
+</div>
+  <div class="footer"><span>SmartPress 智压 · 答辩口播稿</span><span>03 / 07</span></div>
+</section>
+<section class="page">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">03 · 标准版（下）</div>
+      <h2>3 分钟 · 后半段（证据、边界、收束）</h2>
+    </div>
+    <div class="section-no">03</div>
+  </div>
+
+<div class="card red">
+<h3>③ 证据（1:20–2:10）</h3>
+<p>口说无凭，我们跑了 <b>96 次真实编码</b>，一次模拟都没有。【指】</p>
+<p>每条记录都是真的调用压缩程序、真的产出檔案、真的量出分数。所以「谁的檔案更小、谁的画质更高」可以直接对账。</p>
+<p><b>这里我要主动讲一件对我们不利的事。</b>【停顿】</p>
+<p>我们试过让 AI 直接决定所有参数，内部叫 <code>ai-led</code>，跑了 48 次。结果<b>9 胜 5 平 4 负，统计检验 p 值 0.267——不显著</b>，也就是跟原来的做法<b>没有本质差别</b>。更糟的是有 3 次把压缩方向调反，最大让檔案<b>变大 36%</b>，还有 3 次直接失败。</p>
+<p><b>所以它没有被设为默认。</b></p>
+<p><b>我们把这个失败写进了方案书。</b>因为敢报负结果，才说明其他数字是查过的。</p>
+</div>
+<div class="card soft">
+<h3>④ 边界（2:10–2:40）</h3>
+<p>也有我们做不到的，先说清楚。【停顿】</p>
+<p><b>第一，单论「压得小」，我们赢不了免费工具。</b>一行 <code>ffmpeg -crf 23</code> 比我们小大约 26%。我们做的不是更小的压缩器，是<b>能控制、能解释、能验证的流程</b>——保证塞得进上限，说得清为什么。</p>
+<p><b>第二，样本不算大。</b>未见集 21 条，我们已经在方案书里标了「证据边界」。</p>
+<p><b>第三，还没有账号体系。</b>现在是「能试用」，不是「能对外开放运营」。</p>
+</div>
+<div class="card green">
+<h3>⑤ 收束（2:40–3:00）</h3>
+<p>最后一句。【停顿】</p>
+<p><b>别的软件给你一根滑杆，让你猜。我们给你一个会看内容、会说理由、压完还会自己量一遍的流程。</b></p>
+<p><b>我们不声称「AI 一定压得更小」，我们声称的是——每一次压缩都有依据、有结果、有边界。</b>谢谢。</p>
+</div>
+  <div class="footer"><span>SmartPress 智压 · 答辩口播稿</span><span>04 / 07</span></div>
+</section>
+<section class="page">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">04 · 高频追问</div>
+      <h2>评委会问什么，怎么接</h2>
+    </div>
+    <div class="section-no">04</div>
+  </div>
+
+<div class="card red">
+<h3>Q1：你们比专业工具压得小吗？</h3>
+<p><b>直接答：不一定，而且我们测过。</b></p>
+<p>免费命令 <code>ffmpeg -crf 23</code> 在没有大小限制时，输出比我们小约 26%。<b>我们不打算在这里赢。</b></p>
+<p>我们的位置是另一件事：<b>在 20MB 上限内一定交付，并且说得清为什么这样压、失败时能判定。</b></p>
+<div class="one-liner">如果评委继续追「那你们的价值是不是很薄」：薄不薄看场景。投稿、上传、邮件附件全都有硬上限，而「尽量小」不保证塞得进去。这一条免费命令给不了。</div>
+</div>
+<div class="card blue">
+<h3>Q2：AI 到底起了什么作用？</h3>
+<p><b>两个作用，都不碰最后一步。</b></p>
+<p><b>一是判断内容类型</b>——七类画面分类，未见集准确率 90.48%。 <b>二是给疑难片段风险提示</b>——信心低或前后不一致时，交给大模型深析。</p>
+<p><b>参数由规则引擎决定，画质由 FFmpeg 实测裁决。</b>AI 不参与最终判定。</p>
+<div class="one-liner">追问「那 AI 是不是可有可无」：不是。它让「为什么选这组参数」这句话有内容可说。没有它，我们只能说「按规则算的」；有它，我们能说「因为这段是文字密集的录屏」。</div>
+</div>
+<div class="card green">
+<h3>Q3：你们的实验可信吗？</h3>
+<p><b>96 次全部真实编码，零模拟。</b></p>
+<p>而且我们做了统计检验：AI 直接决策 9 胜 5 平 4 负，<b>p = 0.267，不显著</b>，所以没设成默认。</p>
+<p><b>主动报负结果，是因为其他数字经得起查。</b></p>
+<div class="one-liner">追问「样本是不是太小」：是。21 条未见集属于开发阶段证据，我们在方案书里标了「证据边界」，没有把它讲成结论。</div>
+</div>
+  <div class="footer"><span>SmartPress 智压 · 答辩口播稿</span><span>05 / 07</span></div>
+</section>
+<section class="page">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">05 · 追问（续）</div>
+      <h2>三个更尖锐的问题</h2>
+    </div>
+    <div class="section-no">05</div>
+  </div>
+
+<div class="card red">
+<h3>Q4：这东西别人不是已经做了吗？</h3>
+<p><b>是，而且做得比我们好。</b></p>
+<p>Netflix 的 per-title 编码、QVBR、开源的 <code>ab-av1</code>，在「压得小」这件事上都比我们强。方案书里有一张表专门列了它们各自解决什么、不解决什么。</p>
+<p><b>我们做的是一件它们不做的事：把「为什么压成这样」和「失败时怎么判定」结构化地交付出来。</b></p>
+<div class="one-liner">这个回答的要点是<b>不要硬碰</b>。承认对手强，再说明自己占的是另一块地。硬说「我们更好」会被一句话问穿。</div>
+</div>
+<div class="card blue">
+<h3>Q5：华为云用得深吗？还是只是部署上去？</h3>
+<p><b>四个产品各有分工，不是「跑在云上」而已。</b></p>
+<p><b>ModelArts</b> 训练内容分类模型并提供在线推理；<b>ECS</b> 真正执行 FFmpeg 编码与画质量测；<b>OBS</b> 保存模型、数据集与训练日志；<b>MaaS DeepSeek</b> 处理疑难片段的深析。</p>
+<p><b>不是把网站搬到云上，是把云的模型能力接进了核心决策链。</b></p>
+<div class="one-liner">追问「ModelArts 具体做了什么」：训练了一个七类画面分类器，ResNet18 部分微调，未见集 clip 准确率 90.48%，并部署为在线服务供实时调用。</div>
+</div>
+<div class="card green">
+<h3>Q6：如果给你们更多时间，下一步做什么？</h3>
+<p><b>三件事，按优先级。</b></p>
+<p><b>第一，扩大未见集。</b>21 条不够，要上百条并加人工逐帧标注。 <b>第二，把「完整模式」的覆盖率报告做实。</b>现在快速模式抽查太少，分数不能直接比。 <b>第三，账号与权限体系。</b>现在只能试用，不能对外开放运营。</p>
+<div class="one-liner">这题考的是<b>知不知道自己缺什么</b>。列得越具体越可信，说「会更努力优化」等于没说。</div>
+</div>
+  <div class="footer"><span>SmartPress 智压 · 答辩口播稿</span><span>06 / 07</span></div>
+</section>
+<section class="page">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">06 · 上台前</div>
+      <h2>五条纪律与一张记忆卡</h2>
+    </div>
+    <div class="section-no">06</div>
+  </div>
+
+<div class="grid-2">
+<div class="card red">
+<h3>五条纪律</h3>
+<ol class="ref-list">
+  <li><b>不念标题，不自我介绍超过一句。</b>直接讲痛点。</li>
+  <li><b>主动交底。</b>短板自己说，比被问出来强十倍。</li>
+  <li><b>数字要能复述。</b>96 次、90.48%、p=0.267、26%、36% ——这五个必须脱口而出。</li>
+  <li><b>被问住就说「这个我们没测」。</b>不要编。评委听得出。</li>
+  <li><b>不要抢话。</b>评委问完停一秒再答。</li>
+</ol>
+</div>
+<div class="card green">
+<h3>记忆卡（忘了稿就看这个）</h3>
+<ul class="checklist">
+  <li>痛点：<b>一根滑杆、三个字、三次</b></li>
+  <li>做法：<b>看 → 判 → 压 → 验</b></li>
+  <li>证据：<b>96 次真实、0 次模拟</b></li>
+  <li>底气：<b>p=0.267，我们否证了自己</b></li>
+  <li>边界：<b>不比专业工具小，但一定塞得进上限</b></li>
+  <li>收束：<b>有依据、有结果、有边界</b></li>
+</ul>
+</div>
+</div>
+<div class="note warn"><b>现场演示的三个要点：</b> <b>① 提前打开公网页面</b>，不要现场等加载。 <b>② 准备一个 30 秒内能压完的小视频</b>，大文件会超时。 <b>③ 演示失败就说「这台网络的问题，方案书第 7 页有完整记录」</b>——不要重启三次，那会吃掉你的时间。</div>
+<table class="table-tight">
+<thead><tr>
+<th>环节</th>
+<th>时长</th>
+<th>必须说到的词</th>
+</tr></thead><tbody>
+<tr>
+<td>痛点</td>
+<td>40 秒</td>
+<td>一根滑杆、三个字、三次</td>
+</tr>
+<tr>
+<td>做法</td>
+<td>40 秒</td>
+<td>看内容、定参数、压、验货</td>
+</tr>
+<tr>
+<td>证据</td>
+<td>50 秒</td>
+<td>96 次、0 次模拟、p=0.267</td>
+</tr>
+<tr>
+<td>边界</td>
+<td>30 秒</td>
+<td>小 26%、21 条、没有账号体系</td>
+</tr>
+<tr>
+<td>收束</td>
+<td>20 秒</td>
+<td>有依据、有结果、有边界</td>
+</tr>
+</tbody></table>
+<div class="note red"><b>最后一句，如果只记住一句：</b> <b>我们没做出更强的压缩器，我们做出了一个说得清自己在干什么的压缩流程。</b></div>
+  <div class="footer"><span>SmartPress 智压 · 答辩口播稿</span><span>07 / 07</span></div>
+</section>
+
+</body>
+</html>

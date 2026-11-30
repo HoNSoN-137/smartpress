@@ -2,7 +2,7 @@
 """把 方案书.md 生成为 SmartPress-方案书.html（套用固定模板）。
 
 用法：
-    python3 scripts/md2html.py [输入.md] [输出.html]
+    python3 scripts/md2html.py [输入.md] [输出.html] [模板.html]
 """
 
 import html
@@ -12,7 +12,7 @@ from pathlib import Path
 
 MD = Path(sys.argv[1] if len(sys.argv) > 1 else "方案书.md")
 OUT = Path(sys.argv[2] if len(sys.argv) > 2 else "SmartPress-方案书.html")
-TPL = Path("docs/proposal/template.html")
+TPL = Path(sys.argv[3] if len(sys.argv) > 3 else "docs/proposal/template.html")
 
 ESC = str.maketrans({"&": "&amp;", "<": "&lt;", ">": "&gt;"})
 
@@ -197,7 +197,9 @@ def convert(md_text):
             name, arg = m.group(1), m.group(2).strip()
 
             if name == "section":
-                # 先关闭上一节
+                # 先关闭上一节（若仍有未闭合容器，说明 MD 漏了 :::）
+                if len(stack) > 1:
+                    print(f"⚠ 第 {i+1} 行前一节有 {len(stack)-1} 个未闭合容器，已自动补齐", file=sys.stderr)
                 while stack:
                     b.out.append(stack.pop())
                 meta = {}
@@ -317,6 +319,8 @@ def convert(md_text):
             i += 1
         b.paragraph(" ".join(buf))
 
+    if len(stack) > 1:
+        print(f"⚠ 文末仍有 {len(stack)-1} 个未闭合容器，已自动补齐", file=sys.stderr)
     while stack:
         b.out.append(stack.pop())
 

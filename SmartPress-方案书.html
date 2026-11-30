@@ -162,7 +162,7 @@
   <div class="cover-grid"></div>
   <div class="cover-inner">
     <div class="brand">
-      <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none"><path d="M5 7h14v10H5z" stroke="white" stroke-width="2"/><path d="M9 4v3m6-3v3M9 17v3m6-3v3M2 10h3m14 0h3M2 14h3m14 0h3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></span>
+      <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none"><path d="M5 7h14v10H5z" fill="none" stroke="white" stroke-width="2"/><path d="M9 4v3m6-3v3M9 17v3m6-3v3M2 10h3m14 0h3M2 14h3m14 0h3" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></span>
       SmartPress <span style="font-weight:400;color:#9facbf;font-size:10pt;margin-left:1mm">AI MEDIA OPTIMIZER</span>
     </div>
     <div class="cover-tag">华为 ICT 大赛 · 题目二 · 开放脑洞题</div>
@@ -251,8 +251,6 @@
 
   <svg class="architecture" viewBox="0 0 760 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SmartPress 系统架构图">
     <defs>
-      <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#8b98aa"/></marker>
-      <marker id="arrowRed" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#e6464f"/></marker>
       <linearGradient id="ecs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3f6ff"/><stop offset="1" stop-color="#e8efff"/></linearGradient>
       <linearGradient id="ai" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3f3"/><stop offset="1" stop-color="#ffe8ea"/></linearGradient>
       <linearGradient id="verify" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#effaf6"/><stop offset="1" stop-color="#dff3eb"/></linearGradient>
@@ -263,12 +261,12 @@
     <rect x="28" y="65" width="125" height="66" rx="12" fill="#fff" stroke="#dfe5ee"/>
     <text x="90" y="92" text-anchor="middle" font-size="15" font-weight="700" fill="#152033">浏览器</text>
     <text x="90" y="114" text-anchor="middle" font-size="11" fill="#66758b">上传 / 目标 / 下载</text>
-    <path d="M153 98 H190" stroke="#8b98aa" stroke-width="2" marker-end="url(#arrow)"/>
+    <path fill="none" d="M153 98 H183" stroke="#8b98aa" stroke-width="2"/><polygon points="190,98 183,94 183,102" fill="#8b98aa"/>
 
     <rect x="192" y="65" width="145" height="66" rx="12" fill="#fff" stroke="#dfe5ee"/>
     <text x="264" y="91" text-anchor="middle" font-size="15" font-weight="700" fill="#152033">EIP + Nginx :80</text>
     <text x="264" y="113" text-anchor="middle" font-size="11" fill="#66758b">反向代理 / 安全边界</text>
-    <path d="M337 98 H374" stroke="#8b98aa" stroke-width="2" marker-end="url(#arrow)"/>
+    <path fill="none" d="M337 98 H367" stroke="#8b98aa" stroke-width="2"/><polygon points="374,98 367,94 367,102" fill="#8b98aa"/>
 
     <rect x="376" y="52" width="348" height="228" rx="16" fill="url(#ecs)" stroke="#cbd9fa"/>
     <text x="396" y="79" font-size="13" font-weight="800" fill="#315fd2">华为云 ECS · Node.js SmartPress</text>
@@ -280,37 +278,37 @@
     <rect x="559" y="112" width="145" height="62" rx="10" fill="#fff" stroke="#d6dfef"/>
     <text x="631" y="137" text-anchor="middle" font-size="13" font-weight="700" fill="#152033">v4 内容特征</text>
     <text x="631" y="157" text-anchor="middle" font-size="10.5" fill="#66758b">运动 / 纹理 / 暗部 / 文字</text>
-    <path d="M541 143 H559" stroke="#8b98aa" stroke-width="2" marker-end="url(#arrow)"/>
+    <path fill="none" d="M541 143 H552" stroke="#8b98aa" stroke-width="2"/><polygon points="559,143 552,139 552,147" fill="#8b98aa"/>
 
     <rect x="396" y="190" width="308" height="67" rx="10" fill="#fff" stroke="#d6dfef"/>
     <text x="550" y="214" text-anchor="middle" font-size="13" font-weight="700" fill="#152033">规则引擎 + 可解释推荐</text>
     <text x="550" y="236" text-anchor="middle" font-size="10.5" fill="#66758b">目标 / 语义风险 / 编码器 → CRF、码率、preset</text>
-    <path d="M468 174 V190" stroke="#8b98aa" stroke-width="2" marker-end="url(#arrow)"/>
-    <path d="M631 174 V190" stroke="#8b98aa" stroke-width="2" marker-end="url(#arrow)"/>
+    <path fill="none" d="M468 174 V183" stroke="#8b98aa" stroke-width="2"/><polygon points="468,190 464,183 472,183" fill="#8b98aa"/>
+    <path fill="none" d="M631 174 V183" stroke="#8b98aa" stroke-width="2"/><polygon points="631,190 627,183 635,183" fill="#8b98aa"/>
 
     <rect x="28" y="163" width="308" height="72" rx="12" fill="url(#ai)" stroke="#f1c3c7"/>
     <text x="48" y="188" font-size="13" font-weight="800" fill="#b8323b">AI 语义分析层</text>
     <text x="48" y="210" font-size="10.5" fill="#7d4c51">ModelArts：七类图像分类 · 每片均匀抽帧</text>
     <text x="48" y="227" font-size="10.5" fill="#7d4c51">Edu VLM：低信心 / 低一致度时按需深析</text>
-    <path d="M336 199 H396" stroke="#e6464f" stroke-width="2" marker-end="url(#arrowRed)"/>
+    <path fill="none" d="M336 199 H389" stroke="#e6464f" stroke-width="2"/><polygon points="396,199 389,195 389,203" fill="#e6464f"/>
 
     <rect x="28" y="258" width="145" height="66" rx="12" fill="#fff" stroke="#dfe5ee"/>
     <text x="100" y="283" text-anchor="middle" font-size="13" font-weight="700" fill="#152033">华为云 OBS</text>
     <text x="100" y="304" text-anchor="middle" font-size="10.5" fill="#66758b">模型 / 数据 / 日志</text>
-    <path d="M100 258 V235" stroke="#8b98aa" stroke-width="2" marker-end="url(#arrow)"/>
+    <path fill="none" d="M100 258 V242" stroke="#8b98aa" stroke-width="2"/><polygon points="100,235 96,242 104,242" fill="#8b98aa"/>
 
     <rect x="193" y="258" width="143" height="66" rx="12" fill="#fff" stroke="#dfe5ee"/>
     <text x="264" y="283" text-anchor="middle" font-size="13" font-weight="700" fill="#152033">FFmpeg CPU</text>
     <text x="264" y="304" text-anchor="middle" font-size="10.5" fill="#66758b">H.264 / H.265 / AV1</text>
-    <path d="M550 257 V291 H336" stroke="#8b98aa" stroke-width="2" marker-end="url(#arrow)"/>
+    <path fill="none" d="M550 257 V291 H343" stroke="#8b98aa" stroke-width="2"/><polygon points="336,291 343,287 343,295" fill="#8b98aa"/>
 
     <rect x="376" y="298" width="348" height="96" rx="14" fill="url(#verify)" stroke="#bfe4d6"/>
     <text x="396" y="323" font-size="13" font-weight="800" fill="#138a62">压缩后验证 + 闭环反馈</text>
     <text x="396" y="346" font-size="10.5" fill="#426f60">实际 bytes · SSIM · VMAF · 目标大小偏差</text>
     <text x="396" y="367" font-size="10.5" fill="#426f60">未达门槛 → 调整 CRF / 码率 → 再次编码</text>
     <text x="396" y="385" font-size="9.5" fill="#6b8c81">图片不适用 VMAF；快速模式会披露抽样覆盖率</text>
-    <path d="M264 324 H376" stroke="#8b98aa" stroke-width="2" marker-end="url(#arrow)"/>
-    <path d="M550 394 V410 H420 V280" stroke="#e6464f" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrowRed)"/>
+    <path fill="none" d="M264 324 H369" stroke="#8b98aa" stroke-width="2"/><polygon points="376,324 369,320 369,328" fill="#8b98aa"/>
+    <path d="M378 346 H358 V222 H389" fill="none" stroke="#e6464f" stroke-width="2" stroke-dasharray="5 4"/><polygon points="396,222 389,218 389,226" fill="#e6464f"/>
   </svg>
   <div class="legend"><span><i style="background:#315fd2"></i>ECS 应用与 CPU 执行</span><span><i style="background:#e6464f"></i>AI 语义与反馈</span><span><i style="background:#138a62"></i>压缩后验证</span><span><i style="background:#8996a9"></i>数据 / 控制流</span></div>
 
@@ -390,20 +388,13 @@
       <p><b>模型：</b>ResNet18 七类图像分类器<br><span class="small">city_motion / crowd_motion / high_motion / low_light / nature_detail / portrait / text_screen</span></p>
       <p><b>当前线上模型：</b>r6（<code>smartpress-resnet18-v6</code>）。partial fine-tuning，解冻 layer4、冻结 BatchNorm；CPU 2 vCPU / 8 GiB；请求 20 epochs，12 epochs 后 early stop，最佳 checkpoint 为第 9 epoch。</p>
       <p><b>数据划分：</b>56 / 14 个 source clips，672 / 168 帧；按 source clip 划分，避免相邻帧泄漏；未见集与开发集 <b>0 重叠</b>。</p>
-      <table class="table-tight" style="margin-top:2mm"><tbody>
-        <tr><th></th><th class="r">开发集</th><th class="r">未见集（21 clips）</th></tr>
-        <tr><td>Clip accuracy</td><td class="r">85.71%</td><td class="r"><b>90.48%</b></td></tr>
-        <tr><td>Clip macro-F1</td><td class="r">84.76%</td><td class="r">75.24%（present-class 87.78%）</td></tr>
-        <tr><td>Frame accuracy</td><td class="r">82.74%</td><td class="r">—</td></tr>
-        <tr><td>Frame macro-F1</td><td class="r">81.86%</td><td class="r">—</td></tr>
-      </tbody></table>
-      <p class="tiny" style="margin-top:2mm;margin-bottom:0">未见集按 source clip 聚合（12 帧取均值 softmax），只评估不调参。开发集数字来自 v5-r2，未见集来自 r6 重训后评估——两者模型不同，仅作对照，不可相加。</p>
+      <p class="tiny" style="margin-top:2mm;margin-bottom:0"><b>开发集</b>（v5-r2）：clip acc 85.71% / macro-F1 84.76%　·　<b>未见集 21 clips</b>（r6，12 帧聚合）：clip acc <b>90.48%</b> / macro-F1 75.24%（present-class 87.78%）。两者模型不同，仅作对照，不可相加。</p>
     </div>
     <div class="card blue">
       <h3><span class="dot blue"></span>OBS + ModelArts 在线服务</h3>
       <p><b>模型资产：</b>smartpress-resnet18-r6<br><b>服务名称：</b>smartpress-resnet18-v6（运行中）<br><span class="small">Service ID：a1cef0a6-be10-48ff-abb2-77bf2e7ffed5</span></p>
-      <p><b>OBS：</b>保存训练代码、数据 zip、metrics、日志与模型目录；模型目录包含 config、inference、customize_service 与权重。</p>
-      <p><b>调用：</b>ECS 后端对均匀抽取的 JPEG 帧发起 HTTPS 推理，聚合语义标签、信心与帧一致度；Hybrid 与 ModelArts-only 复用同一次推理。</p>
+      <p><b>OBS：</b>保存训练代码、数据集、metrics、日志与模型目录（config / inference / customize_service / 权重）。</p>
+      <p><b>调用：</b>ECS 对均匀抽取的 JPEG 帧发起 HTTPS 推理，聚合标签、信心与帧一致度；Hybrid 与 ModelArts-only 复用同一次推理。</p>
       <p><b>证据：</b>六条策略全部跑通；<code>?probe=1</code> 返回 <code>reachable: true</code>；r6 冒烟 7 帧复测，线上与本机预测 <b>7/7 一致</b>。</p>
       <div class="note warn" style="margin-top:3mm;margin-bottom:0"><b>状态口径：</b>configured 不等于 RUNNING。为此新增 <code>/api/providers</code> 与 <code>/api/health?probe=1</code>：向上游发一次极小请求，分别返回 <code>configured</code> 与 <code>reachable</code> 两个独立事实，结果缓存 120 秒以避免反复计费；前端据此把不可用策略置为不可选并写明原因，不让用户「选得到、一提交就 failed」。</div>
     </div>
@@ -413,11 +404,11 @@
   <h3>ModelArts 上的完整流程（控制台实拍）</h3>
   <div class="grid-2" style="margin-top:2mm;align-items:start">
     <figure style="margin:0">
-      <img src="proposal-assets/modelarts-training.png" alt="ModelArts 训练作业：partial fine-tuning，12 epochs 后 early stop" style="height:46mm;width:auto;max-width:100%;border:1px solid var(--line);border-radius:8px;display:block;margin:0 auto">
+      <img src="proposal-assets/modelarts-training.png" alt="ModelArts 训练作业：partial fine-tuning，12 epochs 后 early stop" style="height:67mm;width:auto;max-width:100%;border:1px solid var(--line);border-radius:8px;display:block;margin:0 auto">
       <figcaption class="tiny" style="margin-top:1.5mm">训练：ResNet18 partial fine-tuning，672 帧训练 / 168 帧验证，第 9 epoch 为最佳</figcaption>
     </figure>
     <figure style="margin:0">
-      <img src="proposal-assets/modelarts-inference.png" alt="ModelArts 在线服务：七类语义推理与压缩闭环" style="height:46mm;width:auto;max-width:100%;border:1px solid var(--line);border-radius:8px;display:block;margin:0 auto">
+      <img src="proposal-assets/modelarts-inference.png" alt="ModelArts 在线服务：七类语义推理与压缩闭环" style="height:67mm;width:auto;max-width:100%;border:1px solid var(--line);border-radius:8px;display:block;margin:0 auto">
       <figcaption class="tiny" style="margin-top:1.5mm">推理：ECS 抽帧 → 在线服务七类打分 → 规则引擎选参 → FFmpeg 编码 → 实测量测</figcaption>
     </figure>
   </div>
@@ -435,7 +426,7 @@
 <!-- 6 / DEVELOPMENT EXPERIMENT -->
 <section class="page compact">
   <div class="section-head"><div><div class="eyebrow">05 · 实验一 · 开发集</div><h2>开发集：70 条素材学习压缩敏感度</h2></div><div class="section-no">05</div></div>
-  <div class="note" style="margin-top:0"><b>本页要回答一个问题：</b>能不能用机器学习，直接算出「这段视频用多少 CRF 最合适」？<br><b>答案是不能，而且这是我们自己测出来的负结果。</b>下面三页是过程，如果只想知道结论，看第 8 页。</div>
+  <div class="note" style="margin-top:0"><b>本页要回答一个问题：</b>能不能用机器学习，直接算出「这段视频用多少 CRF 最合适」？<br><b>答案是不能，而且这是我们自己测出来的负结果。</b>后三页是过程；只想看结论，直接看第 8–9 页。</div>
 
   <p class="lead">不再只预测七选一场景，而是用实测内容特征学习“画质门槛下最高 CRF”与“v4 大小上限内最低 CRF”。模型选择只用开发集，最终 21 条 holdout 不参与训练或调参。</p>
 
@@ -557,9 +548,9 @@
   <div class="note warn" style="margin-top:4mm"><b>证据边界：</b>21 条 source clips 仍属小样本；重复编码不是独立样本；语义标签为 category-derived proxy；本机 CPU 结果不能直接外推到 ECS。原始记录：<code>data/sensitivity/holdout-benchmark.json</code>。</div>
 
   
-  <div class="note warn" style="margin-top:3mm"><b>门控代价：</b>21 条中仅 7 条（33.3%）因信心 &lt; 55% 或一致度 &lt; 67% 触发外部 VLM，其余 14 条零额外延迟；7 条触发样本中 6 条体积增大（中位 +342 KB）、画质均未回退，strict rescue 为 0。逐条见 <code>data/benchmark-holdout-edu-rescue.json</code>。</div>
+  <div class="note warn" style="margin-top:3mm"><b>门控代价与结论：</b>21 条中仅 7 条（33.3%）触发外部 VLM，其余 14 条零额外延迟；7 条里 6 条体积变大、画质略升（VMAF 中位 +0.53），Pareto 改进为 0，strict rescue 为 0。<b>语义增强换来的是「更保守」，不是「更小」</b>——价值在风险解释，与第 9 页结论一致。逐条见 <code>data/benchmark-holdout-edu-rescue.json</code>。</div>
 
-  <div class="note warn" style="margin-top:3mm"><b>结论：语义增强换来的是「更保守」，不是「更小」。</b>7 条里 6 条体积变大、画质略升（VMAF 中位 +0.53），Pareto 改进为 0。这说明门控的价值在<b>风险解释</b>，不在压缩收益——与第 12 页 12 素材实验的结论一致。</div>
+
 
 <div class="footer"><span><b>SmartPress 智压</b> · 未见集对照实验</span><span>07 / 10</span></div>
 </section>
@@ -633,14 +624,14 @@
   <p class="lead" style="margin-bottom:3mm">六个策略名字看起来复杂，其实只分两类：<b>AI 判断内容、程序决定参数</b>，或者<b>让 AI 直接决定参数</b>。抽帧、编码、验证三步完全一样。</p>
 
 <figure style="margin:0 auto;width:100%">
-    <img src="proposal-assets/decision-paths.png" alt="两条决策路径对比：features 用规则表决定 CRF，ai-led 由大模型直接报 CRF" style="width:88mm;margin:0 auto;border:1px solid var(--line);border-radius:10px;display:block">
+    <img src="proposal-assets/decision-paths.png" alt="两条决策路径对比：features 用规则表决定 CRF，ai-led 由大模型直接报 CRF" style="width:84mm;margin:0 auto;border:1px solid var(--line);border-radius:10px;display:block">
   </figure>
 
 <div class="note" style="margin-top:3mm"><b>为什么重要：</b>交给程序算，结果稳定、可复现；交给模型报，更敢压，但结果不固定、理由只能引用模型的话。<b>这就是 <code>ai-led</code> 标着「实验」且不作为默认的原因。</b></div>
 
-  <h3 style="margin-top:4mm">结果：赢 5 / 平 4 / 输 1，中位 −5.6%</h3>
+  <h3 style="margin-top:4mm">结果：赢 5 / 平 4 / 输 1（10 条可比较），赢的中位 <b>−12.1%</b></h3>
   <div class="grid-3" style="margin-top:4mm">
-    <div class="card green"><h3><span class="dot green"></span>结论一：确实能省，而且不是偶然</h3><p>12 条里赢 5 次，省 11–25%，中位 <b>−5.6%</b>；其中 4 次画质余量 +2.6 至 +7.1，不是踩线取胜。</p></div>
+    <div class="card green"><h3><span class="dot green"></span>结论一：确实能省，而且不是偶然</h3><p>5 次胜利省 <b>11.2–25.2%</b>，中位 <b>−12.1%</b>；其中 4 次画质余量 +2.6 至 +7.1，不是踩线取胜。把 4 次平局算进去，全部 10 条的中位为 −5.6%。</p></div>
     <div class="card blue"><h3><span class="dot blue"></span>结论二：它不是「更懂内容」</h3><p>它只是<b>敢把 CRF 拧更紧</b>（<code>t03_detail</code> 26 vs 24），再靠门槛兜底；<code>t01_text</code> 上给得更保守，反而大 10%。</p></div>
     <div class="card red"><h3><span class="dot"></span>结论三：仍有 1 次靠踩线</h3><p><code>t03_detail</code> 省了 25.2%，但画质只剩 <b>+0.3 分</b>余量。换个验证采样方式或换台设备，很可能就掉到门槛下。<b>这是它的固有风险，不是偶发。</b></p></div>
   </div>

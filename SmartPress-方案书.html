@@ -691,10 +691,42 @@
 
   <div class="note warn" style="margin-top:4mm"><b>怎么读这张表：</b>它证明的是「AI 臂在本语料上没有压缩收益」，不是「AI 无用」。<code>features</code> 与 <code>v4-modelarts</code> 输出相同、而 <code>modelarts-only</code> 更差，说明纯语义路径缺少 v4 的复杂度判断。这条负结果与 <code>docs/BENCHMARK-4CLIP.md</code> 一致，可完整复现。</div>
 
-  <div class="footer"><span><b>SmartPress 智压</b> · 指定大小与 ECS 证据</span><span>09 / 10</span></div>
+
+
+  <div class="footer"><span><b>SmartPress 智压</b> · 指定大小与 ECS 证据</span><span>09 / 11</span></div>
 </section>
 
-<!-- 10 / DEPLOYMENT / ROADMAP -->
+<!-- 10 / SIX-STRATEGY MATRIX -->
+<section class="page">
+  <div class="section-head"><div><div class="eyebrow">09b · Strategy Matrix</div><h2>扩展到六策略 × 两目标后：结论翻转了</h2></div><div class="section-no">10</div></div>
+  <h3>扩展到六策略 × 两目标后：结论翻转了</h3>
+  <p class="small">上面的四臂表只测了三条策略、单一目标。补齐 <code>modelarts-edu</code> / <code>edu-only</code> / <code>ai-led</code> 和 <code>quality</code> 目标后，重新跑 48 次（生产实例，零 mock），字典序裁决的翻转率变成 <b>4/8</b>。</p>
+
+  <table class="table-tight">
+    <thead><tr><th>样片</th><th>目标</th><th>胜出策略</th><th class="r">胜出 B</th><th class="r">features B</th><th class="r">相对变化</th></tr></thead>
+    <tbody>
+      <tr><td>bars8</td><td>balanced</td><td>features</td><td class="r">26,100</td><td class="r">26,100</td><td class="r">0.00%</td></tr>
+      <tr><td>bars8</td><td>quality</td><td><b>ai-led</b></td><td class="r">12,770</td><td class="r">12,775</td><td class="r">−0.04%</td></tr>
+      <tr><td>h264-compat</td><td>balanced</td><td><b>ai-led</b></td><td class="r">49,356</td><td class="r">58,617</td><td class="r"><b>−15.80%</b></td></tr>
+      <tr><td>h264-compat</td><td>quality</td><td>features</td><td class="r">72,614</td><td class="r">72,614</td><td class="r">0.00%</td></tr>
+      <tr><td>mandel8</td><td>balanced</td><td><b>ai-led</b></td><td class="r">3,933,153</td><td class="r">4,506,150</td><td class="r"><b>−12.72%</b></td></tr>
+      <tr><td>mandel8</td><td>quality</td><td>features</td><td class="r">7,224,593</td><td class="r">7,224,593</td><td class="r">0.00%</td></tr>
+      <tr><td>notes8</td><td>balanced</td><td>features</td><td class="r">17,668</td><td class="r">17,668</td><td class="r">0.00%</td></tr>
+      <tr><td>notes8</td><td>quality</td><td><b>ai-led</b></td><td class="r">979,019</td><td class="r">1,935,342</td><td class="r"><b>−49.41%</b></td></tr>
+    </tbody>
+  </table>
+
+  <div class="grid-2" style="margin-top:4mm">
+    <div class="card blue"><h3><span class="dot blue"></span>赢在哪：把 CRF 推到门槛边缘</h3><p><code>ai-led</code> 不是「更懂内容」，而是把 CRF 推得比规则策略更高（<code>mandel8</code> 25 vs 24、<code>notes8</code> 24 vs 23），再靠画质门槛兜底。这让它在 8 个组合里赢下 4 个。</p></div>
+    <div class="card red"><h3><span class="dot"></span>代价：稳定性不足</h3><p>它赢的 4 次里，<code>mandel8</code> 两次的 VMAF 余量只有 <b>+1.46 / +1.27</b>，属于「刚好压线」。换素材、换编码器或换验证采样，很可能掉到门槛以下。<b>胜出的稳定性低于规则策略。</b></p></div>
+  </div>
+
+  <div class="note warn" style="margin-top:4mm"><b>我们没有做的事：</b>没有因为翻转率从 0/8 变成 4/8 就把默认策略改成 <code>ai-led</code>。因为 4 次胜出里有 2 次只赢 0.04% 和 0.00%，真正有价值的只有 <code>h264-compat</code> 和 <code>mandel8</code> 的 −15.8% / −12.7%，而这两次的画质余量都在 6 分以上，暂未观察到回退风险。<b>这需要更大样本才能定论，当前不下结论。</b>完整数据见 <code>docs/BENCHMARK-MATRIX.md</code>。</div>
+
+  <div class="footer"><span><b>SmartPress 智压</b> · 六策略对照</span><span>10 / 11</span></div>
+</section>
+
+<!-- 11 / DEPLOYMENT / ROADMAP -->
 <section class="page compact">
   <div class="section-head"><div><div class="eyebrow">09 · Delivery &amp; Roadmap</div><h2>可试用、可复现，也清楚知道下一步</h2></div><div class="section-no">09</div></div>
 

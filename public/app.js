@@ -284,6 +284,19 @@ const I18N = {
     'metric.original': '原始大小',
     'metric.compressed': '压缩后大小',
     'metric.reduction': '文件缩减',
+    'metric.targetIs': '门槛 {v}',
+    'metric.pass': '已达标',
+    'metric.fail': '未达标',
+    'ssim.tierExcellent': '优秀，肉眼无法分辨',
+    'ssim.tierGood': '良好，仔细对比才看得出',
+    'ssim.tierFair': '尚可，放大能看出差异',
+    'ssim.tierPoor': '一般，正常观看能察觉',
+    'ssim.tierBad': '较差，明显失真',
+    'vmaf.tierExcellent': '优秀，肉眼无差异',
+    'vmaf.tierGood': '良好，一般人看不出',
+    'vmaf.tierFair': '尚可，能看到轻微压缩痕迹',
+    'vmaf.tierPoor': '一般，暗部色带或边缘发虚',
+    'vmaf.tierBad': '较差，明显糊或块状',
     'metric.ssim': 'SSIM',
     'metric.vmaf': 'VMAF',
     'metric.coverage': '画质抽样覆盖 · {segments} 段',
@@ -632,6 +645,19 @@ const I18N = {
     'metric.original': '原始大小',
     'metric.compressed': '壓縮後大小',
     'metric.reduction': '檔案縮減',
+    'metric.targetIs': '門檻 {v}',
+    'metric.pass': '已達標',
+    'metric.fail': '未達標',
+    'ssim.tierExcellent': '優秀，肉眼無法分辨',
+    'ssim.tierGood': '良好，仔細對比才看得出',
+    'ssim.tierFair': '尚可，放大能看出差異',
+    'ssim.tierPoor': '一般，正常觀看能察覺',
+    'ssim.tierBad': '較差，明顯失真',
+    'vmaf.tierExcellent': '優秀，肉眼無差異',
+    'vmaf.tierGood': '良好，一般人看不出',
+    'vmaf.tierFair': '尚可，能看到輕微壓縮痕跡',
+    'vmaf.tierPoor': '一般，暗部色帶或邊緣發虛',
+    'vmaf.tierBad': '較差，明顯糊或塊狀',
     'metric.ssim': 'SSIM',
     'metric.vmaf': 'VMAF',
     'metric.coverage': '畫質抽樣覆蓋 · {segments} 段',
@@ -980,6 +1006,19 @@ const I18N = {
     'metric.original': 'Original size',
     'metric.compressed': 'Compressed size',
     'metric.reduction': 'File reduction',
+    'metric.targetIs': 'gate {v}',
+    'metric.pass': 'passed',
+    'metric.fail': 'below gate',
+    'ssim.tierExcellent': 'excellent, indistinguishable',
+    'ssim.tierGood': 'good, only visible side by side',
+    'ssim.tierFair': 'fair, visible when zoomed',
+    'ssim.tierPoor': 'mediocre, noticeable in normal viewing',
+    'ssim.tierBad': 'poor, clearly distorted',
+    'vmaf.tierExcellent': 'excellent, no visible difference',
+    'vmaf.tierGood': 'good, most viewers cannot tell',
+    'vmaf.tierFair': 'fair, mild compression artefacts',
+    'vmaf.tierPoor': 'mediocre, banding or soft edges',
+    'vmaf.tierBad': 'poor, visibly blurred or blocky',
     'metric.ssim': 'SSIM',
     'metric.vmaf': 'VMAF',
     'metric.coverage': 'Quality sample coverage · {segments} segments',
@@ -1352,10 +1391,48 @@ function element(tag, className, text) {
   return node;
 }
 
-function card(grid, value, label, accent = false) {
+function card(grid, value, label, accent = false, hint = null) {
   const node = element('div', `metric-card${accent ? ' accent' : ''}`);
   node.append(element('strong', '', value), element('small', '', label));
+  // hint 用来解释「这个数字算好还是差」，避免只给数字不给判断。
+  if (hint) node.append(element('small', 'metric-hint', hint));
   grid.append(node);
+}
+
+// 把 SSIM / VMAF 分数翻译成无技术背景也能懂的判断。
+function ssimVerdict(score, target) {
+  if (score === null || score === undefined) return null;
+  const pass = target !== null && target !== undefined ? score >= target : null;
+  let tier;
+  if (score >= 0.99) tier = 'ssim.tierExcellent';
+  else if (score >= 0.98) tier = 'ssim.tierGood';
+  else if (score >= 0.96) tier = 'ssim.tierFair';
+  else if (score >= 0.92) tier = 'ssim.tierPoor';
+  else tier = 'ssim.tierBad';
+  return { tier: t(tier), pass };
+}
+
+function vmafVerdict(score, target) {
+  if (score === null || score === undefined) return null;
+  const pass = target !== null && target !== undefined ? score >= target : null;
+  let tier;
+  if (score >= 95) tier = 'vmaf.tierExcellent';
+  else if (score >= 90) tier = 'vmaf.tierGood';
+  else if (score >= 80) tier = 'vmaf.tierFair';
+  else if (score >= 70) tier = 'vmaf.tierPoor';
+  else tier = 'vmaf.tierBad';
+  return { tier: t(tier), pass };
+}
+
+// 组合成一行可读的解释，例如「0.97 起算达标 · 优秀 · 肉眼几乎无差异」
+function metricHint(verdict, targetText, passText, failText) {
+  if (!verdict) return null;
+  const parts = [];
+  if (targetText) parts.push(targetText);
+  parts.push(verdict.tier);
+  if (verdict.pass === true) parts.push(passText);
+  else if (verdict.pass === false) parts.push(failText);
+  return parts.filter(Boolean).join(' · ');
 }
 
 function attributeLabel(key) {
@@ -1766,8 +1843,35 @@ function renderMetrics(job) {
       : t('result.saved');
   }
 
-  card(grid, metrics.ssim === null ? t('common.na') : metrics.ssim.toFixed(4), t('metric.ssim'), metrics.ssim !== null && metrics.ssim >= (job.qualityLoop?.target?.ssim ?? 0.97));
-  card(grid, metrics.vmaf === null ? t('common.na') : metrics.vmaf.toFixed(1), t('metric.vmaf'), metrics.vmaf !== null && metrics.vmaf >= (job.qualityLoop?.target?.vmaf ?? 90));
+  const ssimTarget = job.qualityLoop?.target?.ssim ?? null;
+  const vmafTarget = job.qualityLoop?.target?.vmaf ?? null;
+  const ssimPass = ssimTarget === null ? null : (metrics.ssim !== null && metrics.ssim >= ssimTarget);
+  const vmafPass = vmafTarget === null ? null : (metrics.vmaf !== null && metrics.vmaf >= vmafTarget);
+
+  card(
+    grid,
+    metrics.ssim === null ? t('common.na') : metrics.ssim.toFixed(4),
+    t('metric.ssim'),
+    ssimPass === true,
+    metricHint(
+      ssimVerdict(metrics.ssim, ssimTarget),
+      ssimTarget === null ? null : t('metric.targetIs', { v: ssimTarget }),
+      t('metric.pass'),
+      t('metric.fail')
+    )
+  );
+  card(
+    grid,
+    metrics.vmaf === null ? t('common.na') : metrics.vmaf.toFixed(1),
+    t('metric.vmaf'),
+    vmafPass === true,
+    metricHint(
+      vmafVerdict(metrics.vmaf, vmafTarget),
+      vmafTarget === null ? null : t('metric.targetIs', { v: vmafTarget }),
+      t('metric.pass'),
+      t('metric.fail')
+    )
+  );
   card(grid, formatSeconds(metrics.encodingSeconds), t('metric.encodingTime'));
   card(grid, formatSeconds(metrics.totalSeconds), state.language === 'en' ? 'Total time' : '总耗时');
   if (job.goal === 'target') {

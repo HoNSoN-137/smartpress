@@ -98,9 +98,17 @@
   }
   .cover-bottom{display:flex;gap:6mm;align-items:flex-end;margin-top:auto}
   .cover-bottom .cover-stats{flex:1 1 auto;margin-top:0}
-  .cover-qr{flex:0 0 auto;width:27mm;text-align:center}
-  .cover-qr img{width:27mm;display:block;border-radius:2mm;background:#fff;padding:1.4mm}
-  .cover-qr span{display:block;margin-top:1.6mm;font-size:7pt;color:#7fe9ff;letter-spacing:1.2pt;font-family:"SF Mono",Menlo,monospace}
+  .cover-qr{
+    flex:0 0 auto;width:31mm;text-align:center;padding:3mm 3mm 2.6mm;
+    border:1px solid rgba(0,225,255,.26);border-radius:3mm;
+    background:linear-gradient(160deg,rgba(0,225,255,.10),rgba(255,255,255,.025));
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.04),0 0 12mm rgba(0,225,255,.10);
+  }
+  .cover-qr img{width:25mm;display:block;margin:0 auto;border-radius:1.4mm;background:#fff}
+  .cover-qr span{
+    display:block;margin-top:2mm;font-size:6.6pt;color:#8fb6d8;letter-spacing:1.5pt;
+    font-family:"SF Mono",Menlo,monospace;
+  }
   .cover-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin-top:auto}
   .cover-stat{
     padding:4.5mm 5mm;border:1px solid rgba(0,225,255,.26);border-radius:3mm;
@@ -228,6 +236,9 @@
     a{color:inherit}
   }
 
+  /* 并排截图限高，避免撑满整页 */
+  .screens img{max-height:54mm;width:auto;max-width:100%;margin:0 auto}
+  .screens figure{text-align:center}
   /* ── 由 Markdown 生成的正文：间距校正 ── */
   .page h4{font-size:9.8pt;margin:3.2mm 0 0.8mm;color:#152033;letter-spacing:0}
   .page h4 + p{margin-top:0}

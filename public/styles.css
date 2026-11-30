@@ -280,6 +280,16 @@ legend, .select-label > span { display: block; margin-bottom: 11px; font-size: 1
 .metric-card, .parameter-card { min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: 11px; background: #fafbfd; }
 .metric-card strong, .parameter-card strong { display: block; overflow-wrap: anywhere; font-size: 16px; letter-spacing: -.3px; }
 .metric-card small, .parameter-card small { display: block; margin-top: 6px; color: var(--muted); font-size: 9px; line-height: 1.5; }
+/* 指标卡的第二行解释：把分数翻译成「好还是差」，并用色条区分 */
+.metric-card .metric-hint {
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px dashed var(--line);
+  font-size: 8.5px;
+  line-height: 1.45;
+  color: var(--subtle);
+}
+.metric-card.accent .metric-hint { color: var(--green); border-top-color: rgba(19,138,98,.22); }
 .metric-card.accent strong, .parameter-card.accent strong { color: var(--green); }
 
 .disclosure { margin-top: 16px; overflow: hidden; border: 1px solid var(--line); border-radius: 13px; background: white; }

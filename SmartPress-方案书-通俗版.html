@@ -98,9 +98,17 @@
   }
   .cover-bottom{display:flex;gap:6mm;align-items:flex-end;margin-top:auto}
   .cover-bottom .cover-stats{flex:1 1 auto;margin-top:0}
-  .cover-qr{flex:0 0 auto;width:27mm;text-align:center}
-  .cover-qr img{width:27mm;display:block;border-radius:2mm;background:#fff;padding:1.4mm}
-  .cover-qr span{display:block;margin-top:1.6mm;font-size:7pt;color:#7fe9ff;letter-spacing:1.2pt;font-family:"SF Mono",Menlo,monospace}
+  .cover-qr{
+    flex:0 0 auto;width:31mm;text-align:center;padding:3mm 3mm 2.6mm;
+    border:1px solid rgba(0,225,255,.26);border-radius:3mm;
+    background:linear-gradient(160deg,rgba(0,225,255,.10),rgba(255,255,255,.025));
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.04),0 0 12mm rgba(0,225,255,.10);
+  }
+  .cover-qr img{width:25mm;display:block;margin:0 auto;border-radius:1.4mm;background:#fff}
+  .cover-qr span{
+    display:block;margin-top:2mm;font-size:6.6pt;color:#8fb6d8;letter-spacing:1.5pt;
+    font-family:"SF Mono",Menlo,monospace;
+  }
   .cover-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin-top:auto}
   .cover-stat{
     padding:4.5mm 5mm;border:1px solid rgba(0,225,255,.26);border-radius:3mm;
@@ -374,7 +382,7 @@
 <td>可以，它按内容自己调</td>
 </tr>
 </tbody></table>
-<div class="note"><b>为什么同一根滑杆在不同影片上效果差这么多？</b>因为影片内容不一样。满屏字幕的录屏、夜里走动的人群、慢动作的流水——<b>用同一组参数去压，必然在某一类上翻车</b>。就像用同一个洗衣机强度档去洗所有衣服。</div>
+<div class="note"><b>为什么同一根滑杆在不同影片上效果差这么多？</b>因为影片内容不一样。满屏字幕的录屏、夜里走动的人群、慢动作的流水——<b>用同一组参数去压，必然在某一类内容上明显变差</b>。就像用同一个洗衣机强度档去洗所有衣服。</div>
   <div class="footer"><span>SmartPress 智压 · 通俗版</span><span>02 / 07</span></div>
 </section>
 <section class="page">
@@ -468,7 +476,7 @@
 <div class="card blue">
 <h3>长处二：每个决定都说得清为什么</h3>
 <p>别的软件给你一组参数就完事。SmartPress 会告诉你：「这段影片文字多、纹理复杂，所以我把压缩力度调低一档，避免边缘模糊。」</p>
-<p><b>每个参数都附一句依据。</b> 这不是装饰——评委和用户都能拿这句话去核对结果对不对。</p>
+<p><b>每个参数都附一句依据。</b>这不是装饰——评委和用户都能依此核对结果是否成立。</p>
 </div>
 <div class="card red">
 <h3>长处三：它能保证「不超过某个大小」</h3>
@@ -480,7 +488,7 @@
 <table class="table-tight">
 <thead><tr>
 <th>华为云产品</th>
-<th>拿它干什么</th>
+<th>承担什么职责</th>
 <th>通俗说</th>
 </tr></thead><tbody>
 <tr>
@@ -531,7 +539,7 @@
 <h3>短板三：有一条路我们走不通，而且我们说了</h3>
 <p>我们试过让 AI 直接决定所有参数（内部代号 <code>ai-led</code>），跑了 <b>96 次真实编码</b>。结果：<b>9 胜 5 平 4 负，统计检验 p = 0.267 —— 不显著</b>，也就是跟原来的做法<b>没有本质差别</b>。</p>
 <p>更糟的是有 3 次把压缩方向调反，最大让档案<b>变大 36%</b>，还有 3 次直接失败。</p>
-<p><b>所以它没有被设为默认。</b>这不是「我们没做出来」，而是「我们测了、否证了、没有硬推」。</p>
+<p><b>所以它没有被设为默认。</b>这不是「没有做出来」，而是「经过实测、结论否证、未予采用」。</p>
 </div>
 <div class="note"><b>还有几件事我们知道该做、但还没做好：</b>账号与权限体系、批量处理与集群化、完整模式的覆盖率报告、更大人群的画质偏好调研。写在这里是因为它们迟早会被问到——现在说清楚，比被追问时临时解释要好。</div>
   <div class="footer"><span>SmartPress 智压 · 通俗版</span><span>05 / 07</span></div>

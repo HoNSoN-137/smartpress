@@ -376,6 +376,30 @@ const I18N = {
     'codecGuide.playHint': '点击按钮，验证样本能否解码播放。',
     'codecGuide.choose': '选择编码',
     'codecGuide.chooseHint': '回到压缩工作台设置编码取向。'
+,
+    'terms.badge': '使用前须知',
+    'terms.title': '使用条款与免责声明',
+    'terms.updated': '版本 1.0 · 2026-12-01',
+    'terms.s1.h': '一、本服务的性质',
+    'terms.s1.p': 'SmartPress 为华为 ICT 大赛参赛作品，处于演示与评审阶段，不是商业服务。开发者不承诺可用性、连续性或数据持久性，可能随时调整、暂停或关闭服务，恕不另行通知。',
+    'terms.s2.h': '二、上传内容的责任',
+    'terms.s2.p': '你须确保对所上传的图片与视频拥有合法权利。请勿上传他人隐私、商业机密、违法或侵权内容。由上传内容引起的任何纠纷与法律责任，由上传者自行承担。',
+    'terms.s3.h': '三、文件如何处理',
+    'terms.s3.p': '上传的文件仅用于执行压缩与画质量测，不会用于训练模型或对外发布。任务记录默认保留 7 天后自动清理。处理过程会经由华为云服务（ModelArts、MaaS、OBS）完成。',
+    'terms.s4.h': '四、无账号体系',
+    'terms.s4.p': '本服务不设注册与登录。任务按浏览器会话隔离，仅供本机查看。清除浏览器数据、更换设备或使用隐私模式后，此前提交的任务将无法再访问。',
+    'terms.s5.h': '五、结果不构成质量担保',
+    'terms.s5.p': '压缩体积与 SSIM／VMAF 分数均为实际编码后的实测值，但实测结果不等于对成片质量的担保。正式交付前请自行核验。',
+    'terms.s6.h': '六、免责',
+    'terms.s6.p': '在法律允许的最大范围内，开发者不对因使用或无法使用本服务而产生的任何直接或间接损失承担责任，包括但不限于文件损坏、数据丢失、业务中断。',
+    'terms.s7.h': '七、条款变更',
+    'terms.s7.p': '条款可能随功能调整而更新。更新后你需要重新阅读并同意。',
+    'terms.hint': '继续使用即表示你已阅读并同意上述条款。',
+    'terms.decline': '不同意',
+    'terms.accept': '我已阅读并同意',
+    'terms.blockedTitle': '未同意条款，无法使用',
+    'terms.blockedBody': '你选择了不同意。本服务在获得同意前不会处理任何文件。',
+    'terms.review': '重新阅读条款'
   },
     'zh-TW': {
     'brand.home': 'SmartPress 首頁',
@@ -753,7 +777,30 @@ const I18N = {
     'codecGuide.play': '實際試播',
     'codecGuide.playHint': '點擊按鈕，驗證樣本能否解碼播放。',
     'codecGuide.choose': '選擇編碼',
-    'codecGuide.chooseHint': '回到壓縮工作台設定編碼取向。'
+    'codecGuide.chooseHint': '回到壓縮工作台設定編碼取向。',
+    'terms.badge': '使用前須知',
+    'terms.title': '使用條款與免責聲明',
+    'terms.updated': '版本 1.0 · 2026-12-01',
+    'terms.s1.h': '一、本服務的性質',
+    'terms.s1.p': 'SmartPress 為華為 ICT 大賽參賽作品，處於演示與評審階段，不是商業服務。開發者不承諾可用性、連續性或資料持久性，可能隨時調整、暫停或關閉服務，恕不另行通知。',
+    'terms.s2.h': '二、上傳內容的責任',
+    'terms.s2.p': '你須確保對所上傳的圖片與影片擁有合法權利。請勿上傳他人隱私、商業機密、違法或侵權內容。由上传內容引起的任何糾紛與法律責任，由上传者自行承擔。',
+    'terms.s3.h': '三、檔案如何處理',
+    'terms.s3.p': '上傳的檔案僅用於執行壓縮與畫質量測，不會用於訓練模型或對外發布。任務記錄預設保留 7 天後自動清理。處理過程會經由華為雲服務（ModelArts、MaaS、OBS）完成。',
+    'terms.s4.h': '四、無帳號體系',
+    'terms.s4.p': '本服務不設註冊與登入。任務依瀏覽器工作階段隔離，僅供本機檢視。清除瀏覽器資料、更換裝置或使用隱私模式後，此前提交的任務將無法再存取。',
+    'terms.s5.h': '五、結果不構成品質保證',
+    'terms.s5.p': '壓縮體積與 SSIM／VMAF 分數均為實際編碼後的實測值，但實測結果不等於對成片品質的保證。正式交付前請自行核驗。',
+    'terms.s6.h': '六、免責',
+    'terms.s6.p': '在法律允許的最大範圍內，開發者不對因使用或無法使用本服務而產生的任何直接或間接損失承擔責任，包括但不限於檔案損毀、資料遺失、業務中斷。',
+    'terms.s7.h': '七、條款變更',
+    'terms.s7.p': '條款可能隨功能調整而更新。更新後你需要重新閱讀並同意。',
+    'terms.hint': '繼續使用即表示你已閱讀並同意上述條款。',
+    'terms.decline': '不同意',
+    'terms.accept': '我已閱讀並同意',
+    'terms.blockedTitle': '未同意條款，無法使用',
+    'terms.blockedBody': '你選擇了不同意。本服務在獲得同意前不會處理任何檔案。',
+    'terms.review': '重新閱讀條款'
   },
   en: {
     'brand.home': 'SmartPress home',
@@ -1131,9 +1178,116 @@ const I18N = {
     'codecGuide.play': 'Real playback',
     'codecGuide.playHint': 'Use the button to test decoding and playback.',
     'codecGuide.choose': 'Choose a codec',
-    'codecGuide.chooseHint': 'Return to the compression workspace to set a codec preference.'
+    'codecGuide.chooseHint': 'Return to the compression workspace to set a codec preference.',
+    'terms.badge': 'Before you start',
+    'terms.title': 'Terms of Use and Disclaimer',
+    'terms.updated': 'Version 1.0 · 2026-12-01',
+    'terms.s1.h': '1. What this service is',
+    'terms.s1.p': 'SmartPress is a Huawei ICT Competition entry in a demonstration and review stage, not a commercial service. The authors make no commitment to availability, continuity or data persistence, and may change, suspend or shut it down without notice.',
+    'terms.s2.h': '2. Responsibility for uploads',
+    'terms.s2.p': 'You must hold the legal right to any image or video you upload. Do not upload personal data belonging to others, trade secrets, or unlawful or infringing material. Any dispute or liability arising from your upload is yours alone.',
+    'terms.s3.h': '3. How files are handled',
+    'terms.s3.p': 'Uploaded files are used only to run compression and quality measurement. They are not used to train models or published. Job records are deleted automatically after seven days by default. Processing runs on Huawei Cloud services (ModelArts, MaaS, OBS).',
+    'terms.s4.h': '4. No accounts',
+    'terms.s4.p': 'There is no sign-up or sign-in. Jobs are scoped to your browser session and visible only there. Clearing browser data, switching devices or using private mode means previously submitted jobs can no longer be reached.',
+    'terms.s5.h': '5. Results are not a quality guarantee',
+    'terms.s5.p': 'Output size and SSIM/VMAF scores are measured from real encodes, but a measurement is not a warranty of the finished file. Verify before you deliver.',
+    'terms.s6.h': '6. Limitation of liability',
+    'terms.s6.p': 'To the fullest extent permitted by law, the authors accept no liability for any direct or indirect loss arising from use of, or inability to use, this service, including file corruption, data loss or business interruption.',
+    'terms.s7.h': '7. Changes to these terms',
+    'terms.s7.p': 'These terms may change as the service develops. If they do, you will be asked to read and accept them again.',
+    'terms.hint': 'Continuing to use the service means you have read and accept these terms.',
+    'terms.decline': 'I do not agree',
+    'terms.accept': 'I have read and agree',
+    'terms.blockedTitle': 'The terms have not been accepted',
+    'terms.blockedBody': 'You chose not to agree. No file will be processed until consent is given.',
+    'terms.review': 'Read the terms again'
   }
 };
+
+/* ── 使用条款：首次访问必须明确同意 ── */
+// 条款正文有实质改动时提升版本号，已同意的用户会被要求重新确认。
+const TERMS_VERSION = '1';
+const TERMS_STORAGE_KEY = 'smartpress-terms-accepted';
+
+function termsAccepted() {
+  try {
+    return localStorage.getItem(TERMS_STORAGE_KEY) === TERMS_VERSION;
+  } catch {
+    // 隐私模式下 localStorage 可能不可写，退化为每次提示
+    return false;
+  }
+}
+
+function rememberTerms() {
+  try {
+    localStorage.setItem(TERMS_STORAGE_KEY, TERMS_VERSION);
+  } catch {
+    /* 无法持久化时只保证本次会话内不再打扰 */
+  }
+}
+
+function setupTermsGate() {
+  const gate = document.getElementById('terms-gate');
+  const blocked = document.getElementById('terms-blocked');
+  if (!gate || !blocked) return;
+
+  const acceptButton = document.getElementById('terms-accept');
+  const declineButton = document.getElementById('terms-decline');
+  const reviewButton = document.getElementById('terms-review');
+  const body = document.getElementById('terms-body');
+  let lastFocused = null;
+
+  function openGate() {
+    lastFocused = document.activeElement;
+    blocked.hidden = true;
+    gate.hidden = false;
+    document.body.style.overflow = 'hidden';
+    // 焦点先落在正文，键盘用户可先阅读
+    body?.focus();
+  }
+
+  function closeGate({ accepted }) {
+    gate.hidden = true;
+    document.body.style.overflow = '';
+    if (accepted) {
+      rememberTerms();
+      lastFocused?.focus?.();
+    } else {
+      blocked.hidden = false;
+      reviewButton?.focus();
+    }
+  }
+
+  acceptButton?.addEventListener('click', () => closeGate({ accepted: true }));
+  declineButton?.addEventListener('click', () => closeGate({ accepted: false }));
+  reviewButton?.addEventListener('click', openGate);
+
+  // 必须是明确点击：Esc 不关闭，点击遮罩也不关闭
+  gate.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      return;
+    }
+    // 把 Tab 限制在弹窗内
+    if (event.key !== 'Tab') return;
+    const focusable = gate.querySelectorAll('button, [href], [tabindex]:not([tabindex="-1"])');
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+
+  if (!termsAccepted()) openGate();
+}
+
+setupTermsGate();
 
 const $ = (selector) => document.querySelector(selector);
 const form = $('#upload-form');

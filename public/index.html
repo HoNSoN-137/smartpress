@@ -10,6 +10,56 @@
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
+  <!-- 使用条款：首次访问必须明确同意后才能使用 -->
+  <div class="terms-gate" id="terms-gate" role="dialog" aria-modal="true" aria-labelledby="terms-title" hidden>
+    <div class="terms-card" role="document">
+      <div class="terms-head">
+        <span class="terms-badge" data-i18n="terms.badge">使用前须知</span>
+        <h2 id="terms-title" data-i18n="terms.title">使用条款与免责声明</h2>
+        <p class="terms-updated" data-i18n="terms.updated">版本 1.0 · 2026-12-01</p>
+      </div>
+
+      <div class="terms-body" id="terms-body" tabindex="0">
+        <h3 data-i18n="terms.s1.h">一、本服务的性质</h3>
+        <p data-i18n="terms.s1.p">SmartPress 为华为 ICT 大赛参赛作品，处于演示与评审阶段，不是商业服务。开发者不承诺可用性、连续性或数据持久性，可能随时调整、暂停或关闭服务，恕不另行通知。</p>
+
+        <h3 data-i18n="terms.s2.h">二、上传内容的责任</h3>
+        <p data-i18n="terms.s2.p">你须确保对所上传的图片与视频拥有合法权利。请勿上传他人隐私、商业机密、违法或侵权内容。由上传内容引起的任何纠纷与法律责任，由上传者自行承担。</p>
+
+        <h3 data-i18n="terms.s3.h">三、文件如何处理</h3>
+        <p data-i18n="terms.s3.p">上传的文件仅用于执行压缩与画质量测，不会用于训练模型或对外发布。任务记录默认保留 7 天后自动清理。处理过程会经由华为云服务（ModelArts、MaaS、OBS）完成。</p>
+
+        <h3 data-i18n="terms.s4.h">四、无账号体系</h3>
+        <p data-i18n="terms.s4.p">本服务不设注册与登录。任务按浏览器会话隔离，仅供本机查看。清除浏览器数据、更换设备或使用隐私模式后，此前提交的任务将无法再访问。</p>
+
+        <h3 data-i18n="terms.s5.h">五、结果不构成质量担保</h3>
+        <p data-i18n="terms.s5.p">压缩体积与 SSIM／VMAF 分数均为实际编码后的实测值，但实测结果不等于对成片质量的担保。正式交付前请自行核验。</p>
+
+        <h3 data-i18n="terms.s6.h">六、免责</h3>
+        <p data-i18n="terms.s6.p">在法律允许的最大范围内，开发者不对因使用或无法使用本服务而产生的任何直接或间接损失承担责任，包括但不限于文件损坏、数据丢失、业务中断。</p>
+
+        <h3 data-i18n="terms.s7.h">七、条款变更</h3>
+        <p data-i18n="terms.s7.p">条款可能随功能调整而更新。更新后你需要重新阅读并同意。</p>
+      </div>
+
+      <div class="terms-foot">
+        <p class="terms-hint" data-i18n="terms.hint">继续使用即表示你已阅读并同意上述条款。</p>
+        <div class="terms-actions">
+          <button type="button" class="terms-decline" id="terms-decline" data-i18n="terms.decline">不同意</button>
+          <button type="button" class="terms-accept" id="terms-accept" data-i18n="terms.accept">我已阅读并同意</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="terms-blocked" id="terms-blocked" hidden>
+    <div class="terms-blocked-card">
+      <h2 data-i18n="terms.blockedTitle">未同意条款，无法使用</h2>
+      <p data-i18n="terms.blockedBody">你选择了不同意。本服务在获得同意前不会处理任何文件。</p>
+      <button type="button" class="terms-accept" id="terms-review" data-i18n="terms.review">重新阅读条款</button>
+    </div>
+  </div>
+
   <header class="site-header">
     <a class="brand" href="/" aria-label="SmartPress 首页" data-i18n-aria-label="brand.home">
       <span class="brand-mark" aria-hidden="true"><span></span></span>

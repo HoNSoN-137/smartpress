@@ -11,6 +11,14 @@ import { createExternalVlmClient, readExternalVlmConfig } from './src/maas-vlm.m
 import { sanitizeErrorMessage } from './src/error-sanitizer.mjs';
 import { SEMANTIC_SCHEMA_VERSION } from './src/semantic-schema.mjs';
 import { createStore } from './src/store.mjs';
+import { ensureSession, isAdmin, ownsJob, readSessionId } from './src/session.mjs';
+import {
+  clientIp,
+  createPenaltyBox,
+  createRateLimiter,
+  isScannerPath,
+  normalizePath
+} from './src/guard.mjs';
 import { CODEC_PROFILES, CODECS, isCodecAvailable } from './src/codec-policy.mjs';
 import { TARGET_SIZE_SAFETY_MARGIN } from './src/target-size.mjs';
 import { QUALITY_PROFILES } from './src/metrics.mjs';
@@ -235,9 +243,42 @@ async function saveUpload(request, destination, maximumBytes) {
   return size;
 }
 
+const globalLimiter = createRateLimiter({ windowMs: 60_000, max: 240 });
+const uploadLimiter = createRateLimiter({ windowMs: 60_000, max: 12 });
+const penaltyBox = createPenaltyBox({ threshold: 30, windowMs: 300_000, penaltyMs: 600_000 });
+
 async function handleRequest(request, response) {
   const url = new URL(request.url, `http://${request.headers.host || 'localhost'}`);
   const pathname = url.pathname;
+  const ip = clientIp(request);
+
+  // ① 处于封禁期的来源直接断开，不给任何信息
+  if (penaltyBox.isBlocked(ip)) {
+    response.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+    response.end('Forbidden');
+    return;
+  }
+
+  // ② 扫描器常见探测路径一律当作不存在
+  if (isScannerPath(pathname)) {
+    penaltyBox.strike(ip);
+    sendJson(response, 404, { error: '找不到端点。' });
+    return;
+  }
+
+  // ③ 全局限速
+  if (!globalLimiter.take(ip)) {
+    response.writeHead(429, { 'Content-Type': 'text/plain; charset=utf-8', 'Retry-After': '60' });
+    response.end('Too Many Requests');
+    return;
+  }
+
+  // ④ 上传接口单独限速：单次请求体可达数百 MB
+  if (request.method === 'POST' && pathname === '/api/jobs' && !uploadLimiter.take(ip)) {
+    response.writeHead(429, { 'Content-Type': 'text/plain; charset=utf-8', 'Retry-After': '60' });
+    response.end('Too Many Requests');
+    return;
+  }
 
   // 真实可用性探测：配置存在不等于上游活着，这里给出「此刻能不能跑」。
   if (request.method === 'GET' && pathname === '/api/providers') {
@@ -391,9 +432,11 @@ async function handleRequest(request, response) {
         sendJson(response, 400, { error: '目标大小必须小于原片；原片已经符合指定上限。' });
         return;
       }
+      const ownerSession = ensureSession(request, response);
       const job = await store.create({
         id,
         originalName,
+        ownerSession,
         kind,
         mime: MIME_TYPES[extension] || 'application/octet-stream',
         size,
@@ -425,7 +468,9 @@ async function handleRequest(request, response) {
   if (jobMatch) {
     const [, id, action] = jobMatch;
     const job = store.get(id);
-    if (!job) {
+    // 不存在与无权访问返回同一个结果，避免通过状态码探测任务是否存在。
+    if (!job || (!isAdmin(request) && !ownsJob(job, readSessionId(request)))) {
+      // 不记分：会话过期、链接分享、任务清理都会正常走到这里，不应触发封禁
       sendJson(response, 404, { error: '找不到任务。' });
       return;
     }
@@ -456,7 +501,15 @@ async function handleRequest(request, response) {
   }
 
   if (request.method === 'GET' && pathname === '/api/jobs') {
-    sendJson(response, 200, store.list().slice(0, 20).map(publicJob));
+    // 任务列表默认只返回当前会话自己的任务。
+    // 管理员令牌可选启用，用于运维排查；未配置 ADMIN_TOKEN 时不生效。
+    if (isAdmin(request)) {
+      sendJson(response, 200, store.list().slice(0, 50).map(publicJob));
+      return;
+    }
+    const sessionId = ensureSession(request, response);
+    const mine = store.list().filter((job) => ownsJob(job, sessionId)).slice(0, 20).map(publicJob);
+    sendJson(response, 200, mine);
     return;
   }
 
@@ -472,9 +525,28 @@ async function handleRequest(request, response) {
   sendJson(response, 404, { error: '找不到端点。' });
 }
 
+// 页面只加载同源的 app.js 与 styles.css，没有内联脚本，因此脚本源可收紧到 'self'。
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "media-src 'self' blob:",
+  "connect-src 'self'",
+  "font-src 'self'",
+  "object-src 'none'",
+  "base-uri 'none'",
+  "form-action 'self'",
+  "frame-ancestors 'self'"
+].join('; ');
+
 const server = createServer((request, response) => {
   response.setHeader('X-Content-Type-Options', 'nosniff');
   response.setHeader('Referrer-Policy', 'same-origin');
+  response.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  response.setHeader('Content-Security-Policy', CONTENT_SECURITY_POLICY);
+  response.setHeader('Permissions-Policy', 'geolocation=(), microphone=(), camera=(), payment=()');
+  response.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
   handleRequest(request, response).catch((error) => {
     if (!response.headersSent) sendJson(response, 500, { error: sanitizeErrorMessage(error.message) });
     else response.end();

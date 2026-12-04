@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>决赛材料 · SmartPress 智压｜AI 内容感知压缩与闭环验证方案书</title>
+<style>
+  :root{
+    --ink:#152033; --muted:#66758b; --line:#dfe5ee; --soft:#f4f6fa;
+    --red:#e6464f; --red-dark:#bd3039; --blue:#315fd2; --green:#138a62;
+    --navy:#101b31; --amber:#b87512;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:#e9edf3;color:var(--ink);font-family:"PingFang SC","Noto Sans CJK SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{font-size:10pt;line-height:1.55}
+  .page{width:210mm;height:297mm;margin:0 auto 10mm;background:#fff;position:relative;padding:14mm 15mm 14mm;overflow:hidden;page-break-after:always;box-shadow:0 12px 40px rgba(19,31,52,.12)}
+  .page:last-child{page-break-after:auto}
+  .page:before{content:"";position:absolute;left:0;top:0;width:100%;height:3mm;background:linear-gradient(90deg,var(--red),#ff7a72)}
+  /* ── 封面：深空科幻 ── */
+  .cover{
+    background:
+      radial-gradient(circle at 82% 12%, rgba(0,225,255,.16), transparent 42%),
+      radial-gradient(circle at 12% 88%, rgba(230,70,79,.14), transparent 46%),
+      linear-gradient(168deg,#070b14 0%,#0b1220 42%,#060a12 100%);
+    color:#fff;padding:16mm 18mm 15mm;overflow:hidden;
+  }
+  .cover:before{height:3mm;background:linear-gradient(90deg,#00e1ff 0%,#2f7dff 38%,var(--red) 78%,#ff9a83 100%)}
+  .cover:after{
+    content:"";position:absolute;left:50%;top:-30mm;width:190mm;height:190mm;transform:translateX(-50%);
+    background:radial-gradient(circle,rgba(0,225,255,.10),rgba(0,225,255,0) 62%);pointer-events:none;
+  }
+  /* 双层网格：细密 + 透视地平线 */
+  .cover-grid{
+    position:absolute;inset:0;opacity:.16;
+    background-image:
+      linear-gradient(rgba(120,200,255,.30) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(120,200,255,.30) 1px,transparent 1px);
+    background-size:9mm 9mm;
+    mask-image:linear-gradient(180deg,rgba(0,0,0,.95) 0%,rgba(0,0,0,.35) 55%,rgba(0,0,0,0) 92%);
+    -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.95) 0%,rgba(0,0,0,.35) 55%,rgba(0,0,0,0) 92%);
+  }
+  .cover-scan{
+    position:absolute;inset:0;opacity:.30;pointer-events:none;
+    background:repeating-linear-gradient(180deg,rgba(255,255,255,.055) 0,rgba(255,255,255,.055) 1px,transparent 1px,transparent 3px);
+  }
+  /* HUD 四角括号 */
+  .cover-hud i{position:absolute;width:14mm;height:14mm;border:1.2px solid rgba(0,225,255,.55);pointer-events:none}
+  .cover-hud i:nth-child(1){top:11mm;left:12mm;border-right:0;border-bottom:0}
+  .cover-hud i:nth-child(2){top:11mm;right:12mm;border-left:0;border-bottom:0}
+  .cover-hud i:nth-child(3){bottom:11mm;left:12mm;border-right:0;border-top:0}
+  .cover-hud i:nth-child(4){bottom:11mm;right:12mm;border-left:0;border-top:0}
+  .cover-ring{
+    position:absolute;right:2mm;top:150mm;width:132mm;height:132mm;opacity:.30;pointer-events:none;z-index:1;
+  }
+  .cover-wave{position:absolute;left:0;right:0;bottom:8mm;width:100%;height:16mm;opacity:.35;pointer-events:none}
+  .cover-inner{position:relative;z-index:3;height:100%;display:flex;flex-direction:column}
+  .brand{display:flex;align-items:center;gap:4mm;font-weight:800;font-size:15pt;letter-spacing:.2pt}
+  .brand-mark{
+    width:11mm;height:11mm;border-radius:2.5mm;display:grid;place-items:center;
+    background:linear-gradient(140deg,#00e1ff,#2f7dff 62%,#1a4bd0);
+    box-shadow:0 0 0 1px rgba(0,225,255,.55),0 0 9mm rgba(0,225,255,.55),0 0 22mm rgba(47,125,255,.35);
+  }
+  .brand-mark svg{width:7mm;height:7mm}
+  .cover-tag{
+    margin-top:13mm;color:#7fe9ff;font-size:8.6pt;font-weight:700;letter-spacing:2.4pt;
+    font-family:"SF Mono",Menlo,Consolas,monospace;text-shadow:0 0 8mm rgba(0,225,255,.55);
+  }
+  .cover h1{
+    font-size:36pt;line-height:1.12;margin:5mm 0 5mm;letter-spacing:-1.4pt;max-width:160mm;
+    text-shadow:0 0 18mm rgba(0,225,255,.18);
+  }
+  .cover h1 em{font-style:normal;color:#5ee6ff;text-shadow:0 0 14mm rgba(0,225,255,.65)}
+  .cover-sub{
+    font-size:21pt;line-height:1.42;color:#dbe6f7;margin:0 0 1mm;max-width:168mm;
+    letter-spacing:.2pt;font-weight:600;text-shadow:0 0 14mm rgba(0,225,255,.12);
+  }
+  .one-liner{
+    margin-top:7mm;border-left:1.2mm solid #00e1ff;padding:3mm 0 3mm 5mm;font-size:12pt;
+    line-height:1.65;color:#f2f7ff;max-width:158mm;background:linear-gradient(90deg,rgba(0,225,255,.10),transparent 78%);
+    box-shadow:-1.2mm 0 9mm rgba(0,225,255,.35);
+  }
+  /* 五环闭环流程 */
+  .cover-loop{display:flex;align-items:center;gap:0;margin-top:11mm;max-width:176mm}
+  .cover-loop .node{
+    flex:1;text-align:center;position:relative;padding:4.2mm 1mm;
+    border:1px solid rgba(0,225,255,.30);border-radius:2.5mm;
+    background:linear-gradient(160deg,rgba(0,225,255,.12),rgba(255,255,255,.02));
+  }
+  .cover-loop .node b{display:block;font-size:12pt;color:#eaf6ff;letter-spacing:.4pt}
+  .cover-loop .node span{display:block;margin-top:1.2mm;font-size:7.8pt;color:#8fb6d8;font-family:"SF Mono",Menlo,monospace;letter-spacing:.6pt}
+  .cover-loop .link{
+    width:7mm;height:1px;flex:0 0 auto;
+    background:linear-gradient(90deg,rgba(0,225,255,.15),rgba(0,225,255,.9),rgba(0,225,255,.15));
+  }
+  .cover-loop-note{margin-top:3.2mm;font-size:8.2pt;color:#7f9ec2;font-family:"SF Mono",Menlo,monospace;letter-spacing:1pt}
+
+  .cover-chips{display:flex;gap:2.2mm;flex-wrap:wrap;margin-top:8mm}
+  .cover-chip{
+    border:1px solid rgba(0,225,255,.34);background:rgba(0,225,255,.07);border-radius:20mm;
+    padding:1.6mm 3.6mm;font-size:8.3pt;color:#cfeeff;letter-spacing:.3pt;
+  }
+  .cover-claims{display:grid;grid-template-columns:repeat(3,1fr);gap:6mm;margin-top:14mm}
+  .cover-claims .claim{border-left:1.6mm solid rgba(0,225,255,.55);padding:0.6mm 0 0.6mm 4mm}
+  .cover-claims .claim b{display:block;font-size:13.5pt;font-weight:800;color:#eaf6ff;letter-spacing:.4pt}
+  .cover-claims .claim span{display:block;margin-top:1.4mm;font-size:8.4pt;color:#9fc0dd;line-height:1.55}
+  .cover-bottom{display:flex;gap:6mm;align-items:flex-end;margin-top:auto}
+  .cover-bottom .cover-stats{flex:1 1 auto;margin-top:0}
+  .cover-qr{
+    flex:0 0 auto;width:31mm;text-align:center;padding:3mm 3mm 2.6mm;
+    border:1px solid rgba(0,225,255,.26);border-radius:3mm;
+    background:linear-gradient(160deg,rgba(0,225,255,.10),rgba(255,255,255,.025));
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.04),0 0 12mm rgba(0,225,255,.10);
+  }
+  .cover-qr img{width:25mm;display:block;margin:0 auto;border-radius:1.4mm;background:#fff}
+  .cover-qr span{
+    display:block;margin-top:2mm;font-size:6.6pt;color:#8fb6d8;letter-spacing:1.5pt;
+    font-family:"SF Mono",Menlo,monospace;
+  }
+  .cover-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin-top:auto}
+  .cover-stat{
+    padding:4.5mm 5mm;border:1px solid rgba(0,225,255,.26);border-radius:3mm;
+    background:linear-gradient(160deg,rgba(0,225,255,.10),rgba(255,255,255,.025));
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.04),0 0 12mm rgba(0,225,255,.10);
+  }
+  .cover-stat b{display:block;font-size:21pt;line-height:1.1;color:#fff}
+  .cover-stat span{display:block;font-size:8.8pt;color:#aebbd0;margin-top:2mm}
+  .cover-foot{display:flex;justify-content:space-between;gap:8mm;margin-top:8mm;padding-top:5mm;border-top:1px solid rgba(255,255,255,.13);font-size:8.7pt;color:#aebbd0}
+  .cover-foot a{color:#fff;text-decoration:none}
+
+  h2{font-size:20pt;line-height:1.2;margin:0 0 3mm;letter-spacing:-.3pt}
+  h3{font-size:12pt;margin:0 0 2.5mm}
+  h4{font-size:10pt;margin:0 0 1.5mm}
+  p{margin:0 0 3mm}
+  .eyebrow{font-size:8.2pt;color:var(--red);font-weight:800;letter-spacing:1.2pt;margin-bottom:2.5mm;text-transform:uppercase}
+  .lead{font-size:11pt;color:var(--muted);margin-bottom:6mm;max-width:170mm}
+  .section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:8mm;margin-bottom:5mm}
+  .section-no{font-size:31pt;line-height:1;color:#edf0f5;font-weight:900}
+  .footer{position:absolute;left:15mm;right:15mm;bottom:7mm;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:2.5mm;font-size:7.8pt;color:#8390a3}
+  .footer b{color:var(--ink)}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:5mm}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm}
+  .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:3.5mm}
+  .card{border:1px solid var(--line);border-radius:3.5mm;padding:4mm;background:#fff}
+  .card.soft{background:var(--soft);border-color:transparent}
+  .card.red{background:#fff4f4;border-color:#f7d2d5}
+  .card.blue{background:#f2f6ff;border-color:#dbe5ff}
+  .card.green{background:#f0faf6;border-color:#d3eee3}
+  .card h3{display:flex;align-items:center;gap:2mm}
+  .dot{width:2.5mm;height:2.5mm;border-radius:50%;background:var(--red);display:inline-block;flex:none}
+  .dot.blue{background:var(--blue)} .dot.green{background:var(--green)} .dot.amber{background:var(--amber)}
+  .small{font-size:8.6pt;color:var(--muted)}
+  .tiny{font-size:7.8pt;color:var(--muted)}
+  .num{font-size:22pt;font-weight:850;line-height:1.1;color:var(--red)}
+  .num.blue{color:var(--blue)} .num.green{color:var(--green)}
+  .pill{display:inline-block;border-radius:20mm;padding:1mm 3mm;background:#edf1f7;color:#4b5a71;font-size:7.8pt;font-weight:700;white-space:nowrap}
+  .pill.red{background:#ffe9eb;color:#b72f38}.pill.green{background:#e3f5ee;color:#0b7954}.pill.blue{background:#e8efff;color:#2854bb}
+  .divider{height:1px;background:var(--line);margin:5mm 0}
+  .note{border-left:1.2mm solid var(--blue);background:#f3f7ff;padding:3mm 4mm;border-radius:0 2.5mm 2.5mm 0;font-size:8.8pt;color:#415473}
+  .note.warn{border-color:var(--amber);background:#fff8ec;color:#6c5228}
+  .note.red{border-color:var(--red);background:#fff4f4;color:#71383c}
+  ul.clean{margin:0;padding-left:4.5mm}
+  ul.clean li{margin:0 0 2mm}
+  .checklist{list-style:none;margin:0;padding:0}
+  .checklist li{position:relative;padding-left:5mm;margin-bottom:2mm}
+  .checklist li:before{content:"✓";position:absolute;left:0;color:var(--green);font-weight:900}
+  .crosslist{list-style:none;margin:0;padding:0}
+  .crosslist li{position:relative;padding-left:5mm;margin-bottom:2mm}
+  .crosslist li:before{content:"—";position:absolute;left:0;color:var(--red);font-weight:900}
+
+  table{width:100%;border-collapse:collapse;font-size:8.5pt;line-height:1.35}
+  th{background:#edf1f6;color:#48586e;text-align:left;font-weight:750;padding:2.5mm 2.3mm;border-bottom:1px solid #d6dee9}
+  td{padding:2.35mm 2.3mm;border-bottom:1px solid #e6ebf2;vertical-align:top}
+  tr:last-child td{border-bottom:0}
+  td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+  .table-tight td,.table-tight th{padding:1.55mm 2mm}
+  .row-hi td{background:#fff3f3}
+  .row-green td{background:#f1faf6}
+  .caption{font-size:7.6pt;color:#7e8a9d;margin-top:2mm;line-height:1.45}
+
+  .architecture{width:100%;height:92mm;display:block}
+  .legend{display:flex;gap:4mm;flex-wrap:wrap;font-size:7.8pt;color:var(--muted);margin-top:1mm}
+  .legend span{display:flex;align-items:center;gap:1.5mm}
+  .legend i{width:3mm;height:3mm;border-radius:.8mm;display:inline-block}
+
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;margin:4mm 0 5mm}
+  .step{position:relative;border-top:1px solid var(--line);padding-top:3mm}
+  .step b{display:inline-grid;place-items:center;width:7mm;height:7mm;border-radius:50%;background:var(--red);color:#fff;font-size:8pt;margin-bottom:2mm}
+  .step h4{margin-bottom:1mm}
+  .screens{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin-bottom:4mm}
+  .shot{border:1px solid var(--line);border-radius:3mm;overflow:hidden;background:#f5f7fb}
+  .shot img{display:block;width:100%;height:auto}
+  .shot figcaption{padding:2mm 3mm;font-size:7.6pt;color:var(--muted);background:#fff}
+  figure{margin:0}
+
+  .bar-row{display:grid;grid-template-columns:35mm 1fr 19mm;gap:3mm;align-items:center;margin-bottom:2.3mm;font-size:8.4pt}
+  .bar-track{height:5mm;background:#edf1f6;border-radius:5mm;overflow:hidden}
+  .bar-fill{height:100%;border-radius:5mm;background:var(--blue)}
+  .bar-fill.red{background:var(--red)} .bar-fill.green{background:var(--green)} .bar-fill.gray{background:#8996a9}
+  .bar-row b{text-align:right;font-variant-numeric:tabular-nums}
+  .dual-metric{display:grid;grid-template-columns:1fr 1fr;gap:5mm}
+  .gap-chart{display:grid;grid-template-columns:31mm 1fr 18mm;gap:3mm;align-items:center;margin:2.5mm 0;font-size:8.5pt}
+  .gap-track{height:7mm;background:#edf1f6;border-radius:2mm;overflow:hidden;position:relative}
+  .gap-fill{height:100%;background:var(--red);border-radius:2mm}
+  .gap-fill.blue{background:var(--blue)}
+
+  .codec-flow{display:flex;align-items:center;justify-content:space-between;gap:2mm;margin:4mm 0}
+  .codec-node{flex:1;text-align:center;border:1px solid var(--line);border-radius:2.5mm;padding:3mm 2mm;background:#fff;font-size:8.2pt}
+  .codec-node b{display:block;font-size:10pt;margin-bottom:1mm}
+  .arrow{color:#a2adbd;font-size:14pt}
+  .kpi-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;margin:4mm 0}
+  .kpi{border:1px solid var(--line);border-radius:3mm;padding:3mm;background:#fff}
+  .kpi b{display:block;font-size:15pt;line-height:1.15}
+  .kpi span{font-size:7.6pt;color:var(--muted)}
+  .ref-list{font-size:7.7pt;color:#5e6d82;line-height:1.5;margin:0;padding-left:4.5mm}
+  .ref-list li{margin-bottom:1.4mm;word-break:break-all}
+  .closing{margin-top:5mm;padding:5mm;border-radius:3.5mm;background:var(--navy);color:#fff;font-size:11pt;line-height:1.6}
+  .closing b{color:#ff8d92}
+  .two-col-text{columns:2;column-gap:7mm}
+  .two-col-text p{break-inside:avoid}
+
+  .page.compact{font-size:9.35pt;line-height:1.42;padding-top:12mm}
+  .page.compact .section-head{margin-bottom:4mm}
+  .page.compact .lead{margin-bottom:4mm;font-size:10.4pt}
+  .page.compact h3{font-size:11.1pt;margin-bottom:1.8mm}
+  .page.compact p{margin-bottom:2mm}
+  .page.compact .card{padding:3.1mm}
+  .page.compact .grid-2,.page.compact .grid-3{gap:3.5mm}
+  .page.compact .divider{margin:3.5mm 0}
+  .page.compact table{font-size:8.15pt;line-height:1.3}
+  .page.compact td,.page.compact th{padding:1.55mm 1.8mm}
+  .page.compact .note{font-size:8.25pt;line-height:1.42;padding:2.3mm 3.2mm}
+  .page.compact .caption{font-size:7.35pt;line-height:1.35}
+  .page.compact .small{font-size:8.15pt}
+  .page.compact .tiny{font-size:7.45pt}
+  .page.compact .codec-flow{margin:3mm 0}
+  .page.compact .codec-node{padding:2.2mm 1.5mm;font-size:7.8pt}
+  .page.compact .codec-node b{font-size:9pt}
+
+  @page{size:A4;margin:0}
+  @media print{
+    html,body{background:#fff}
+    .page{margin:0;box-shadow:none}
+    a{color:inherit}
+  }
+
+  /* 并排截图限高，避免撑满整页 */
+  .screens img{max-height:54mm;width:auto;max-width:100%;margin:0 auto}
+  .screens figure{text-align:center}
+  /* ── 由 Markdown 生成的正文：间距校正 ── */
+  .page h4{font-size:9.8pt;margin:3.2mm 0 0.8mm;color:#152033;letter-spacing:0}
+  .page h4 + p{margin-top:0}
+  .page p{margin:0 0 2.2mm}
+  .card p{margin:0 0 1.6mm}
+  .card p:last-child{margin-bottom:0}
+  .card h3{margin-bottom:1.2mm}
+  .card ul,.card ol{margin:0.6mm 0 0}
+  .note{margin-top:1.8mm}
+  .page{line-height:1.5}
+  .page li{margin:0.4mm 0}
+  .card ul,.card ol{padding-left:4.2mm}
+  .kpi-strip{gap:2.5mm}
+  .grid-2{gap:4.5mm}
+  .grid-3{gap:3.2mm}
+  .table-tight{margin:1.8mm 0}
+  figure{margin:2mm 0}
+  .screens{gap:4mm}
+  .kpi-strip{margin:3mm 0}
+</style>
+</head>
+<body>
+
+<!-- 1 / COVER -->
+<section class="page cover">
+  <div class="cover-grid"></div>
+  <div class="cover-scan"></div>
+  <div class="cover-hud"><i></i><i></i><i></i><i></i></div>
+  <svg class="cover-wave" viewBox="0 0 760 90" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="wg" x1="0" x2="1"><stop offset="0" stop-color="#00e1ff" stop-opacity="0"/><stop offset=".35" stop-color="#00e1ff" stop-opacity=".85"/><stop offset=".7" stop-color="#2f7dff" stop-opacity=".7"/><stop offset="1" stop-color="#00e1ff" stop-opacity="0"/></linearGradient></defs>
+    <path d="M0,58 L38,58 L46,30 L54,72 L62,44 L70,58 L120,58 L128,18 L136,80 L144,40 L152,58 L240,58 L248,34 L256,68 L264,46 L272,58 L360,58 L368,24 L376,76 L384,38 L392,58 L470,58 L478,42 L486,64 L494,50 L502,58 L600,58 L608,28 L616,74 L624,44 L632,58 L760,58"
+      fill="none" stroke="url(#wg)" stroke-width="1.6" stroke-linejoin="round"/>
+  </svg>
+  <svg class="cover-ring" viewBox="0 0 200 200" aria-hidden="true">
+    <g fill="none" stroke="#00e1ff">
+      <circle cx="100" cy="100" r="96" stroke-opacity=".14" stroke-width="1"/>
+      <circle cx="100" cy="100" r="70" stroke-opacity=".22" stroke-width="1" stroke-dasharray="2 6"/>
+      <circle cx="100" cy="100" r="46" stroke-opacity=".30" stroke-width="1"/>
+      <circle cx="100" cy="100" r="20" stroke-opacity=".45" stroke-width="1"/>
+      <path d="M100 4 V30 M100 170 V196 M4 100 H30 M170 100 H196" stroke-opacity=".28" stroke-width="1"/>
+    </g>
+    <g fill="#00e1ff">
+      <circle cx="100" cy="100" r="2.6" opacity=".85"/>
+      <circle cx="170" cy="100" r="1.8" opacity=".55"/>
+      <circle cx="100" cy="30" r="1.8" opacity=".55"/>
+      <circle cx="48" cy="148" r="1.8" opacity=".40"/>
+    </g>
+  </svg>
+  <div class="cover-inner">
+    <div class="brand">
+      <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none"><path d="M5 7h14v10H5z" fill="none" stroke="white" stroke-width="2"/><path d="M9 4v3m6-3v3M9 17v3m6-3v3M2 10h3m14 0h3M2 14h3m14 0h3" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></span>
+      SmartPress <span style="font-weight:400;color:#9facbf;font-size:10pt;margin-left:1mm">AI MEDIA OPTIMIZER</span>
+    </div>
+    <div class="cover-tag">华为 ICT 大赛 · 题目二 · 开放脑洞题</div>
+    <h1>让参数有依据，<br>让<em>画质有验证。</em></h1>
+    <p class="cover-sub">六分钟主路演 · 现场演示脚本 · 应急预案</p>
+    <div class="one-liner">评委可在手机上打开演示地址，现场上传自己的文件。</div>
+    <div class="cover-chips">
+      <span class="cover-chip">Huawei ModelArts</span><span class="cover-chip">ECS</span><span class="cover-chip">OBS</span><span class="cover-chip">FFmpeg CPU</span><span class="cover-chip">H.264 / H.265 / AV1</span><span class="cover-chip">SSIM / VMAF</span>
+    </div>
+    <div class="cover-loop">
+      <div class="node"><b>感知</b><span>FFprobe</span></div><i class="link"></i>
+      <div class="node"><b>解释</b><span>ModelArts</span></div><i class="link"></i>
+      <div class="node"><b>决策</b><span>规则引擎</span></div><i class="link"></i>
+      <div class="node"><b>执行</b><span>FFmpeg</span></div><i class="link"></i>
+      <div class="node"><b>验证</b><span>SSIM/VMAF</span></div>
+    </div>
+    <div class="cover-loop-note">ONE CLOSED LOOP · 五环缺一不可 · 不达标自动重编</div>
+    <div class="cover-claims">
+      <div class="claim"><b>6 分钟</b><span>主路演逐字稿，含 90 秒现场演示</span></div>
+      <div class="claim"><b>3 人</b><span>主讲 / 演示 / 答疑分工</span></div>
+      <div class="claim"><b>5 套</b><span>演示失败的应急方案</span></div>
+    </div>
+    <div class="cover-bottom">
+      <div class="cover-stats">
+        <div class="cover-stat"><b>90.48%</b><span>未见集语义分类准确率<br>21 条视频，0 重叠</span></div>
+        <div class="cover-stat"><b>96 次</b><span>真实编码对照<br>六策略 48 + 单挑 48</span></div>
+        <div class="cover-stat"><b>156 项</b><span>自动化测试通过<br>含体积增大拦截</span></div>
+      </div>
+      <div class="cover-qr">
+        <img src="proposal-assets/qr-tryitnow.png" alt="扫码在线试用 SmartPress">
+        <span>SCAN TO TRY</span>
+      </div>
+    </div>
+    <div class="cover-foot">
+      <span>方案书 · v0.10.1 · 2026-11-30<br>第 2 页是一页看懂，技术细节从第 5 页开始</span>
+      <span>在线体验<br><a href="http://159.138.31.197">http://159.138.31.197</a></span>
+    </div>
+  </div>
+</section>
+
+<section class="page">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">00 · 上台前</div>
+      <h2>六十秒检查清单</h2>
+    </div>
+    <div class="section-no">00</div>
+  </div>
+
+<div class="grid-2">
+<div class="card red">
+<h3>技术检查（演示同学）</h3>
+<ul class="checklist">
+  <li>[ ] 演示地址能打开，<b>用手机流量试一次</b>，不只连 Wi-Fi</li>
+  <li>[ ] 预置素材已就位：一个 2MB 图片、一个 12MB 视频</li>
+  <li>[ ] 已完成的样例任务还在列表里（若被清理，<b>提前跑一遍</b>）</li>
+  <li>[ ] 备用录屏已下载到本地，<b>不依赖现场网络</b></li>
+  <li>[ ] 笔记本与投影的分辨率已试过，字不会太小</li>
+</ul>
+</div>
+<div class="card blue">
+<h3>内容检查（主讲）</h3>
+<ul class="checklist">
+  <li>[ ] 五个数字能脱口而出：<b>90.48%、96 次、p=0.267、26%、36.1%</b></li>
+  <li>[ ] 六分钟掐表走过一遍，<b>不超过 6:30</b></li>
+  <li>[ ] 知道自己第几句话该停（标了【停顿】的地方）</li>
+  <li>[ ] 想好退路：被问到不知道的，说什么</li>
+</ul>
+</div>
+</div>
+<div class="note warn"><b>最容易被忽略的一条：不要背稿。</b>评委看得出背诵。记住每段的骨架句，其余用自己的话。忘词了就说骨架句，能接上。</div>
+  <div class="footer"><span>SmartPress 智压 · 决赛路演</span><span>02 / 09</span></div>
+</section>
+<section class="page">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">01 · 主路演</div>
+      <h2>六分钟逐字稿（上）：从一个人的麻烦说起</h2>
+    </div>
+    <div class="section-no">01</div>
+  </div>
+
+<table class="table-tight">
+<thead><tr>
+<th>段落</th>
+<th>时间</th>
+<th>说什么</th>
+<th>骨架句</th>
+</tr></thead><tbody>
+<tr>
+<td>① 场景</td>
+<td>0:00–0:50</td>
+<td>一个具体的人遇到的具体麻烦</td>
+<td><b>47MB 要压到 20MB</b></td>
+</tr>
+<tr>
+<td>② 拆解</td>
+<td>0:50–1:40</td>
+<td>为什么现有工具解决不了</td>
+<td><b>所有工具只给一根滑杆</b></td>
+</tr>
+<tr>
+<td>③ 方案</td>
+<td>1:40–2:20</td>
+<td>四步闭环</td>
+<td><b>看懂内容→定参数→压→验货</b></td>
+</tr>
+<tr>
+<td>④ 演示</td>
+<td>2:20–3:50</td>
+<td>现场跑一遍</td>
+<td><b>请评委看屏幕</b></td>
+</tr>
+<tr>
+<td>⑤ 数据</td>
+<td>3:50–5:00</td>
+<td>96 次实测 + 公开负结果</td>
+<td><b>我们自己否证了一条路</b></td>
+</tr>
+<tr>
+<td>⑥ 华为云</td>
+<td>5:00–5:40</td>
+<td>四个产品各司其职</td>
+<td><b>不是搬上云，是接进决策链</b></td>
+</tr>
+<tr>
+<td>⑦ 收束</td>
+<td>5:40–6:00</td>
+<td>一句话</td>
+<td><b>有依据、有结果、有边界</b></td>
+</tr>
+</tbody></table>
+<div class="card red">
+<h3>① 场景（0:00–0:50）</h3>
+<p>各位评委老师好，我叫【姓名】，来自【学校】。【停顿】</p>
+<p><b>我先说一个真实发生的场景。</b>【停顿】</p>
+<p>一位同学要交作品视频，投稿系统要求 <b>20MB 以内</b>。她的成片是 <b>47MB</b>。【停顿】</p>
+<p>她试了三个压缩软件。第一个压完只有 18MB，但画面糊得看不清字幕。第二个压完还是 25MB，系统仍然拒收。第三个她不知道该拉哪根滑杆，试了七八次，最后是学长帮她压的。【停顿】</p>
+<p><b>这件事本来不该花她两个小时。</b></p>
+</div>
+<div class="card green">
+<h3>② 拆解（0:50–1:40）</h3>
+<p>我们拆开看，问题不在软件不好用，而在于<b>所有压缩工具都只给一根滑杆</b>。【停顿】</p>
+<p>这根滑杆叫压缩强度。往左，文件小但画面糊；往右，画面清楚但文件大。<b>问题是没有人知道该拉到哪。</b>【停顿】</p>
+<p>因为每段视频内容都不一样。满屏字幕的录屏、夜晚走动的人群、慢动作的流水——<b>同一组参数，必然在某一类内容上明显变差。</b>【停顿】</p>
+<p>更麻烦的是第二件事：压完之后，软件只回你三个字——「已完成」。<b>画面掉了多少？不知道。</b>你只能自己盯着屏幕看，而在手机上根本看不出差别。【停顿】</p>
+<p><b>所以现状是：参数靠猜，结果靠盯。</b></p>
+</div>
+  <div class="footer"><span>SmartPress 智压 · 决赛路演</span><span>03 / 09</span></div>
+</section>
+<section class="page">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">02 · 主路演</div>
+      <h2>六分钟逐字稿（中）：我们做的四步</h2>
+    </div>
+    <div class="section-no">02</div>
+  </div>
+
+<div class="card blue">
+<h3>③ 方案（1:40–2:20）</h3>
+<p>我们的做法是<b>四步闭环</b>。【指幻灯片】</p>
+<p><b>第一步，先看懂内容。</b>量亮度、运动、纹理、有没有文字，相当于验光师量度数。 <b>第二步，判断类型。</b>这是录屏、夜景、人像还是高速运动，相当于医生看报告下诊断。 <b>第三步，选参数。</b>定一组最合适的压缩参数，<b>而且附带一句为什么</b>。 <b>第四步，压完验货。</b>真的压，压完实测 SSIM 和 VMAF 两个分数，<b>没过线自动重压一次</b>。【停顿】</p>
+<p><b>关键在第四步。</b>别人的工具压完就结束了，我们压完才开始检查。【停顿】</p>
+<p>这就是为什么我们叫它「闭环」——<b>压完不是终点，是检查点。</b></p>
+<div class="one-liner">【停顿】此处在幻灯片上展示四步流程图，手指依次点四个节点。</div>
+</div>
+<div class="card red">
+<h3>④ 演示（2:20–3:50）</h3>
+<p><b>接下来请评委老师看屏幕，我们现场跑一遍。</b>【停顿】</p>
+<p>【演示同学切到浏览器】</p>
+<p><b>这是我们上线的演示环境，地址在幻灯片上，评委老师现在就可以用手机打开。</b>【停顿】</p>
+<p>我现在选一个 12MB 的视频，目标设定「不超过 5MB」。【停顿】</p>
+<p><b>请注意这里——系统没有让我填任何参数。</b>它正在读内容：亮度、运动量、有没有文字。【停顿】</p>
+<p>【等待分析结果，约 5–8 秒】</p>
+<p>它判断这是一段<b>高动态内容</b>，理由是运动量大、纹理复杂，所以给出的压缩强度比较保守。<b>这里每一行都写明了为什么。</b>【停顿】</p>
+<p>现在开始压缩。【指着进度条】这是真实编码，不是估算。【停顿】</p>
+<p>【等待编码，视文件大小 20–60 秒。这段时间不要沉默】</p>
+<p><b>在等的时候我说一下这一步在做什么。</b>压缩是在云端服务器上跑的 FFmpeg，压完之后系统会立刻量两个分数：结构相似度 SSIM，和人眼感知质量 VMAF。【停顿】</p>
+<p>【结果出来】</p>
+<p>结果出来了。<b>原文件 12.4MB，输出 4.8MB，缩减 61%。</b>SSIM 0.991，VMAF 96.3。【停顿】</p>
+<p><b>这两个分数就是我们的答案</b>——不是「我觉得还行」，是实测。</p>
+</div>
+<div class="note warn"><b>演示超时的处理：</b>如果 60 秒还没出结果，不要干等。说「这段素材比较长，我们先看一个已经跑完的」，切到预置的已完成任务。<b>没有人会因为你跳过等待而扣分，但冷场会。</b></div>
+  <div class="footer"><span>SmartPress 智压 · 决赛路演</span><span>04 / 09</span></div>
+</section>
+<section class="page">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">03 · 主路演</div>
+      <h2>六分钟逐字稿（下）：证据与收束</h2>
+    </div>
+    <div class="section-no">03</div>
+  </div>
+
+<div class="card green">
+<h3>⑤ 数据（3:50–5:00）</h3>
+<p><b>光演示一次不够，我讲我们怎么验证。</b>【停顿】</p>
+<p>我们跑了 <b>96 次真实编码</b>，没有一次是模拟或估算。每一次都真的调用压缩程序、真的产出文件、真的量出分数。【停顿】</p>
+<p><b>这里我要主动讲一件对我们不利的事。</b>【停顿】</p>
+<p>我们试过一条更激进的路——让大模型直接决定所有参数。内部叫 <code>ai-led</code>。我们跑了 48 次。【停顿】</p>
+<p>结果是：<b>9 胜、5 平、4 负，统计检验 p 值 0.267——不显著。</b>也就是说，它跟原来的做法<b>没有本质差别</b>。【停顿】</p>
+<p>更糟的是，有 3 次它把压缩方向调反了，最大的一次让文件<b>变大了 36%</b>。还有 3 次直接失败。【停顿】</p>
+<p><b>所以我们没有把它设为默认。</b>【停顿】</p>
+<p><b>我们把这个失败也写进了方案书。</b>因为敢公开否证自己的假设，其他数字才值得相信。</p>
+</div>
+<div class="card blue">
+<h3>⑥ 华为云与收束（5:00–6:00）</h3>
+<p><b>最后说我们怎么用华为云。</b>【停顿】</p>
+<p>不是把网站搬到云上就叫用云。我们四个产品各司其职：<b>ModelArts</b> 训练并部署了七类画面分类模型，未见集准确率 <b>90.48%</b>；<b>ECS</b> 真正执行编码和画质量测；<b>OBS</b> 保存模型与训练产物；<b>MaaS</b> 在大模型拿不准的时候介入深析。【停顿】</p>
+<p><b>模型接进了决策链，不是挂在外面做展示。</b>【停顿】</p>
+<p>最后一句。【停顿】</p>
+<p><b>别的工具给你一根滑杆，让你猜。我们给你一个会看内容、会说理由、压完还会自己量一遍的流程。</b>【停顿】</p>
+<p><b>我们不声称 AI 一定压得更小。我们声称的是——每一次压缩，都有依据、有结果、有边界。</b></p>
+<p>谢谢各位评委。</p>
+</div>
+<div class="note"><b>收束后不要立刻说话。</b>停两秒，等评委抬头或示意。这两秒的安静比任何补充都有力。</div>
+  <div class="footer"><span>SmartPress 智压 · 决赛路演</span><span>05 / 09</span></div>
+</section>
+<section class="page">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">04 · 分工与走位</div>
+      <h2>三个人怎么配合</h2>
+    </div>
+    <div class="section-no">04</div>
+  </div>
+
+<table class="table-tight">
+<thead><tr>
+<th>角色</th>
+<th>负责</th>
+<th>说什么</th>
+<th>注意</th>
+</tr></thead><tbody>
+<tr>
+<td><b>主讲</b></td>
+<td>① ② ③ ⑤ ⑥ ⑦</td>
+<td>全部叙事</td>
+<td>不看屏幕看评委；【停顿】处真的停</td>
+</tr>
+<tr>
+<td><b>演示</b></td>
+<td>④</td>
+<td>只报关键数字：文件名、目标、结果</td>
+<td>全程不说话，除报数；出错不解释，直接切备用</td>
+</tr>
+<tr>
+<td><b>答疑</b></td>
+<td>问答环节</td>
+<td>技术细节、数据来源</td>
+<td>主讲答不上来时接话：「这一块我补充」</td>
+</tr>
+</tbody></table>
+<div class="grid-2">
+<div class="card soft">
+<h3>走位建议</h3>
+<ul class="checklist">
+  <li>主讲站<b>投影左侧</b>，不挡屏幕</li>
+  <li>演示坐<b>右侧操作位</b>，身体略侧向评委</li>
+  <li>答疑站主讲<b>半步之后</b>，不并排抢镜</li>
+</ul>
+<p><b>为什么主讲站左侧：</b>多数人是右撇子，站左侧手势指向屏幕更自然。</p>
+</div>
+<div class="card soft">
+<h3>交接暗号</h3>
+<ul class="checklist">
+  <li>主讲说完「请评委看屏幕」→ 演示开始操作</li>
+  <li>演示报完最后一个数字 → 主讲接「这两个分数就是我们的答案」</li>
+  <li>答疑需要接话 → 说「这一块我补充」，不要直接抢</li>
+</ul>
+<p><b>提前排练交接三次，比排练内容更重要。</b>交接卡顿最伤节奏。</p>
+</div>
+</div>
+<div class="note warn"><b>如果只有两个人参赛：</b>删掉独立演示位，由主讲自己操作，但<b>必须提前练熟</b>——边讲边点，手不能抖。这种情况建议把演示压缩到 60 秒，只展示结果页，不做实时压缩。</div>
+  <div class="footer"><span>SmartPress 智压 · 决赛路演</span><span>06 / 09</span></div>
+</section>
+<section class="page">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">05 · 演示脚本</div>
+      <h2>九十秒演示，每一秒做什么</h2>
+    </div>
+    <div class="section-no">05</div>
+  </div>
+
+<table class="table-tight">
+<thead><tr>
+<th>时间</th>
+<th>谁</th>
+<th>动作</th>
+<th>台词</th>
+</tr></thead><tbody>
+<tr>
+<td>0–5s</td>
+<td>主讲</td>
+<td>转向屏幕</td>
+<td>「请评委老师看屏幕」</td>
+</tr>
+<tr>
+<td>5–15s</td>
+<td>演示</td>
+<td>打开演示地址，展示首页</td>
+<td>—</td>
+</tr>
+<tr>
+<td>15–25s</td>
+<td>演示</td>
+<td>选素材、设目标 5MB</td>
+<td>报：「12MB 视频，目标 5MB」</td>
+</tr>
+<tr>
+<td>25–35s</td>
+<td>主讲</td>
+<td>指分析结果</td>
+<td>「系统没让我填任何参数」</td>
+</tr>
+<tr>
+<td>35–50s</td>
+<td>主讲</td>
+<td>指依据链</td>
+<td>「这里写明为什么选这组参数」</td>
+</tr>
+<tr>
+<td>50–70s</td>
+<td>演示</td>
+<td>等编码，主讲填充</td>
+<td>「真实编码，不是估算」</td>
+</tr>
+<tr>
+<td>70–85s</td>
+<td>演示</td>
+<td>指结果数字</td>
+<td>报：「12.4MB 到 4.8MB，缩减 61%」</td>
+</tr>
+<tr>
+<td>85–90s</td>
+<td>主讲</td>
+<td>收</td>
+<td>「这是实测，不是我说还行」</td>
+</tr>
+</tbody></table>
+<div class="grid-2">
+<div class="card green">
+<h3>必做：结果页讲解</h3>
+<p>打开一个<b>已完成</b>的任务，讲三件事：</p>
+<ol class="ref-list">
+  <li>原文件多大、输出多大</li>
+  <li>SSIM 与 VMAF 各是多少</li>
+  <li>每个参数的依据写了什么</li>
+</ol>
+<p><b>这一段 40 秒，不讲技术，只讲「你看得懂」。</b></p>
+</div>
+<div class="card blue">
+<h3>选做：实时跑一遍</h3>
+<p>准备一个 <b>2MB 以内的图片</b>，30 秒内能出结果。</p>
+<p><b>图片比视频稳</b>——编码快、不容易超时。</p>
+<p>如果时间充裕再做，不勉强。</p>
+</div>
+</div>
+<div class="note red"><b>绝对不要现场压缩大视频。</b>一个 50MB 的视频在云端可能跑两分钟，你会站在台上冷场两分钟。<b>要展示大文件，用提前跑好的结果。</b></div>
+  <div class="footer"><span>SmartPress 智压 · 决赛路演</span><span>07 / 09</span></div>
+</section>
+<section class="page">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">06 · 应急预案</div>
+      <h2>演示挂了怎么办</h2>
+    </div>
+    <div class="section-no">06</div>
+  </div>
+
+<table class="table-tight">
+<thead><tr>
+<th>故障</th>
+<th>现场动作</th>
+<th>口头说法</th>
+</tr></thead><tbody>
+<tr>
+<td><b>打不开网页</b></td>
+<td>切本地录屏</td>
+<td>「现场网络不太稳定，我用录屏继续」</td>
+</tr>
+<tr>
+<td><b>服务无响应</b></td>
+<td>切已完成的截图</td>
+<td>「这是五分钟前的实拍，我先讲结果」</td>
+</tr>
+<tr>
+<td><b>上传失败</b></td>
+<td>换预置小图</td>
+<td>「换一个更小的素材，速度更快」</td>
+</tr>
+<tr>
+<td><b>编码超时</b></td>
+<td>切已有结果</td>
+<td>「这段素材偏长，我们先看跑完的」</td>
+</tr>
+<tr>
+<td><b>投影不显示</b></td>
+<td>让评委扫二维码</td>
+<td>「评委可以扫码在自己手机上打开」</td>
+</tr>
+</tbody></table>
+<div class="grid-2">
+<div class="card red">
+<h3>三条铁律</h3>
+<ol class="ref-list">
+  <li><b>不解释技术原因。</b>评委不关心你的服务器出了什么问题。</li>
+  <li><b>不重复尝试超过两次。</b>第三次一定切备用。</li>
+  <li><b>不道歉超过一句。</b>说一次「稍等」就够，反复道歉会放大失误。</li>
+</ol>
+</div>
+<div class="card soft">
+<h3>提前准备好的东西</h3>
+<ul class="checklist">
+  <li>录屏文件：<b>本地</b>，不依赖网络</li>
+  <li>结果页截图：3 张，覆盖不同素材</li>
+  <li>二维码：印在纸上，不只在幻灯片里</li>
+  <li>备用素材：2MB 以内图片 2 个</li>
+</ul>
+<p><b>这些全部离线可用。</b></p>
+</div>
+</div>
+<div class="note"><b>最坏情况的兜底：</b>如果设备完全不可用，就用方案书里的截图讲。<b>评委评的是你的方案和证据，不是你的网速。</b></div>
+  <div class="footer"><span>SmartPress 智压 · 决赛路演</span><span>08 / 09</span></div>
+</section>
+<section class="page">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">07 · 电梯版与自检</div>
+      <h2>九十秒版，以及上台前的最后一页</h2>
+    </div>
+    <div class="section-no">07</div>
+  </div>
+
+<div class="card red">
+<h3>逐字稿（约 90 秒）</h3>
+<p>各位评委好，SmartPress 做的是<b>媒体压缩</b>。【停顿】</p>
+<p>现在所有压缩工具都只给<b>一根滑杆</b>，让你自己猜该拉到哪。拉多了画面糊，拉少了文件还是太大。压完之后软件只回你三个字——「已完成」，<b>画面掉了多少没人告诉你</b>。【停顿】</p>
+<p>我们换了个做法：<b>先看懂这段视频是什么内容，再决定怎么压，压完自己量一遍，不达标就重压。</b>【停顿】</p>
+<p>你只要说「我要压到 5MB 以内」，剩下的它自己判断。【停顿】</p>
+<p>我们跑了 96 次真实编码来验证。其中有一条更激进的技术路线，统计检验下来<b>跟原方案没有显著差别</b>，还出现过把文件压大 36% 的情况——<b>所以我们没有采用它，并且把这件事写进了方案书。</b>【停顿】</p>
+<p><b>我们不声称 AI 一定压得更小。我们声称的是——每一次压缩，都有依据、有结果、有边界。</b></p>
+<p>演示地址在幻灯片上，评委老师现在就可以扫码试。</p>
+</div>
+<div class="note warn"><b>这个版本用在：</b>评委进场寒暄时、路演排队时、被要求「一句话说说你们做什么」时。<b>不要在有正式陈述时间的情况下用它替代主路演。</b></div>
+<div class="note"><b>九十秒版和六分钟版的区别不在于内容多少，而在于删掉了演示环节和数据细节。</b>骨架完全一样：场景 → 做法 → 证据 → 收束。</div>
+  <div class="footer"><span>SmartPress 智压 · 决赛路演</span><span>09 / 09</span></div>
+<div class="grid-2">
+<div class="card red">
+<h3>五个必须记住的数字</h3>
+<p>| 数字 | 含义 | | ---- | ---- | | <b>90.48%</b> | 未见集分类准确率，21 条影片 | | <b>96 次</b> | 真实编码对照，零模拟 | | <b>p = 0.267</b> | 激进路线的统计检验，不显著 | | <b>26%</b> | 免费命令在无约束时比我们小 | | <b>36.1%</b> | 激进路线最大一次把文件压大 |</p>
+</div>
+<div class="card blue">
+<h3>三个必须说清的取舍</h3>
+<ol class="ref-list">
+  <li><b>不比专业工具小。</b>免费命令行比我们小约 26%。我们卖的是「一定塞得进上限」和「说得出为什么」。</li>
+  <li><b>样本不算大。</b>未见集 21 条，属于开发阶段证据，已标注边界。</li>
+  <li><b>没有账号体系。</b>现在是「能试用」，不是「能对外开放运营」。</li>
+</ol>
+</div>
+</div>
+<div class="note red"><b>最后一句话，如果只记住一句：</b> <b>我们没做出更强的压缩器，我们做出了一个说得清自己在干什么的压缩流程。</b></div>
+  <div class="footer"><span>SmartPress 智压 · 决赛路演</span><span>10 / 09</span></div>
+</section>
+
+</body>
+</html>

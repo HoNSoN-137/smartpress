@@ -1915,7 +1915,8 @@ function parameterLabel(parameter) {
     codec: t('recommend.codec'), rateControl: t('recommend.rateControl'), videoBitrateKbps: t('recommend.bitrate'),
     maxrateKbps: t('recommend.maxrate'), bufsizeKbps: state.language === 'en' ? 'VBV buffer size' : 'VBV 缓冲区大小',
     preset: t('recommend.preset'), audioBitrate: t('recommend.audio'), scale: t('recommend.resolution'),
-    crf: t('recommend.crf'), format: t('recommend.format'), quality: t('recommend.quality'), method: t('recommend.method')
+    crf: t('recommend.crf'), format: t('recommend.format'), quality: t('recommend.quality'), method: t('recommend.method'),
+    targetSizeMb: t('target.label')
   };
   return labels[parameter] || parameter;
 }

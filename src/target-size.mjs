@@ -7,6 +7,22 @@ function targetMegabytes(targetSizeBytes) {
   return Number((targetSizeBytes / 1024 / 1024).toFixed(2));
 }
 
+// 对一段指定时长的素材，「目标大小」模式能达成的体积下限：
+// 影片要吃满 MIN_TARGET_VIDEO_BITRATE_KBPS，音轨按下面 budget 的最低档（48 kbps）计，
+// 再除以安全边际还原成目标值。低于这个数，目标大小在物理上就容不下最低码率。
+export function minimumFeasibleTargetBytes({
+  durationSeconds,
+  hasAudio = false,
+  safetyMargin = TARGET_SIZE_SAFETY_MARGIN
+}) {
+  const duration = Number(durationSeconds);
+  if (!Number.isFinite(duration) || duration <= 0) throw new Error('影片长度不足，无法计算目标码率。');
+  const audioBitrateKbps = hasAudio ? 48 : 0;
+  const totalBitrateKbps = MIN_TARGET_VIDEO_BITRATE_KBPS + audioBitrateKbps;
+  const workingSizeBytes = Math.ceil((totalBitrateKbps * 1000 / 8) * duration);
+  return Math.ceil(workingSizeBytes / Number(safetyMargin));
+}
+
 function rateLimits(videoBitrateKbps) {
   return {
     maxrateKbps: Math.ceil(videoBitrateKbps * 1.25),

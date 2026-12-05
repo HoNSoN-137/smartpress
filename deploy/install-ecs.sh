@@ -69,8 +69,24 @@ install -d -o smartpress -g smartpress -m 0750 /opt/smartpress/data
 
 install -m 0644 "${script_dir}/smartpress.service" /etc/systemd/system/smartpress.service
 
+# ── Nginx 片段：限流（http 層）＋ 反代（server 層共用）────────────────
+install -d -m 0755 /etc/nginx/snippets /etc/nginx/conf.d
+install -d -m 0755 /var/www/certbot
+if id www-data >/dev/null 2>&1; then
+  chown www-data:www-data /var/www/certbot
+fi
+# Ubuntu/Debian 的預設站點在 sites-enabled，走 conf.d 分支時也要清掉，
+# 否則它的 listen 80 default_server 會跟本專案的站點撞車。
+rm -f /etc/nginx/sites-enabled/default
+install -d -o www-data -g www-data -m 0755 /var/www/certbot 2>/dev/null || \
+  install -d -m 0755 /var/www/certbot
+install -m 0644 "${script_dir}/nginx-smartpress-proxy.conf" /etc/nginx/snippets/smartpress-proxy.conf
+if [[ -f "${script_dir}/nginx-smartpress-limits.conf" ]]; then
+  install -m 0644 "${script_dir}/nginx-smartpress-limits.conf" /etc/nginx/conf.d/smartpress-limits.conf
+fi
+
 if [[ -d /etc/nginx/conf.d ]]; then
-  install -m 0644 "${script_dir}/nginx-smartpress.conf" /etc/nginx/conf.d/smartpress.conf
+  nginx_site_file=/etc/nginx/conf.d/smartpress.conf
   rm -f /etc/nginx/conf.d/default.conf
   if grep -qE 'listen[[:space:]]+(\[::\]:)?80[[:space:]]+default_server' /etc/nginx/nginx.conf; then
     if [[ ! -f /etc/nginx/nginx.conf.smartpress-backup ]]; then
@@ -94,9 +110,30 @@ path.write_text(server_block.sub(remove_default_server, text))
 PY
   fi
 else
-  install -m 0644 "${script_dir}/nginx-smartpress.conf" /etc/nginx/sites-available/smartpress
+  nginx_site_file=/etc/nginx/sites-available/smartpress
   rm -f /etc/nginx/sites-enabled/default
   ln -sfn /etc/nginx/sites-available/smartpress /etc/nginx/sites-enabled/smartpress
+fi
+
+# 有證書先裝 HTTPS 版；未簽證書時 nginx -t 會因為搵唔到 fullchain.pem 而失敗，
+# 所以首裝先俾一個純 HTTP 版（已包含 ACME 校驗目錄），之後由 setup-https.sh 接手。
+if [[ -f /etc/nginx/tls/smartpress/fullchain.pem ]]; then
+  install -m 0644 "${script_dir}/nginx-smartpress.conf" "${nginx_site_file}"
+else
+  cat >"${nginx_site_file}" <<'NGINX'
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name _;
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+        default_type "text/plain";
+        try_files $uri =404;
+    }
+    include /etc/nginx/snippets/smartpress-proxy.conf;
+}
+NGINX
+  echo "HTTPS 未設定：已安裝純 HTTP 配置。完成後執行 'bash ${script_dir}/setup-https.sh' 簽發 Let's Encrypt IP 證書。"
 fi
 
 nginx -t

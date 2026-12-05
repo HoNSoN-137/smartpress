@@ -165,6 +165,15 @@ function buildVideoEvidence(job, recommendation, profile) {
       : recommendation.vbvSupported
         ? '单次 ABR＋VBV'
         : '单次 ABR（编码后核对实际大小）';
+    // 目标小到放不下最低码率时，作业会自动放宽到可达成下限；这里把改动记进证据，
+    // 否则用户只会看到一个和自己填写值不符的目标大小。
+    const relaxedFromBytes = Number(job.targetSizeRelaxedFromBytes);
+    evidence.push(parameterEvidence('targetSizeMb', recommendation.targetSizeMb, 'size-budget', [
+      Number.isFinite(relaxedFromBytes) && relaxedFromBytes > 0
+        ? `用户请求上限 ${formatBytes(relaxedFromBytes)} 对该时长不可达成，已自动放宽到可达成下限 ${recommendation.targetSizeMb} MB`
+        : `用户指定最大目标：${recommendation.targetSizeMb} MB`,
+      `预留安全空间：${Math.round((1 - recommendation.safetyMargin) * 100)}%`
+    ]));
     evidence.push(parameterEvidence('rateControl', recommendation.rateControl, 'size-budget', [
       rateControlLabel,
       recommendation.codecReason || '按码率预算控制实际文件大小'

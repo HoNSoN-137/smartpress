@@ -13,6 +13,7 @@ import { createStore } from '../src/store.mjs';
 import {
   adjustTargetSizeRecommendation,
   calculateTargetSizeBudget,
+  minimumFeasibleTargetBytes,
   recommendTargetSizeParameters,
   targetSizeResult
 } from '../src/target-size.mjs';
@@ -41,6 +42,62 @@ test('target-size budget rejects a size that cannot support minimum video qualit
     () => calculateTargetSizeBudget({ durationSeconds: 600, targetSizeBytes: 1024, hasAudio: false }),
     /目标文件太小/
   );
+});
+
+test('minimum feasible target grows with clip length', () => {
+  // 128 kbps（80 影片 + 48 音轨）÷ 8 × 时长，再除以 0.95 安全边际
+  assert.equal(minimumFeasibleTargetBytes({ durationSeconds: 120, hasAudio: true }), Math.ceil(16_000 * 120 / 0.95));
+  assert.equal(minimumFeasibleTargetBytes({ durationSeconds: 120, hasAudio: false }), Math.ceil(10_000 * 120 / 0.95));
+  assert.ok(minimumFeasibleTargetBytes({ durationSeconds: 247.714286, hasAudio: true }) > 1024 * 1024);
+  assert.throws(() => minimumFeasibleTargetBytes({ durationSeconds: 0 }), /影片长度不足/);
+});
+
+test('target-size queue relaxes an impossible target to the feasible floor instead of failing', async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), 'smartpress-target-relax-test-'));
+  try {
+    const input = path.join(directory, 'long.mp4');
+    await execFileAsync('ffmpeg', [
+      '-v', 'error', '-y',
+      '-f', 'lavfi', '-i', 'testsrc2=size=640x360:rate=24:duration=120',
+      '-f', 'lavfi', '-i', 'sine=frequency=440:duration=120',
+      '-c:v', 'libx264', '-crf', '10', '-preset', 'veryfast',
+      '-c:a', 'aac', '-shortest', input
+    ]);
+
+    const store = await createStore(path.join(directory, 'data'));
+    const impossibleTargetBytes = 1024 * 1024;
+    const job = await store.create({
+      id: '00000000-0000-4000-8000-000000000099',
+      originalName: 'long.mp4',
+      kind: 'video',
+      goal: 'target',
+      targetSizeBytes: impossibleTargetBytes,
+      resolution: 'original',
+      strategy: 'features',
+      status: 'queued',
+      stage: 'queued',
+      progress: 0,
+      inputPath: input,
+      createdAt: new Date().toISOString()
+    });
+    const queue = new CompressionQueue({ store, maxConcurrent: 1, enableVmaf: false });
+    await queue.process(job);
+
+    const completed = store.get(job.id);
+    assert.equal(completed.status, 'completed', completed.error);
+    assert.ok(completed.targetSizeBytes > impossibleTargetBytes);
+    assert.equal(completed.targetSizeRelaxedFromBytes, impossibleTargetBytes);
+    assert.equal(completed.sizeLoop.targetBytes, completed.targetSizeBytes);
+    assert.equal(completed.sizeLoop.met, true);
+    assert.ok(completed.metrics.compressedSize <= completed.targetSizeBytes);
+    assert.ok(completed.explanation.parameterEvidence
+      .find((item) => item.parameter === 'targetSizeMb')
+      .evidence.some((text) => text.includes('已自动放宽')));
+    assert.ok(completed.recommendation.reasons
+      .some((text) => text.includes('已自动放宽')));
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
 });
 
 test('target recommendation replaces CRF with two-pass ABR and explains the budget', () => {

@@ -11,7 +11,7 @@ import { inferMediaWithModelArts } from './modelarts.mjs';
 import { inferMediaWithEduVlm, shouldTriggerEduVlm } from './edu-vlm.mjs';
 import { recommendModelArtsParameters } from './modelarts-recommender.mjs';
 import { recommendParameters } from './recommender.mjs';
-import { adjustTargetSizeRecommendation, recommendTargetSizeParameters, targetSizeResult } from './target-size.mjs';
+import { adjustTargetSizeRecommendation, minimumFeasibleTargetBytes, recommendTargetSizeParameters, targetSizeResult } from './target-size.mjs';
 import { applyCodecPolicy, selectCodecPolicy } from './codec-policy.mjs';
 import { recommendAiLedParameters } from './ai-led-recommender.mjs';
 
@@ -507,16 +507,40 @@ export class CompressionQueue {
           targetSizeMode,
           availableEncoders: await detectEncoders()
         });
-        job.recommendation = targetSizeMode
-          ? recommendTargetSizeParameters({
-              baseRecommendation: job.recommendation,
-              metadata: job.analysis.metadata,
-              targetSizeBytes: Number(job.targetSizeBytes),
-              codecPolicy
-            })
-          : applyCodecPolicy(job.recommendation, codecPolicy, {
-              preserveAiDecision: strategy === 'ai-led' && job.aiDecision?.status === 'completed' && job.codecChoice === 'auto'
+        if (!targetSizeMode) {
+          job.recommendation = applyCodecPolicy(job.recommendation, codecPolicy, {
+            preserveAiDecision: strategy === 'ai-led' && job.aiDecision?.status === 'completed' && job.codecChoice === 'auto'
+          });
+        } else {
+          const requestedTargetBytes = Number(job.targetSizeBytes);
+          const targetSizeArguments = {
+            baseRecommendation: job.recommendation,
+            metadata: job.analysis.metadata,
+            targetSizeBytes: requestedTargetBytes,
+            codecPolicy
+          };
+          try {
+            job.recommendation = recommendTargetSizeParameters(targetSizeArguments);
+          } catch (targetSizeError) {
+            // 「目标大小」可以小到物理上放不下最低影片码率（例如 4 分钟片要 1 MB
+            // ≈ 32 kbps）。这不是编码出错，所以与其报失败，不如放宽到该素材可达成的
+            // 下限，并在 reasons 与作业记录里写清楚改了什么。
+            if (!/目标文件太小|无法维持最低/.test(String(targetSizeError?.message ?? ''))) throw targetSizeError;
+            const minimumTargetBytes = minimumFeasibleTargetBytes({
+              durationSeconds: job.analysis.metadata.duration,
+              hasAudio: job.analysis.metadata.hasAudio
             });
+            // 下限本身已经不小于原片时，放宽就失去意义（输出反而更大），保持原错误。
+            const originalBytes = Number(job.analysis.metadata.size);
+            if (Number.isFinite(originalBytes) && originalBytes > 0 && minimumTargetBytes >= originalBytes) throw targetSizeError;
+            job.targetSizeBytes = minimumTargetBytes;
+            job.targetSizeRelaxedFromBytes = requestedTargetBytes;
+            job.recommendation = recommendTargetSizeParameters({ ...targetSizeArguments, targetSizeBytes: minimumTargetBytes });
+            job.recommendation.reasons.push(
+              `原目标 ${(requestedTargetBytes / 1024 / 1024).toFixed(2)} MB 对 ${Math.round(job.analysis.metadata.duration)} 秒的素材无法达成（连最低影片码率都放不下）；已自动放宽到可达成的下限 ${(minimumTargetBytes / 1024 / 1024).toFixed(2)} MB。`
+            );
+          }
+        }
       }
       if (job.kind === 'image') {
         const encoders = await detectEncoders();
@@ -535,6 +559,10 @@ export class CompressionQueue {
         recommendation: job.recommendation,
         outputPath: job.outputPath,
         ...(job.aiDecision ? { aiDecision: job.aiDecision } : {}),
+        ...(targetSizeMode ? {
+          targetSizeBytes: job.targetSizeBytes,
+          ...(job.targetSizeRelaxedFromBytes ? { targetSizeRelaxedFromBytes: job.targetSizeRelaxedFromBytes } : {})
+        } : {}),
         progress: 32
       });
 
@@ -717,7 +745,7 @@ export class CompressionQueue {
         } else if (!firstSizeResult.passed) {
           sizeLoop.reason = '已到达最低影片码率，无法再缩小；最终文件仍超过目标。';
         } else if (!qualityPassed) {
-          sizeLoop.reason = '首次编码已小于目标，但可用码率餘量不足以再提升画质。';
+          sizeLoop.reason = '首次编码已小于目标，但可用码率余量不足以再提升画质。';
         }
       } else {
         await this.store.update(job.id, { metrics: job.metrics, qualityLoop });
@@ -779,11 +807,13 @@ export class CompressionQueue {
         await this.store.update(job.id, {
           status: 'failed',
           stage: 'failed',
-          // 对外只给可理解的说明；原始信息留在日志里供排查。
+          // 对外只给可理解的说明；原始信息脱敏后同时写进作业记录与 stderr（journald），
+          // 否则运维只能逐个翻 data/jobs/*.json 才知道失败原因。
           error: sanitizeErrorMessage(error.message),
           errorDetail: redactForLog(error.message),
           failedAt: new Date().toISOString()
         });
+        console.error(`[smartpress] 任务 ${job.id} 失败于 ${job.stage || job.status}：${redactForLog(error.message)}`);
       }
     } finally {
       // 每个任务收尾后做一次机会式清理，避免磁盘单向增长。
